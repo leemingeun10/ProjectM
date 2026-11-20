@@ -30,9 +30,9 @@ namespace Game.Client.Cultivation
         [SerializeField] private Font font;
 
         private const float GainSeconds = 1.6f;
-        private const float TierUpSeconds = 2.6f;
+        public const float TierUpSeconds = 2.6f;
         // Drills turn the body side-on to the camera (which sits 30° to the character's left).
-        private const float DrillFacing = -65f;
+        public const float DrillFacing = -65f;
 
         private CultivationStage stage;
         private RectTransform root;
@@ -123,7 +123,7 @@ namespace Game.Client.Cultivation
                 {
                     bool done = false;
                     bool footIK = externalDrillFootIK != null && externalDrillFootIK.Length >= tierBefore && externalDrillFootIK[tierBefore - 1];
-                    stage.PlayAction(drill, DrillFacing, footIK, showDummy: tierBefore == 2, () => done = true);
+                    stage.PlayAction(drill, DrillFacing, footIK, showDummy: tierBefore == DummyDrillTier,() => done = true);
                     while (!done)
                         yield return null;
                     // Let the fade back to the seated idle finish before the numbers appear.
@@ -157,7 +157,7 @@ namespace Game.Client.Cultivation
             int tierAfter = CultivationRules.GetTier(external ? after.ExternalPower : after.InternalPower);
             if (tierAfter > tierBefore)
             {
-                tierUpText.text = $"{name} 성취가 {tierAfter}단계에 이르렀습니다";
+                tierUpText.text = TierUpMessage(name, tierAfter);
                 tierUpBanner.SetActive(true);
                 yield return new WaitForSeconds(TierUpSeconds);
                 tierUpBanner.SetActive(false);
@@ -204,11 +204,22 @@ namespace Game.Client.Cultivation
 
         private static void SetStat(Text value, Text tier, int power)
         {
-            int t = CultivationRules.GetTier(power);
             value.text = power.ToString();
-            int next = t == 1 ? CultivationRules.Tier2Threshold : t == 2 ? CultivationRules.Tier3Threshold : -1;
-            tier.text = next < 0 ? $"{t}단계 · 대성" : $"{t}단계 · 다음 단계까지 {next - power}";
+            tier.text = TierLabel(power);
         }
+
+        // The 외공 drill tier that is done at the 목각인형.
+        public const int DummyDrillTier = 2;
+
+        // Tier line for a trained power, e.g. "2단계 · 다음 단계까지 30". Shared with the 캐릭터 screen.
+        public static string TierLabel(int power)
+        {
+            int t = CultivationRules.GetTier(power);
+            int next = t == 1 ? CultivationRules.Tier2Threshold : t == 2 ? CultivationRules.Tier3Threshold : -1;
+            return next < 0 ? $"{t}단계 · 대성" : $"{t}단계 · 다음 단계까지 {next - power}";
+        }
+
+        public static string TierUpMessage(string name, int tier) => $"{name} 성취가 {tier}단계에 이르렀습니다";
 
         private static Color Clear(Color c) => new Color(c.r, c.g, c.b, 0f);
 

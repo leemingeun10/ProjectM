@@ -80,6 +80,9 @@ namespace Game.Client.Cultivation
             return effect;
         }
 
+        // The length of Play(tier) in seconds.
+        public static float DurationOf(int tier) => Tiers[Mathf.Clamp(tier, 1, Tiers.Length) - 1].Duration;
+
         // Returns the effect's length in seconds. onBurst (tier 3 only) fires at the outward burst.
         public float Play(int tier, Action onBurst = null)
         {
