@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using Game.Client.Battle.Ink;
 using Game.Client.Flow;
 using Game.Sim.Battle;
 using Game.Sim.Technique;
@@ -15,9 +16,10 @@ namespace Game.Client.Battle
     // speed follows the replay speed and freezes while paused.
     // Lives on the battle screen: when the replay ends a result panel offers "다시 보기" and
     // "홈으로", and leaving the battle screen by any route closes the replay.
-    // Each turn also shows both sides' recorded strokes for that turn (drawn in step with the
-    // swing) and a one-line explanation of how the turn resolved (TurnNarrator).
-    // A turn takes ReplayTurnTiming.Normal (1.6 s, impact at 0.48 s; 2x halves it like everything
+    // Each turn opens with the ink duel (BattleInkOverlay, InkTurnTiming): both sides' recorded
+    // strokes drawn into one frame (0.45 s), the clash (0.15 s) and the verdict (0.40 s), where the
+    // one-line explanation of how the turn resolved appears (TurnNarrator). Then the fighters act.
+    // That part takes ReplayTurnTiming.Normal (1.2 s, impact at 0.48 s; 2x halves it like everything
     // else) unless a side has a TechniqueCast for it: then that side plays the technique clip and the
     // turn stretches to fit it, with the impact on the clip's main strike. Only the presentation changes.
     public class BattleReplayController : MonoBehaviour
@@ -69,6 +71,7 @@ namespace Game.Client.Battle
         [SerializeField] private WorldHpBar worldHpA;
         [SerializeField] private WorldHpBar worldHpB;
         [SerializeField] private ImpactFlash impactFlash;
+        // Replaced by the ink duel: kept wired but never shown.
         [SerializeField] private TurnStrokeComparisonPanel strokeComparison;
 
         private BattleResult currentResult;
@@ -83,6 +86,7 @@ namespace Game.Client.Battle
         private Text resultExitLabel;
         private string defaultCloseLabel;
         private string defaultResultExitLabel;
+        private BattleInkOverlay inkDuel;
         private Coroutine replayRoutine;
         private bool isPaused;
         private bool isFinished;
@@ -115,6 +119,21 @@ namespace Game.Client.Battle
 
             Debug.LogError($"[BattleReplayController] '{name}' has unassigned field(s): {string.Join(", ", missing)}. Component disabled.", this);
             enabled = false;
+        }
+
+        // Built on first use, drawn above the rest of the HUD but under the result panel.
+        private BattleInkOverlay InkDuel
+        {
+            get
+            {
+                if (inkDuel == null)
+                {
+                    inkDuel = BattleInkOverlay.Create((RectTransform)replayPanel.transform, descriptionText.font);
+                    if (resultPanel.transform.parent == replayPanel.transform)
+                        inkDuel.transform.SetSiblingIndex(resultPanel.transform.GetSiblingIndex());
+                }
+                return inkDuel;
+            }
         }
 
         private void OnEnable()
@@ -209,6 +228,7 @@ namespace Game.Client.Battle
             turnText.text = $"턴 0 / {BattleSimulator.TurnsPerBattle}";
             descriptionText.text = string.Empty;
             strokeComparison.Clear();
+            InkDuel.Hide();
             resultPanel.SetActive(false);
             UpdateControlLabels();
             replayRoutine = StartCoroutine(PlayTurns(currentResult));
@@ -245,6 +265,8 @@ namespace Game.Client.Battle
             SetMotionSpeed(1f);
             cameraRig.SetFocused(false);
             strokeComparison.Clear();
+            if (inkDuel != null)
+                inkDuel.Hide();
             replayPanel.SetActive(false);
             resultPanel.SetActive(false);
             SetWorldHpVisible(false);
@@ -267,9 +289,9 @@ namespace Game.Client.Battle
             foreach (TurnEvent e in result.Events)
             {
                 turnText.text = $"턴 {e.TurnIndex + 1} / {BattleSimulator.TurnsPerBattle}";
-                descriptionText.text = TurnNarrator.Describe(e);
-                strokeComparison.Show(StepAt(currentStepsA, e.TurnIndex), StepAt(currentStepsB, e.TurnIndex), e.TypeA, e.TypeB);
-                strokeComparison.SetReveal(0f);
+                // The explanation waits for the verdict, so the ink is read before the words.
+                descriptionText.text = string.Empty;
+                bool described = false;
 
                 TechniqueClip? clipA = TechniqueClipCatalog.For(TechniqueCast.Find(currentCastsA, e.TurnIndex));
                 TechniqueClip? clipB = TechniqueClipCatalog.For(TechniqueCast.Find(currentCastsB, e.TurnIndex));
@@ -284,7 +306,9 @@ namespace Game.Client.Battle
                 bool startedB = false;
                 LogTurnTiming(e.TurnIndex, timing, stateA, stateB);
 
-                cameraRig.SetFocused(true);
+                InkDuel.Begin(e, stepA, stepB);
+                InkTurnTiming ink = InkTurnTiming.For(InkDuel.Plan.Kind, timing.Interval);
+                bool motionStarted = false;
                 bool impactShown = false;
 
                 float fromA = shownA;
@@ -292,53 +316,73 @@ namespace Game.Client.Battle
                 float toA = Mathf.Max(0, e.HpAAfter);
                 float toB = Mathf.Max(0, e.HpBAfter);
 
-                // Elapsed time only advances while unpaused, so pausing freezes both the HP
-                // tween and the turn timer and resuming continues from the exact same point.
-                // turnTime is the turn's own clock in 1x seconds, compared against timing directly.
-                float elapsed = 0f;
-                while (elapsed < timing.Interval / speed)
+                // The clocks only advance while unpaused, so pausing freezes both the HP tween and
+                // the turn timer and resuming continues from the exact same point.
+                // turnTime is the turn's own clock in 1x seconds: the ink duel first, then the
+                // fighters' motion, whose clock (motionTime) is compared against timing directly.
+                // It is added up frame by frame at the current speed, so switching speed mid-turn
+                // carries on from where the turn is instead of jumping.
+                float turnTime = 0f;
+                // Real seconds since the impact: the HP tween takes HpLerpDuration at any speed.
+                float sinceImpact = 0f;
+                while (turnTime < ink.Total)
                 {
-                    float turnTime = elapsed * speed;
-                    // Each clip starts once its side's delay has passed (on the first frame when it
-                    // is 0), so both strikes land on timing.Impact.
-                    if (!startedA && turnTime >= timing.StartDelayA)
+                    float motionTime = turnTime - ink.MotionStart;
+                    InkDuel.SetTime(turnTime, ink);
+                    if (!described && turnTime >= ink.VerdictStart)
+                    {
+                        described = true;
+                        descriptionText.text = TurnNarrator.Describe(e);
+                    }
+
+                    if (!motionStarted && motionTime >= 0f)
+                    {
+                        motionStarted = true;
+                        cameraRig.SetFocused(true);
+                    }
+
+                    // Each clip starts once its side's delay has passed (on the first frame of the
+                    // motion when it is 0), so both strikes land on timing.Impact.
+                    if (!startedA && motionTime >= timing.StartDelayA)
                     {
                         startedA = true;
                         characterA.PlayTurn(stateA, stepA?.HiddenTechniqueId);
                     }
 
-                    if (!startedB && turnTime >= timing.StartDelayB)
+                    if (!startedB && motionTime >= timing.StartDelayB)
                     {
                         startedB = true;
                         characterB.PlayTurn(stateB, stepB?.HiddenTechniqueId);
                     }
 
-                    // The previews finish drawing as the blades meet.
-                    strokeComparison.SetReveal(turnTime / timing.Impact);
-                    if (!impactShown && turnTime >= timing.Impact)
+                    if (!impactShown && motionTime >= timing.Impact)
                     {
                         impactShown = true;
-                        LogImpact(e.TurnIndex, timing, turnTime);
+                        LogImpact(e.TurnIndex, timing, motionTime);
                         PlayImpact(e);
                     }
 
-                    if (turnTime >= timing.FocusEnd)
+                    if (motionTime >= timing.FocusEnd)
                         cameraRig.SetFocused(false);
 
-                    float t = Mathf.Clamp01((elapsed - timing.Impact / speed) / HpLerpDuration);
+                    float t = Mathf.Clamp01(sinceImpact / HpLerpDuration);
                     shownA = Mathf.Lerp(fromA, toA, t);
                     shownB = Mathf.Lerp(fromB, toB, t);
                     SetHp(shownA, shownB);
 
                     yield return null;
                     if (!isPaused)
-                        elapsed += Time.deltaTime;
+                    {
+                        turnTime += Time.deltaTime * speed;
+                        if (impactShown)
+                            sinceImpact += Time.deltaTime;
+                    }
                 }
 
                 shownA = toA;
                 shownB = toB;
                 SetHp(shownA, shownB);
-                strokeComparison.SetReveal(1f);
+                InkDuel.Hide();
                 cameraRig.SetFocused(false);
             }
 
