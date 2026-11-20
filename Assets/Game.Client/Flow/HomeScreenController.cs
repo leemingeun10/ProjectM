@@ -8,7 +8,7 @@ using UnityEngine.UI;
 
 namespace Game.Client.Flow
 {
-    // Main hub: 무공 제작 (draw techniques), 수련 (stages), 비무 (PvP), 단련 (daily training) and
+    // Main hub: 무공 제작 (draw techniques), 수련 (stages), 비무 (PvP), 캐릭터 (character screen with the daily training) and
     // 스토리 (the story map, alongside 수련).
     // 비무 stays locked until the PvP unlock stage is cleared, using the same ProgressRules check
     // as the PvP lobby.
@@ -84,8 +84,8 @@ namespace Game.Client.Flow
                 : $"비무\n<size=26>스테이지 {StageCatalog.PvpUnlockStageIndex} 클리어 시 해제</size>";
 
             CultivationStats stats = CultivationStore.Load();
-            string todayState = CultivationRules.HasTrainedToday(stats, CultivationStore.Today()) ? "오늘의 수련 완료" : "오늘의 수련 가능";
-            cultivationLabel.text = $"단련\n<size=26>외공 {stats.ExternalPower} · 내공 {stats.InternalPower} · {todayState}</size>";
+            string todayState = CultivationRules.HasTrainedToday(stats, CultivationStore.Today()) ? "오늘의 단련 완료" : "오늘의 단련 가능";
+            cultivationLabel.text = $"캐릭터\n<size=26>외공 {stats.ExternalPower} · 내공 {stats.InternalPower} · {todayState}</size>";
         }
     }
 }

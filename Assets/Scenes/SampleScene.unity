@@ -31262,17 +31262,15 @@ MonoBehaviour:
   m_GameObject: {fileID: 2078919080}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 91ad098b37f20314bb5033d6630ed72f, type: 3}
+  m_Script: {fileID: 11500000, guid: 3d3446a5b1092fe4c9c44b5cc7b8cd86, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Game.Client::Game.Client.Cultivation.CultivationScreenController
+  m_EditorClassIdentifier: Game.Client::Game.Client.Character.CharacterInfoScreenController
   flow: {fileID: 1382461945}
-  characterPrefab: {fileID: 919132149155446097, guid: f24430f0ac5ba9e4ba49682006db5dbc, type: 3}
-  meditationClip: {fileID: 7400000, guid: 766a48c71a880aa4b9fe50a4b3fcfa59, type: 2}
-  externalDrills:
-  - {fileID: 7400000, guid: 68faec3fcb3035b499de1274988ddc8f, type: 2}
-  - {fileID: 7400000, guid: 8fad850f38b7b69468536d024f0b47e5, type: 2}
-  - {fileID: 7400000, guid: 43012d53debe2df4ba51e532a0ff4399, type: 2}
-  externalDrillFootIK: 010000
+  appearances: {fileID: 11400000, guid: 319702e69fc1f1c42932cf56113fb24a, type: 2}
+  storyData: {fileID: 4900000, guid: 0d18d2ea1e896754b976d5668186aadb, type: 3}
+  idleClip: {fileID: -203655887218126122, guid: 64ca026c08b580e4cb0a2c8d2d7e0d5b, type: 3}
+  externalTrainingClip: {fileID: 7400000, guid: ee7f1a1c992f07f4e94b2c8e94922901, type: 2}
+  internalTrainingClip: {fileID: -203655887218126122, guid: 7df7a048597922642addac9704023df8, type: 3}
   font: {fileID: 10102, guid: 0000000000000000e000000000000000, type: 0}
 --- !u!1 &2086663721
 GameObject:

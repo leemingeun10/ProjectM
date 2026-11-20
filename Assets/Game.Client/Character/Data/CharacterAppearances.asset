@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 799f73fe8433df84294f68826420a318, type: 3}
+  m_Name: CharacterAppearances
+  m_EditorClassIdentifier: Game.Client::Game.Client.Character.CharacterAppearanceTable
+  rows:
+  - fromClearedStages: 0
+    displayName: "1\uC7A5 \uAE38\uBC14\uB2E5"
+    prefab: {fileID: 919132149155446097, guid: f24430f0ac5ba9e4ba49682006db5dbc, type: 3}
+    tint: {r: 0.62, g: 0.48, b: 0.34, a: 1}
+  - fromClearedStages: 5
+    displayName: "2\uC7A5 \uC554\uC0B4\uB2E8"
+    prefab: {fileID: 919132149155446097, guid: f24430f0ac5ba9e4ba49682006db5dbc, type: 3}
+    tint: {r: 0.2, g: 0.2, b: 0.27, a: 1}
+  - fromClearedStages: 10
+    displayName: "3\uC7A5 \uD654\uC0B0"
+    prefab: {fileID: 919132149155446097, guid: f24430f0ac5ba9e4ba49682006db5dbc, type: 3}
+    tint: {r: 0.9, g: 0.86, b: 0.82, a: 1}
