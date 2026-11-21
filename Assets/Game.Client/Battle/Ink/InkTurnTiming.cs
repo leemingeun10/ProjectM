@@ -20,6 +20,17 @@ namespace Game.Client.Battle.Ink
         public const float NothingVerdictSeconds = 0.20f;
         // The frame and its ink clear away over this long once the fighters start moving.
         public const float FrameFadeSeconds = 0.30f;
+        // The sheet covers the fighters, so it is always gone this long before the strike lands.
+        public const float ClearBeforeImpact = 0.10f;
+
+        // How long the sheet takes to clear when the strike lands `impact` seconds into the motion:
+        // FrameFadeSeconds, or less when the strike comes sooner than that.
+        public static float ClearSeconds(float impact)
+        {
+            float latest = impact - ClearBeforeImpact;
+            if (latest < 0f) latest = 0f;
+            return latest < FrameFadeSeconds ? latest : FrameFadeSeconds;
+        }
 
         public readonly float Draw;
         public readonly float Clash;

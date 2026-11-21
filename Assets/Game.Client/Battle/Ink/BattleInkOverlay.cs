@@ -9,11 +9,11 @@ using UnityEngine.UI;
 
 namespace Game.Client.Battle.Ink
 {
-    // The ink duel shown over the battle at the start of every replayed turn: a pale sheet of
-    // hanji near the top of the screen with the drawing frame on it, both sides' strokes drawn
-    // into that one frame where the battle judged them, ink thrown where they met, and the
-    // verdict (the winner darkens, the loser breaks or bleeds away). It clears as the fighters
-    // start to move.
+    // The ink duel shown over the battle at the start of every replayed turn: a large pale sheet
+    // of hanji under the HP rows with the drawing frame on it, both sides' strokes drawn into that
+    // one frame where the battle judged them, ink thrown where they met, and the verdict (the
+    // winner darkens, the loser breaks or bleeds away, and the result is stamped as a word above
+    // the frame). It covers the fighters while it is up and is gone before the strike lands.
     //
     // Built in code under the replay HUD, on its own nested Canvas so its per-frame mesh rebuilds
     // do not rebuild the rest of the HUD. Presentation only: it reads the TurnEvent and the
@@ -23,15 +23,25 @@ namespace Game.Client.Battle.Ink
     // seconds) every frame, so pausing, 2x, restarting and closing need nothing special here.
     public class BattleInkOverlay : MonoBehaviour
     {
-        // Layout in canvas units (the HUD canvas is 1080 x 1920). The sheet hangs just below the
-        // HP rows (which end at 230) and stops above the fighters' own HP bars (from about 630),
-        // so it covers neither; the turn counter under it is repeated on the sheet.
-        public const float FrameSide = 350f;
+        // Layout in canvas units (the HUD canvas is 1080 x 1920). The sheet is about 70% of the
+        // screen wide and hangs just below the HP rows (which end at 230), so it never covers them.
+        // Top to bottom: a header band (the turn and the verdict word), the square drawing frame,
+        // and a footer band (whose stroke is which). Nothing but ink is ever inside the frame.
+        public const float FrameSide = 736f;
         public const float SheetMargin = 12f;
         public const float SheetTop = 236f;
-        private const float LegendHeight = 34f;
+        public const float HeaderHeight = 92f;
+        public const float FooterHeight = 44f;
+        public const float SheetWidth = FrameSide + 2f * SheetMargin;
+        public const float SheetHeight = SheetMargin + HeaderHeight + FrameSide + FooterHeight + SheetMargin;
 
-        private const float AppearSeconds = 0.08f;
+        // The sheet settles in over this long (a short fade and a slight growth, not a pop).
+        public const float AppearSeconds = 0.14f;
+        private const float AppearScale = 0.965f;
+        // The verdict word is stamped over this long: it drops from large to its size.
+        private const float StampSeconds = 0.12f;
+        private const int VerdictFontSize = 68;
+        private const int LongVerdictFontSize = 46;
         // A tip heading for a contact at the very start of its stroke still moves this far while drawing.
         private const float MinStopParam = 0.06f;
         private const float StampRadius = 0.05f;
@@ -47,6 +57,8 @@ namespace Game.Client.Battle.Ink
         private Text legendA;
         private Text legendB;
         private Text turnLabel;
+        private Text verdictText;
+        private InkVerdictLabel verdict;
 
         private bool active;
         private InkDuelPlan plan;
@@ -59,6 +71,9 @@ namespace Game.Client.Battle.Ink
         public InkDuelPlan Plan => plan;
         public StrokeContact Contact => contact;
         public bool IsShowing => active && canvas.enabled;
+        public InkVerdictLabel Verdict => verdict;
+        public Text VerdictText => verdictText;
+        public float Alpha => group.alpha;
         public RectTransform Sheet { get; private set; }
 
         public static BattleInkOverlay Create(RectTransform parent, Font font)
@@ -83,7 +98,6 @@ namespace Game.Client.Battle.Ink
             group.interactable = false;
             group.blocksRaycasts = false;
 
-            float sheetSide = FrameSide + 2f * SheetMargin;
             Image sheet = NewChild<Image>(transform, "Sheet");
             sheet.color = InkTheme.DuelPaper;
             sheet.raycastTarget = false;
@@ -91,7 +105,7 @@ namespace Game.Client.Battle.Ink
             Sheet.anchorMin = Sheet.anchorMax = new Vector2(0.5f, 1f);
             Sheet.pivot = new Vector2(0.5f, 1f);
             Sheet.anchoredPosition = new Vector2(0f, -SheetTop);
-            Sheet.sizeDelta = new Vector2(sheetSide, sheetSide);
+            Sheet.sizeDelta = new Vector2(SheetWidth, SheetHeight);
 
             // The drawing frame: its edges are the edges of the picture the strokes are placed in.
             var frame = new GameObject("Frame", typeof(RectTransform)).GetComponent<RectTransform>();
@@ -99,7 +113,7 @@ namespace Game.Client.Battle.Ink
             frame.SetParent(Sheet, false);
             frame.anchorMin = frame.anchorMax = new Vector2(0.5f, 1f);
             frame.pivot = new Vector2(0.5f, 1f);
-            frame.anchoredPosition = new Vector2(0f, -SheetMargin);
+            frame.anchoredPosition = new Vector2(0f, -(SheetMargin + HeaderHeight));
             frame.sizeDelta = new Vector2(FrameSide, FrameSide);
 
             UIRectOutline outline = NewChild<UIRectOutline>(frame, "FrameLine");
@@ -118,6 +132,22 @@ namespace Game.Client.Battle.Ink
             legendB = NewLegend(font, "LegendTheirs", TextAnchor.LowerRight, InkTheme.DuelInkTheirs, false);
             turnLabel = NewLegend(font, "Turn", TextAnchor.UpperLeft, InkTheme.DuelInkTheirs, true);
 
+            // The verdict word, in the header band above the frame.
+            verdictText = NewChild<Text>(Sheet, "Verdict");
+            verdictText.font = font;
+            verdictText.fontStyle = FontStyle.Bold;
+            verdictText.alignment = TextAnchor.MiddleCenter;
+            verdictText.raycastTarget = false;
+            verdictText.horizontalOverflow = HorizontalWrapMode.Overflow;
+            verdictText.verticalOverflow = VerticalWrapMode.Overflow;
+            RectTransform vr = verdictText.rectTransform;
+            vr.anchorMin = vr.anchorMax = new Vector2(0.5f, 1f);
+            vr.pivot = new Vector2(0.5f, 0.5f);
+            vr.anchoredPosition = new Vector2(0f, -(SheetMargin + HeaderHeight * 0.5f));
+            vr.sizeDelta = new Vector2(FrameSide - 160f, HeaderHeight);
+            // Set down by hand, not typeset: a slight tilt.
+            vr.localRotation = Quaternion.Euler(0f, 0f, -2.5f);
+
             Hide();
         }
 
@@ -130,12 +160,12 @@ namespace Game.Client.Battle.Ink
             return graphic;
         }
 
-        // Small labels in the corners of the sheet: whose stroke is which, and the turn.
+        // Small labels in the bands above and below the frame: the turn, and whose stroke is which.
         private Text NewLegend(Font font, string objectName, TextAnchor anchor, Color color, bool top)
         {
             Text text = NewChild<Text>(Sheet, objectName);
             text.font = font;
-            text.fontSize = 24;
+            text.fontSize = 28;
             text.fontStyle = FontStyle.Bold;
             text.alignment = anchor;
             text.color = new Color(color.r, color.g, color.b, 0.85f);
@@ -146,8 +176,8 @@ namespace Game.Client.Battle.Ink
             rt.anchorMin = new Vector2(0f, y);
             rt.anchorMax = new Vector2(1f, y);
             rt.pivot = new Vector2(0.5f, y);
-            rt.anchoredPosition = new Vector2(0f, (top ? -1f : 1f) * (SheetMargin + 6f));
-            rt.sizeDelta = new Vector2(-2f * (SheetMargin + 10f), LegendHeight);
+            rt.anchoredPosition = new Vector2(0f, top ? -(SheetMargin + 6f) : SheetMargin + 2f);
+            rt.sizeDelta = new Vector2(-2f * (SheetMargin + 10f), FooterHeight - 4f);
             return text;
         }
 
@@ -178,6 +208,11 @@ namespace Game.Client.Battle.Ink
             legendA.text = $"나 · {TurnNarrator.DescribeStepType(e.TypeA)}";
             legendB.text = $"{TurnNarrator.DescribeStepType(e.TypeB)} · 상대";
             turnLabel.text = $"{e.TurnIndex + 1}턴";
+            verdict = InkVerdictLabel.For(e);
+            verdictText.text = verdict.Text;
+            verdictText.fontSize = verdict.Text.Length > 7 ? LongVerdictFontSize : VerdictFontSize;
+            verdictText.color = VerdictColor(verdict.Tone);
+            verdictText.enabled = false;
 
             splash.Hide();
             stampA.Hide();
@@ -220,6 +255,18 @@ namespace Game.Client.Battle.Ink
             stamp.Show(new Vector2(InkFrame.ToUnit(x), InkFrame.ToUnit(y)), StampRadius, StampDrops, seed);
         }
 
+        // The player's ink when the turn went the player's way, deep vermilion when it went
+        // against, plain ink when nobody came out ahead.
+        private static Color VerdictColor(InkVerdictTone tone)
+        {
+            switch (tone)
+            {
+                case InkVerdictTone.Mine: return InkTheme.DuelInkMine;
+                case InkVerdictTone.Theirs: return InkTheme.VermilionDeep;
+                default: return InkTheme.DuelInkTheirs;
+            }
+        }
+
         // Blot radius as a fraction of the frame's side.
         public static float SplashRadius(InkSplashSize size)
         {
@@ -244,18 +291,39 @@ namespace Game.Client.Battle.Ink
         }
 
         // Shows the turn as it stands turnTime seconds (1x) into it.
-        public void SetTime(float turnTime, InkTurnTiming timing)
+        // clearSeconds: how long after the fighters start to move the sheet takes to clear
+        // (InkTurnTiming.ClearSeconds: always done before the strike lands).
+        public void SetTime(float turnTime, InkTurnTiming timing, float clearSeconds)
         {
             if (!active)
                 return;
 
-            float fade = turnTime < timing.MotionStart
-                ? Mathf.Clamp01(turnTime / AppearSeconds)
-                : 1f - Mathf.Clamp01((turnTime - timing.MotionStart) / InkTurnTiming.FrameFadeSeconds);
+            float appear = Mathf.Clamp01(turnTime / AppearSeconds);
+            appear = 1f - (1f - appear) * (1f - appear);
+            float leave = clearSeconds > 0f
+                ? Mathf.Clamp01((turnTime - timing.MotionStart) / clearSeconds)
+                : (turnTime >= timing.MotionStart ? 1f : 0f);
+            // Eased both ways, so the sheet neither pops in nor cuts out.
+            float fade = turnTime < timing.MotionStart ? appear : 1f - Mathf.SmoothStep(0f, 1f, leave);
             canvas.enabled = fade > 0f;
             if (!canvas.enabled)
                 return;
             group.alpha = fade;
+            float scale = Mathf.Lerp(AppearScale, 1f, appear);
+            Sheet.localScale = new Vector3(scale, scale, 1f);
+
+            // The verdict word is stamped as the verdict starts and leaves with the sheet.
+            float stamp = Mathf.Clamp01((turnTime - timing.VerdictStart) / StampSeconds);
+            verdictText.enabled = turnTime >= timing.VerdictStart;
+            if (verdictText.enabled)
+            {
+                float landed = 1f - (1f - stamp) * (1f - stamp);
+                float s = Mathf.Lerp(1.6f, 1f, landed);
+                verdictText.rectTransform.localScale = new Vector3(s, s, 1f);
+                Color c = verdictText.color;
+                c.a = Mathf.Clamp01(stamp * 2.5f);
+                verdictText.color = c;
+            }
 
             float draw = Mathf.SmoothStep(0f, 1f, timing.Progress(InkTurnPhase.Draw, turnTime));
             float clash = timing.Progress(InkTurnPhase.Clash, turnTime);

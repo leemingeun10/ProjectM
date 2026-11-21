@@ -18,7 +18,8 @@ namespace Game.Client.Battle
     // "홈으로", and leaving the battle screen by any route closes the replay.
     // Each turn opens with the ink duel (BattleInkOverlay, InkTurnTiming): both sides' recorded
     // strokes drawn into one frame (0.45 s), the clash (0.15 s) and the verdict (0.40 s), where the
-    // one-line explanation of how the turn resolved appears (TurnNarrator). Then the fighters act.
+    // one-line explanation of how the turn resolved appears (TurnNarrator). Then the fighters act,
+    // and a damage number floats over whoever is hit as the HP starts to drop (BattleDamageNumbers).
     // That part takes ReplayTurnTiming.Normal (1.2 s, impact at 0.48 s; 2x halves it like everything
     // else) unless a side has a TechniqueCast for it: then that side plays the technique clip and the
     // turn stretches to fit it, with the impact on the clip's main strike. Only the presentation changes.
@@ -87,6 +88,7 @@ namespace Game.Client.Battle
         private string defaultCloseLabel;
         private string defaultResultExitLabel;
         private BattleInkOverlay inkDuel;
+        private BattleDamageNumbers damageNumbers;
         private Coroutine replayRoutine;
         private bool isPaused;
         private bool isFinished;
@@ -133,6 +135,20 @@ namespace Game.Client.Battle
                         inkDuel.transform.SetSiblingIndex(resultPanel.transform.GetSiblingIndex());
                 }
                 return inkDuel;
+            }
+        }
+
+        // Built on first use, drawn just under the ink duel.
+        private BattleDamageNumbers DamageNumbers
+        {
+            get
+            {
+                if (damageNumbers == null)
+                {
+                    damageNumbers = BattleDamageNumbers.Create((RectTransform)replayPanel.transform, descriptionText.font);
+                    damageNumbers.transform.SetSiblingIndex(InkDuel.transform.GetSiblingIndex());
+                }
+                return damageNumbers;
             }
         }
 
@@ -229,6 +245,7 @@ namespace Game.Client.Battle
             descriptionText.text = string.Empty;
             strokeComparison.Clear();
             InkDuel.Hide();
+            DamageNumbers.Hide();
             resultPanel.SetActive(false);
             UpdateControlLabels();
             replayRoutine = StartCoroutine(PlayTurns(currentResult));
@@ -267,6 +284,8 @@ namespace Game.Client.Battle
             strokeComparison.Clear();
             if (inkDuel != null)
                 inkDuel.Hide();
+            if (damageNumbers != null)
+                damageNumbers.Hide();
             replayPanel.SetActive(false);
             resultPanel.SetActive(false);
             SetWorldHpVisible(false);
@@ -308,6 +327,8 @@ namespace Game.Client.Battle
 
                 InkDuel.Begin(e, stepA, stepB);
                 InkTurnTiming ink = InkTurnTiming.For(InkDuel.Plan.Kind, timing.Interval);
+                float clearSeconds = InkTurnTiming.ClearSeconds(timing.Impact);
+                DamageNumbers.Begin(e, result.MaxHpA, result.MaxHpB, timing.Impact, timing.Interval);
                 bool motionStarted = false;
                 bool impactShown = false;
 
@@ -328,7 +349,8 @@ namespace Game.Client.Battle
                 while (turnTime < ink.Total)
                 {
                     float motionTime = turnTime - ink.MotionStart;
-                    InkDuel.SetTime(turnTime, ink);
+                    InkDuel.SetTime(turnTime, ink, clearSeconds);
+                    DamageNumbers.SetTime(motionTime - timing.Impact, worldHpA.transform.position, worldHpB.transform.position);
                     if (!described && turnTime >= ink.VerdictStart)
                     {
                         described = true;
@@ -383,6 +405,7 @@ namespace Game.Client.Battle
                 shownB = toB;
                 SetHp(shownA, shownB);
                 InkDuel.Hide();
+                DamageNumbers.Hide();
                 cameraRig.SetFocused(false);
             }
 
