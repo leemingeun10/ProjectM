@@ -12,8 +12,9 @@ namespace Game.Client.Battle
 {
     // Plays back an already-computed BattleResult turn by turn. Presentation only: the result
     // is never modified, and all float/timing work stays on this side of the Game.sim boundary.
-    // Each turn also starts characters A and B on the motion CombatClipSelector picks; the clip
-    // speed follows the replay speed and freezes while paused.
+    // Each turn also starts characters A and B on the motion CombatClipSelector picks, as far as
+    // the turn's result lets them (TurnMotionPlan): whoever is hurt without hurting back does not
+    // swing but is hit. The clip speed follows the replay speed and freezes while paused.
     // Lives on the battle screen: when the replay ends a result panel offers "다시 보기" and
     // "홈으로", and leaving the battle screen by any route closes the replay.
     // Each turn opens with the ink duel (BattleInkOverlay, InkTurnTiming): both sides' recorded
@@ -323,6 +324,10 @@ namespace Game.Client.Battle
                 string stateB = clipB?.State ?? CombatClipSelector.StateForTurn(e, false, stepB);
                 bool startedA = false;
                 bool startedB = false;
+                // A technique clip always plays through; its side only flinches when hurt.
+                TurnMotionPlan motion = TurnMotionPlan.For(e);
+                FighterMotionPlan planA = clipA.HasValue ? TechniqueSide(e.DamageToA) : motion.A;
+                FighterMotionPlan planB = clipB.HasValue ? TechniqueSide(e.DamageToB) : motion.B;
                 LogTurnTiming(e.TurnIndex, timing, stateA, stateB);
 
                 InkDuel.Begin(e, stepA, stepB);
@@ -368,20 +373,20 @@ namespace Game.Client.Battle
                     if (!startedA && motionTime >= timing.StartDelayA)
                     {
                         startedA = true;
-                        characterA.PlayTurn(stateA, stepA?.HiddenTechniqueId);
+                        StartMotion(characterA, planA, stateA, stepA);
                     }
 
                     if (!startedB && motionTime >= timing.StartDelayB)
                     {
                         startedB = true;
-                        characterB.PlayTurn(stateB, stepB?.HiddenTechniqueId);
+                        StartMotion(characterB, planB, stateB, stepB);
                     }
 
                     if (!impactShown && motionTime >= timing.Impact)
                     {
                         impactShown = true;
                         LogImpact(e.TurnIndex, timing, motionTime);
-                        PlayImpact(e);
+                        PlayImpact(e, planA, planB, result.MaxHpA, result.MaxHpB);
                     }
 
                     if (motionTime >= timing.FocusEnd)
@@ -476,13 +481,35 @@ namespace Game.Client.Battle
             if (worldHpB != null) worldHpB.gameObject.SetActive(visible);
         }
 
-        // Damage 0 (nullified/missed) means no reaction. The flash only marks actual blade contact.
-        private void PlayImpact(TurnEvent e)
+        private static FighterMotionPlan TechniqueSide(int damageTaken)
+            => new FighterMotionPlan(FighterMotion.Attack, damageTaken > 0 ? ImpactReaction.Flinch : ImpactReaction.None);
+
+        // A fighter that attacks plays its move's clip (with its qi on a hidden-technique step);
+        // one that does not only takes its stance.
+        private static void StartMotion(CharacterMotionPlayer character, FighterMotionPlan plan, string state, TechniqueStep? step)
         {
-            if (e.DamageToA > 0)
-                characterA.PlayHitReaction();
-            if (e.DamageToB > 0)
-                characterB.PlayHitReaction();
+            if (plan.Attacks)
+                character.PlayTurn(state, step?.HiddenTechniqueId);
+            else
+                character.PlayStance();
+        }
+
+        private static void React(CharacterMotionPlayer character, FighterMotionPlan plan, int damage, int maxHp)
+        {
+            switch (plan.Reaction)
+            {
+                case ImpactReaction.Hit: character.PlayHit(TurnMotionPlan.WeightOf(damage, maxHp) == HitWeight.Heavy); break;
+                case ImpactReaction.Flinch: character.PlayFlinch(); break;
+                case ImpactReaction.Bounce: character.PlayBounce(); break;
+            }
+        }
+
+        // Each side reacts as its plan says (nothing for a side that was not touched). The flash
+        // only marks actual blade contact.
+        private void PlayImpact(TurnEvent e, FighterMotionPlan planA, FighterMotionPlan planB, int maxHpA, int maxHpB)
+        {
+            React(characterA, planA, e.DamageToA, maxHpA);
+            React(characterB, planB, e.DamageToB, maxHpB);
             if (e.Reason == TurnReason.CrossContact)
                 impactFlash.Play((characterA.SwordTipPosition + characterB.SwordTipPosition) * 0.5f);
         }
