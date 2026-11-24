@@ -13,7 +13,13 @@ namespace Game.Client.Cultivation
     {
         private const string FileName = "cultivation.json";
 
-        public static string FilePath => Path.Combine(Application.persistentDataPath, FileName);
+        // When set, the save is read from and written to this path instead (editor checks of the
+        // once-a-day rule, so they never touch the player's own file).
+        public static string PathOverride;
+
+        public static string FilePath => string.IsNullOrEmpty(PathOverride)
+            ? Path.Combine(Application.persistentDataPath, FileName)
+            : PathOverride;
 
         // Raised after every successful Save with the stats just written, so screens that show or
         // use them (e.g. the workshop's stroke length cap) stay current within a session.

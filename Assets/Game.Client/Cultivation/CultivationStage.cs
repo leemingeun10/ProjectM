@@ -12,9 +12,12 @@ namespace Game.Client.Cultivation
     public class CultivationStage
     {
         private static readonly Vector3 Origin = new Vector3(-300f, 0f, 300f);
-        private const float FadeSeconds = 0.35f;
+        public const float FadeSeconds = 0.35f;
         // Hips-to-post distance for the 목각인형; a straight punch just reaches the post.
-        private const float DummyDistance = 0.65f;
+        public const float DummyDistance = 0.65f;
+        // Seated hips height on the upright root, where the qi effect sits.
+        public static readonly Vector3 QiOffset = new Vector3(0f, 0.45f, 0f);
+        public static readonly Vector3 SeatedFocusOffset = new Vector3(0f, 0.55f, 0.1f);
 
         private readonly GameObject root;
         private readonly Camera camera;
@@ -25,10 +28,10 @@ namespace Game.Client.Cultivation
         private readonly AnimationClipPlayable idle;
         private readonly GameObject dummy;
         // Close framing for the seated figure; drills (a handstand reaches ~1.9 m) pull back.
-        private readonly Vector3 seatedFocus = Origin + new Vector3(0f, 0.55f, 0.1f);
+        private readonly Vector3 seatedFocus = Origin + SeatedFocusOffset;
         private readonly Vector3 drillFocus = Origin + new Vector3(0f, 0.9f, 0.1f);
         private static readonly Quaternion CameraYaw = Quaternion.Euler(0f, 30f, 0f);
-        private static readonly Vector3 SeatedOffset = new Vector3(0f, 0.5f, 3.1f);
+        public static readonly Vector3 SeatedOffset = new Vector3(0f, 0.5f, 3.1f);
         private static readonly Vector3 DrillOffset = new Vector3(0f, 0.35f, 4.1f);
 
         private AnimationClipPlayable action;
@@ -63,7 +66,7 @@ namespace Game.Client.Cultivation
             animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
             hips = animator.GetBoneTransform(HumanBodyBones.Hips);
             // Qi plays only while seated, so it sits at the seated hips height on the upright root.
-            Qi = QiAuraEffect.Create(root.transform, new Vector3(0f, 0.45f, 0f));
+            Qi = QiAuraEffect.Create(root.transform, QiOffset);
 
             Texture = new RenderTexture(1024, 1024, 24) { antiAliasing = 4, name = "CultivationRT" };
             var camGo = new GameObject("CultivationCamera");

@@ -13,7 +13,7 @@ namespace Game.Client.Flow
         Sparring,
         // Battle replay, entered from Training or Sparring.
         Battle,
-        // 단련: once-a-day 외공/내공 training.
+        // 캐릭터: the character screen (stats, appearance and the once-a-day 외공/내공 training).
         Cultivation,
         // 스토리: the story map and its stages (new values go at the end only; buttons store the number).
         Story,
