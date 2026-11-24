@@ -4,10 +4,11 @@ using Game.Sim.Technique;
 
 namespace Game.Client.Story
 {
-    // The technique the protagonist fights 1-1 with when the player has no complete slot yet
-    // ("the body remembers"). Built by the AI generator from a fixed seed, so it is the same for
-    // everyone and is never written to a slot. The seed was picked so that it beats the 1-1
-    // opponent (StageCatalog stage 1); StoryMappingTests keeps that true.
+    // The technique the protagonist fights 1-1 and 1-4 with when the player has no complete slot
+    // yet ("the body remembers"): 1-5 is where making one is taught. Built by the AI generator from
+    // a fixed seed, so it is the same for everyone and is never written to a slot. The seed was
+    // picked so that it beats the 1-1 opponent (StageCatalog stage 1); it beats 1-4's too, at
+    // that stage's enemy stats, and StoryMappingTests keeps both true.
     public static class StarterTechnique
     {
         public const AiDifficulty Difficulty = AiDifficulty.Easy;

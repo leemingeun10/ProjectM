@@ -94,7 +94,8 @@ namespace StoryScript
         public static readonly Dictionary<string, string> HeroNameInStage = new Dictionary<string, string> { { "0-0", "아이" } };
         public const string UnknownSpeaker = "???";
 
-        // Model and set by chapter key (the stage id's first character). 3-6 overrides the model.
+        // Model and set by chapter key (the stage id's first character). 1-7 (흑의인) and 3-6 (칠호)
+        // override the model with the 흑의검객.
         public static readonly Dictionary<char, EnemyLook> LookOfChapter = new Dictionary<char, EnemyLook>
         {
             { '1', EnemyLook.Ronin },
@@ -133,7 +134,7 @@ namespace StoryScript
             { "1-3", new StageSetup()
                 .Cut(1, "그래, 꼬리. 너는 뭘 하고 싶냐.")
                 .Cut(2, "그때 골목 어귀에서") },
-            { "1-4", new StageSetup().Fight("흑사방 졸개", 2)
+            { "1-4", new StageSetup().Fight("흑사방 졸개", 2).WithStarter()
                 .Cut(1, "셋째. 다리는 난간 위로 건넌다.")
                 .Cut(2, "둘이 엎어지고 나서야") },
             { "1-5", new StageSetup().Fight("노팔", 4)
@@ -142,7 +143,7 @@ namespace StoryScript
             { "1-6", new StageSetup().Fight("마충", 7)
                 .Cut(1, "칼이 다리 난간에 가서 박혔다.")
                 .Cut(2, "왕가 주인이 밀대를 든 채") },
-            { "1-7", new StageSetup().Fight("흑의인", 10, BlackRobedPower).Outcome("기절")
+            { "1-7", new StageSetup().Fight("흑의인", 10, BlackRobedPower).Outcome("기절").LooksLike(EnemyLook.BlackSwordsman)
                 .Cut(1, "노팔이 꼬리를 등 뒤로 밀었다.")
                 .Cut(2, "노팔이 센 것은 여섯까지였다.") },
 

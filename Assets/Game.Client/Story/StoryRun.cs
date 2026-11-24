@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Game.Sim.Battle;
+using Game.Sim.Technique;
 
 namespace Game.Client.Story
 {
@@ -56,6 +57,10 @@ namespace Game.Client.Story
         public StoryAnswer Final { get; private set; }
         // 0-based battle of the stage being fought (the round of a series).
         public int BattleRound { get; private set; }
+        // A series (2-5) is fought with one technique: the one its first round was started with,
+        // kept until the series ends or is lost. Null when the coming battle picks its own (a
+        // single battle, a series' first round, a new attempt after a loss).
+        public IReadOnlyList<TechniqueStep> SeriesTechnique { get; private set; }
 
         public StoryRun(StoryStage stage, int stageIndex, StoryProgress progress, bool isReplay)
         {
@@ -137,12 +142,25 @@ namespace Game.Client.Story
             Advance();
         }
 
-        // From the Lost step back to the stage's first battle: a series starts over.
+        // The technique the current battle is being started with. Only a series' first round
+        // keeps it, for the rounds after it.
+        public void HoldTechnique(IReadOnlyList<TechniqueStep> steps)
+        {
+            Require(StoryStepKind.Battle);
+            if (steps == null)
+                throw new ArgumentNullException(nameof(steps));
+            if (BattleCount > 1 && BattleRound == 0)
+                SeriesTechnique = steps;
+        }
+
+        // From the Lost step back to the stage's first battle: a series starts over, and its
+        // technique is picked again.
         public void Retry()
         {
             Require(StoryStepKind.Lost);
             lost = false;
             BattleRound = 0;
+            SeriesTechnique = null;
         }
 
         public void Choose(StoryAnswer answer)

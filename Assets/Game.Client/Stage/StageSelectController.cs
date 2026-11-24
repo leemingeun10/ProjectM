@@ -418,22 +418,39 @@ namespace Game.Client.Stage
         // A story map battle (StoryStagePlayer): the same slot pick, seeded StageCatalog AI, scenery
         // and replay as a stage, but nothing is recorded here; the story keeps its own save.
         // enemyStats are the story stage's own (StoryStage.EnemyStats), not the aiStage's.
-        // starterSteps, if given, is fought with when the player has no complete slot (1-1); without
-        // it the usual popup points to 무공 제작. exitFor builds the replay's exit buttons from the
-        // outcome, so the story learns the result when the player leaves the battle screen.
+        // starterSteps, if given, is fought with when the player has no complete slot (1-1, 1-4);
+        // without it the usual popup points to 무공 제작. heldSteps, if given, is fought with
+        // without asking (the later rounds of the 2-5 series, already in battle units). onTechnique
+        // is told the steps the battle starts with, so the story can hold them for a series.
+        // exitFor builds the replay's exit buttons from the outcome, so the story learns the
+        // result when the player leaves the battle screen.
         public void PlayStoryBattle(int aiStageIndex, CombatStats enemyStats, ArenaTheme theme, EnemyLook look,
-            IReadOnlyList<TechniqueStep> starterSteps, Func<BattleOutcome, BattleReplayController.ReplayExit> exitFor)
+            IReadOnlyList<TechniqueStep> starterSteps, IReadOnlyList<TechniqueStep> heldSteps,
+            Action<IReadOnlyList<TechniqueStep>> onTechnique,
+            Func<BattleOutcome, BattleReplayController.ReplayExit> exitFor)
         {
+            void Begin(IReadOnlyList<TechniqueStep> steps)
+            {
+                onTechnique?.Invoke(steps);
+                StartStoryBattle(steps, aiStageIndex, enemyStats, theme, look, exitFor);
+            }
+
+            if (heldSteps != null)
+            {
+                Begin(heldSteps);
+                return;
+            }
+
             if (starterSteps != null && !HasCompleteSlot())
             {
-                StartStoryBattle(starterSteps, aiStageIndex, enemyStats, theme, look, exitFor);
+                Begin(starterSteps);
                 return;
             }
 
             PickSlotThen(slot =>
             {
                 if (TryLoadPlayerSteps(slot, out List<TechniqueStep> playerSteps))
-                    StartStoryBattle(playerSteps, aiStageIndex, enemyStats, theme, look, exitFor);
+                    Begin(playerSteps);
             });
         }
 

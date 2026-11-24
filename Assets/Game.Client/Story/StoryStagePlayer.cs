@@ -185,7 +185,7 @@ namespace Game.Client.Story
                 ? $"권장 전투력 {CombatPowerText.Format(stage.recommendedPowerPermille)} · {own}"
                 : own;
             return run.BattleCount > 1
-                ? $"연전 {RoundLabel()} · {run.BattleCount}판을 모두 이겨야 한다. 판마다 체력은 새로 채운다.\n{power}"
+                ? $"연전 {RoundLabel()} · {run.BattleCount}판을 모두 이겨야 한다. 첫 판에 고른 무공으로 끝까지 싸운다. 판마다 체력은 새로 채운다.\n{power}"
                 : power;
         }
 
@@ -317,6 +317,8 @@ namespace Game.Client.Story
             string roundLabel = battleRun.BattleCount > 1 ? RoundLabel() : null;
             battles.PlayStoryBattle(battle.aiStage, stage.EnemyStats(round), stage.Theme, stage.Look,
                 stage.starter ? StarterTechnique.Create() : null,
+                battleRun.SeriesTechnique,
+                steps => { if (run == battleRun && !run.IsFinished && run.Current.Kind == StoryStepKind.Battle) run.HoldTechnique(steps); },
                 outcome => new BattleReplayController.ReplayExit
                 {
                     OutcomeLabel = outcomeLabel,

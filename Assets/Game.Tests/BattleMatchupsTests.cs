@@ -91,6 +91,13 @@ namespace Game.Tests
 
             BattleResult trained = BattleMatchups.Story(starter, ai, first.EnemyStats(0), Trained);
             Assert.AreEqual(170, trained.MaxHpA);
+
+            // 1-4 hands it out too, and a new player wins there as well.
+            StoryStage fourth = StoryDataTests.Stage(book, "1-4");
+            Assert.IsTrue(fourth.starter);
+            BattleResult second = BattleMatchups.Story(starter, AiOf(StageCatalog.Get(fourth.battles[0].aiStage)), fourth.EnemyStats(0), default);
+            Assert.AreEqual(100, second.MaxHpA);
+            Assert.AreEqual(BattleOutcome.WinA, second.Outcome, "a new player wins 1-4 with the starter technique");
         }
 
         [Test]

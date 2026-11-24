@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using Game.Client.Story;
 using Game.Sim.Battle;
+using Game.Sim.Technique;
 using NUnit.Framework;
 
 namespace Game.Tests
@@ -243,6 +244,70 @@ namespace Game.Tests
             Assert.AreEqual(2, run.BattleRound);
             run.ReportBattle(BattleOutcome.WinA);
             Assert.AreEqual(StoryStepKind.Line, run.Current.Kind);
+        }
+
+        [Test]
+        public void Series_IsFoughtWithTheTechniqueOfItsFirstRound()
+        {
+            var first = new List<TechniqueStep>();
+            var other = new List<TechniqueStep>();
+            StoryRun run = Start("2-5");
+            TapThrough(run);
+            Assert.IsNull(run.SeriesTechnique, "the first round picks");
+
+            run.HoldTechnique(first);
+            run.ReportBattle(BattleOutcome.WinA);
+            Assert.AreSame(first, run.SeriesTechnique, "round 2 does not pick again");
+            run.HoldTechnique(other);
+            Assert.AreSame(first, run.SeriesTechnique, "a later round does not replace it");
+            run.ReportBattle(BattleOutcome.WinA);
+            Assert.AreSame(first, run.SeriesTechnique, "round 3 does not pick again");
+            run.HoldTechnique(first);
+            run.ReportBattle(BattleOutcome.WinA);
+            Assert.AreEqual(StoryStepKind.Line, run.Current.Kind);
+        }
+
+        [TestCase(0)]
+        [TestCase(1)]
+        [TestCase(2)]
+        public void Series_ANewAttemptPicksItsTechniqueAgain(int losingRound)
+        {
+            var first = new List<TechniqueStep>();
+            var second = new List<TechniqueStep>();
+            StoryRun run = Start("2-5");
+            TapThrough(run);
+            run.HoldTechnique(first);
+            for (int round = 0; round < losingRound; round++)
+                run.ReportBattle(BattleOutcome.WinA);
+            run.ReportBattle(BattleOutcome.WinB);
+            Assert.AreSame(first, run.SeriesTechnique, "kept until the player retries");
+
+            run.Retry();
+            Assert.IsNull(run.SeriesTechnique, "the new attempt picks again");
+            run.HoldTechnique(second);
+            run.ReportBattle(BattleOutcome.WinA);
+            Assert.AreSame(second, run.SeriesTechnique);
+        }
+
+        [Test]
+        public void ASingleBattle_HoldsNoTechnique_SoEveryAttemptPicks()
+        {
+            StoryRun run = Start("1-6");
+            TapThrough(run);
+            run.HoldTechnique(new List<TechniqueStep>());
+            Assert.IsNull(run.SeriesTechnique);
+            run.ReportBattle(BattleOutcome.WinB);
+            run.Retry();
+            Assert.IsNull(run.SeriesTechnique);
+        }
+
+        [Test]
+        public void HoldTechnique_OnlyAtABattle_AndNeedsATechnique()
+        {
+            StoryRun run = Start("2-5");
+            Assert.Throws<InvalidOperationException>(() => run.HoldTechnique(new List<TechniqueStep>()));
+            TapThrough(run);
+            Assert.Throws<ArgumentNullException>(() => run.HoldTechnique(null));
         }
 
         [Test]

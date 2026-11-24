@@ -1250,7 +1250,7 @@
             "look": "Ronin",
             "theme": "Street",
             "recommendedPowerPermille": 1158,
-            "starter": false,
+            "starter": true,
             "outcomeLabel": "",
             "cuts": [
                 "사발을 뻗어 든 꼬리",
@@ -1855,7 +1855,7 @@
             "tags": [],
             "question": 0,
             "endingFor": "",
-            "look": "Ronin",
+            "look": "BlackSwordsman",
             "theme": "Street",
             "recommendedPowerPermille": 0,
             "starter": false,

@@ -488,7 +488,7 @@ namespace Game.Client.Story
         // Battle and boss stages only.
         public int recommendedPowerPermille;
         // With no complete technique slot, fight with StarterTechnique instead of sending the
-        // player to 무공 제작 (1-1 only).
+        // player to 무공 제작: the battles before 1-5 teaches making one (1-1 and 1-4).
         public bool starter;
         // Replaces the outcome word on the result panel ("기절" in 1-7, "패배" in 2-2).
         public string outcomeLabel;
