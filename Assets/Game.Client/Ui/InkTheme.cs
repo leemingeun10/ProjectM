@@ -34,6 +34,12 @@ namespace Game.Client.Ui
         public static readonly Color DisabledFill = Hex(0x3A3834);
         public static readonly Color DisabledText = Hex(0x77705F);
 
+        // Battle ink duel: the player's stroke is ink with a blue-green cast, the opponent's plain
+        // ink, both on a pale sheet of hanji laid over the scene.
+        public static readonly Color DuelInkMine = Hex(0x1F5450);
+        public static readonly Color DuelInkTheirs = Hex(0x1F1D1A);
+        public static readonly Color DuelPaper = Hex(0xE8E0CC, 0.97f);
+
         public static Color Hex(int rgb, float alpha = 1f)
             => new Color(((rgb >> 16) & 0xFF) / 255f, ((rgb >> 8) & 0xFF) / 255f, (rgb & 0xFF) / 255f, alpha);
     }

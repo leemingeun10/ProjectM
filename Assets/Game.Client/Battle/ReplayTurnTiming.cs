@@ -2,17 +2,20 @@ using System;
 
 namespace Game.Client.Battle
 {
-    // When things happen within one replayed turn, in seconds at 1x (the replay divides by its speed).
+    // When things happen within the fighters' part of one replayed turn, in seconds at 1x (the
+    // replay divides by its speed). The ink duel (InkTurnTiming) runs first; these times count
+    // from the moment the fighters start to move.
     // Presentation only: the turn's outcome is already decided; this just sets how long it is shown.
     public readonly struct ReplayTurnTiming
     {
-        // A normal turn: long enough to read the turn's one-line explanation at 1x.
-        public const float NormalInterval = 1.6f;
+        // A normal turn's motion: the strike, the HP change and the camera easing back out. The
+        // turn's one-line explanation is already up (it appears with the ink duel's verdict).
+        public const float NormalInterval = 1.2f;
         // Fraction of a normal turn at which the blades are treated as meeting; the combat clips
         // are cut so their strike lands here (0.48 s).
-        public const float NormalImpactFraction = 0.3f;
+        public const float NormalImpactFraction = 0.4f;
         public const float NormalImpact = NormalInterval * NormalImpactFraction;
-        // Fraction of a normal turn after which the camera eases back out of its turn focus.
+        // Fraction of a normal turn after which the camera eases back out of its turn focus (0.78 s).
         public const float NormalFocusEndFraction = 0.65f;
         // A technique turn runs this long past the end of its clip.
         public const float TechniqueTail = 0.4f;

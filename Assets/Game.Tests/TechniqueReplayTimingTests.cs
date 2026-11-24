@@ -64,9 +64,9 @@ namespace Game.Tests
         {
             ReplayTurnTiming t = ReplayTurnTiming.For(null, null);
             Assert.IsFalse(t.IsTechniqueTurn);
-            Assert.AreEqual(1.6f, t.Interval, Eps);
+            Assert.AreEqual(1.2f, t.Interval, Eps);
             Assert.AreEqual(0.48f, t.Impact, Eps);
-            Assert.AreEqual(1.6f * 0.65f, t.FocusEnd, Eps);
+            Assert.AreEqual(1.2f * 0.65f, t.FocusEnd, Eps);
             Assert.AreEqual(0f, t.StartDelayA);
             Assert.AreEqual(0f, t.StartDelayB);
         }
