@@ -314,7 +314,7 @@ namespace Game.Client.Character
             try
             {
                 StoryBook book = StoryBook.Parse(storyData != null ? storyData.text : null);
-                return appearances.IndexFor(StoryProgressStore.Load(book).Cleared);
+                return appearances.IndexFor(book, StoryProgressStore.Load(book).Cleared);
             }
             catch (System.Exception e) when (e is AppearanceTableException || e is StoryDataException)
             {

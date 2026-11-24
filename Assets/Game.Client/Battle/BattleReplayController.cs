@@ -19,7 +19,8 @@ namespace Game.Client.Battle
     // "홈으로", and leaving the battle screen by any route closes the replay.
     // Each turn opens with the ink duel (BattleInkOverlay, InkTurnTiming): both sides' recorded
     // strokes drawn into one frame (0.45 s), the clash (0.15 s) and the verdict (0.40 s), where the
-    // one-line explanation of how the turn resolved appears (TurnNarrator). Then the fighters act,
+    // one-line explanation of how the turn resolved appears (TurnNarrator). The sheet covers the
+    // turn counter while it is up, so its own turn row repeats it. Then the fighters act,
     // and a damage number floats over whoever is hit as the HP starts to drop (BattleDamageNumbers).
     // That part takes ReplayTurnTiming.Normal (1.2 s, impact at 0.48 s; 2x halves it like everything
     // else) unless a side has a TechniqueCast for it: then that side plays the technique clip and the
@@ -334,7 +335,7 @@ namespace Game.Client.Battle
                 FighterMotionPlan planB = clipB.HasValue ? TechniqueSide(e.DamageToB) : motion.B;
                 LogTurnTiming(e.TurnIndex, timing, stateA, stateB);
 
-                InkDuel.Begin(e, stepA, stepB);
+                InkDuel.Begin(e, stepA, stepB, currentExit?.RoundLabel);
                 InkTurnTiming ink = InkTurnTiming.For(InkDuel.Plan.Kind, timing.Interval);
                 float clearSeconds = InkTurnTiming.ClearSeconds(timing.Impact);
                 DamageNumbers.Begin(e, result.MaxHpA, result.MaxHpB, timing.Impact, timing.Interval);

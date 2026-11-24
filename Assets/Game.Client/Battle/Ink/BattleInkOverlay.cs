@@ -25,12 +25,18 @@ namespace Game.Client.Battle.Ink
     {
         // Layout in canvas units (the HUD canvas is 1080 x 1920). The sheet is about 70% of the
         // screen wide and hangs just below the HP rows (which end at 230), so it never covers them.
-        // Top to bottom: a header band (the turn and the verdict word), the square drawing frame,
-        // and a footer band (whose stroke is which). Nothing but ink is ever inside the frame.
+        // Top to bottom: a header (a row for the turn, then the band the verdict word is stamped
+        // in), the square drawing frame, and a footer band (whose stroke is which). Nothing but ink
+        // is ever inside the frame.
+        // The sheet covers the HUD's own turn counter while it is up, so the turn row says the same
+        // thing ("1턴 / 10", "1/3 · 1턴 / 10" in a series). It has a row of its own because the
+        // widest verdict words reach almost across the sheet.
         public const float FrameSide = 736f;
         public const float SheetMargin = 12f;
         public const float SheetTop = 236f;
-        public const float HeaderHeight = 92f;
+        public const float TurnRowHeight = 44f;
+        public const float VerdictBandHeight = 92f;
+        public const float HeaderHeight = TurnRowHeight + VerdictBandHeight;
         public const float FooterHeight = 44f;
         public const float SheetWidth = FrameSide + 2f * SheetMargin;
         public const float SheetHeight = SheetMargin + HeaderHeight + FrameSide + FooterHeight + SheetMargin;
@@ -40,8 +46,17 @@ namespace Game.Client.Battle.Ink
         private const float AppearScale = 0.965f;
         // The verdict word is stamped over this long: it drops from large to its size.
         private const float StampSeconds = 0.12f;
-        private const int VerdictFontSize = 68;
-        private const int LongVerdictFontSize = 46;
+        public const int VerdictFontSize = 68;
+        public const int LongVerdictFontSize = 46;
+        // A verdict word longer than this is written in the smaller size.
+        public const int LongVerdictLength = 7;
+        // Set down by hand, not typeset: the verdict word leans by this much (degrees).
+        public const float VerdictTilt = -2.5f;
+        public const int LegendFontSize = 28;
+        // The turn row's text starts this far below the sheet's top edge.
+        public const float TurnLabelTop = SheetMargin + 6f;
+        // The verdict word's centre, measured down from the sheet's top edge.
+        public const float VerdictCenterY = SheetMargin + TurnRowHeight + VerdictBandHeight * 0.5f;
         // A tip heading for a contact at the very start of its stroke still moves this far while drawing.
         private const float MinStopParam = 0.06f;
         private const float StampRadius = 0.05f;
@@ -73,6 +88,7 @@ namespace Game.Client.Battle.Ink
         public bool IsShowing => active && canvas.enabled;
         public InkVerdictLabel Verdict => verdict;
         public Text VerdictText => verdictText;
+        public Text TurnLabel => turnLabel;
         public float Alpha => group.alpha;
         public RectTransform Sheet { get; private set; }
 
@@ -143,10 +159,9 @@ namespace Game.Client.Battle.Ink
             RectTransform vr = verdictText.rectTransform;
             vr.anchorMin = vr.anchorMax = new Vector2(0.5f, 1f);
             vr.pivot = new Vector2(0.5f, 0.5f);
-            vr.anchoredPosition = new Vector2(0f, -(SheetMargin + HeaderHeight * 0.5f));
-            vr.sizeDelta = new Vector2(FrameSide - 160f, HeaderHeight);
-            // Set down by hand, not typeset: a slight tilt.
-            vr.localRotation = Quaternion.Euler(0f, 0f, -2.5f);
+            vr.anchoredPosition = new Vector2(0f, -VerdictCenterY);
+            vr.sizeDelta = new Vector2(FrameSide - 160f, VerdictBandHeight);
+            vr.localRotation = Quaternion.Euler(0f, 0f, VerdictTilt);
 
             Hide();
         }
@@ -165,7 +180,7 @@ namespace Game.Client.Battle.Ink
         {
             Text text = NewChild<Text>(Sheet, objectName);
             text.font = font;
-            text.fontSize = 28;
+            text.fontSize = LegendFontSize;
             text.fontStyle = FontStyle.Bold;
             text.alignment = anchor;
             text.color = new Color(color.r, color.g, color.b, 0.85f);
@@ -176,7 +191,7 @@ namespace Game.Client.Battle.Ink
             rt.anchorMin = new Vector2(0f, y);
             rt.anchorMax = new Vector2(1f, y);
             rt.pivot = new Vector2(0.5f, y);
-            rt.anchoredPosition = new Vector2(0f, top ? -(SheetMargin + 6f) : SheetMargin + 2f);
+            rt.anchoredPosition = new Vector2(0f, top ? -TurnLabelTop : SheetMargin + 2f);
             rt.sizeDelta = new Vector2(-2f * (SheetMargin + 10f), FooterHeight - 4f);
             return text;
         }
@@ -197,8 +212,20 @@ namespace Game.Client.Battle.Ink
             rt.offsetMax = Vector2.zero;
         }
 
+        // What the turn row says: the turn out of the battle's turns, after the round of a series
+        // when there is one ("1턴 / 10", "1/3 · 1턴 / 10").
+        public static string TurnText(int turnIndex, string roundLabel = null)
+        {
+            string turn = $"{turnIndex + 1}턴 / {BattleSimulator.TurnsPerBattle}";
+            return string.IsNullOrEmpty(roundLabel) ? turn : $"{roundLabel} · {turn}";
+        }
+
+        public static int VerdictFontSizeFor(string verdictWord)
+            => verdictWord.Length > LongVerdictLength ? LongVerdictFontSize : VerdictFontSize;
+
         // Sets up one turn. Nothing is visible until SetTime is called.
-        public void Begin(TurnEvent e, TechniqueStep? stepA, TechniqueStep? stepB)
+        // roundLabel, if given, is the round of a series ("2/3"), shown in front of the turn.
+        public void Begin(TurnEvent e, TechniqueStep? stepA, TechniqueStep? stepB, string roundLabel = null)
         {
             plan = InkDuelPlan.For(e);
             IReadOnlyList<StrokePoint> pointsA = stepA?.RawPoints;
@@ -207,10 +234,10 @@ namespace Game.Client.Battle.Ink
             strokeB.SetStroke(pointsB);
             legendA.text = $"나 · {TurnNarrator.DescribeStepType(e.TypeA)}";
             legendB.text = $"{TurnNarrator.DescribeStepType(e.TypeB)} · 상대";
-            turnLabel.text = $"{e.TurnIndex + 1}턴";
+            turnLabel.text = TurnText(e.TurnIndex, roundLabel);
             verdict = InkVerdictLabel.For(e);
             verdictText.text = verdict.Text;
-            verdictText.fontSize = verdict.Text.Length > 7 ? LongVerdictFontSize : VerdictFontSize;
+            verdictText.fontSize = VerdictFontSizeFor(verdict.Text);
             verdictText.color = VerdictColor(verdict.Tone);
             verdictText.enabled = false;
 

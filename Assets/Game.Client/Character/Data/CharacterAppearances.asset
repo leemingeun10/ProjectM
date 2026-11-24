@@ -13,15 +13,15 @@ MonoBehaviour:
   m_Name: CharacterAppearances
   m_EditorClassIdentifier: Game.Client::Game.Client.Character.CharacterAppearanceTable
   rows:
-  - fromClearedStages: 0
+  - fromChapter: 
     displayName: "1\uC7A5 \uAE38\uBC14\uB2E5"
     prefab: {fileID: 919132149155446097, guid: f24430f0ac5ba9e4ba49682006db5dbc, type: 3}
     tint: {r: 0.62, g: 0.48, b: 0.34, a: 1}
-  - fromClearedStages: 5
+  - fromChapter: "2\uC7A5"
     displayName: "2\uC7A5 \uC554\uC0B4\uB2E8"
     prefab: {fileID: 919132149155446097, guid: f24430f0ac5ba9e4ba49682006db5dbc, type: 3}
     tint: {r: 0.2, g: 0.2, b: 0.27, a: 1}
-  - fromClearedStages: 10
+  - fromChapter: "3\uC7A5"
     displayName: "3\uC7A5 \uD654\uC0B0"
     prefab: {fileID: 919132149155446097, guid: f24430f0ac5ba9e4ba49682006db5dbc, type: 3}
     tint: {r: 0.9, g: 0.86, b: 0.82, a: 1}
