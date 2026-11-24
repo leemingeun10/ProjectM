@@ -17,9 +17,10 @@ namespace Game.Client.Story
             ? Path.Combine(Application.persistentDataPath, FileName)
             : PathOverride;
 
-        // Missing file = fresh save. A corrupt/unsupported file is reported and treated as fresh;
-        // it stays on disk untouched until the next Save overwrites it.
-        public static StoryProgress Load(int stageCount)
+        // Missing file = fresh save. So is a save of the old story (v1): its stages are gone.
+        // A corrupt/unsupported file is reported and treated as fresh. Either way the file stays
+        // on disk untouched until the next Save overwrites it.
+        public static StoryProgress Load(StoryBook book)
         {
             string path = FilePath;
             if (!File.Exists(path))
@@ -27,7 +28,10 @@ namespace Game.Client.Story
 
             try
             {
-                return StoryProgressJson.Deserialize(File.ReadAllText(path, Encoding.UTF8), stageCount);
+                StoryProgress progress = StoryProgressJson.Deserialize(File.ReadAllText(path, Encoding.UTF8), book, out bool obsolete);
+                if (obsolete)
+                    Debug.Log($"[Story] 예전 스토리의 진행 파일이라 처음부터 시작합니다 ({path}).");
+                return progress;
             }
             catch (StoryProgressException e)
             {
@@ -39,7 +43,7 @@ namespace Game.Client.Story
         public static void Save(StoryProgress progress)
         {
             File.WriteAllText(FilePath, StoryProgressJson.Serialize(progress), new UTF8Encoding(false));
-            Debug.Log($"[Story] 저장 완료 (클리어 {progress.Cleared}, 플래그 {progress.Flag}): {FilePath}");
+            Debug.Log($"[Story] 저장 완료 (클리어 {progress.Cleared}, 답 {progress.Q1}/{progress.Q2}/{progress.Q3}/{progress.Q4}, 결과 {progress.Path}): {FilePath}");
         }
     }
 }

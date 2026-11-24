@@ -6,7 +6,8 @@
         "UnityEditor.TestRunner",
         "Game.sim",
         "Game.Client",
-        "CharacterPipeline.Editor"
+        "CharacterPipeline.Editor",
+        "StoryScript.Editor"
     ],
     "includePlatforms": [
         "Editor"

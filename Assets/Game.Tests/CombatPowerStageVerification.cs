@@ -96,6 +96,110 @@ namespace Game.Tests
                 + $"untrained {F(untrained.WinPct)}  turns {at.AvgTurns:F2}  early {F(at.EarlyPct)}%{flag}";
         }
 
+        // Each battle of a series on its own, and how many of the random techniques win them all
+        // (the same technique fights every round, as a player who keeps one slot would).
+        public static double SeriesWinPercent(StoryStage stage, List<TechniqueStep>[] players, CombatStats player, int[] enemyPowers, double[] perRound)
+        {
+            var ais = new List<TechniqueStep>[stage.BattleCount];
+            var enemies = new CombatStats[stage.BattleCount];
+            for (int b = 0; b < ais.Length; b++)
+            {
+                StageDefinition aiStage = StageCatalog.Get(stage.battles[b].aiStage);
+                ais[b] = AiTechniqueGenerator.Generate(aiStage.Difficulty, aiStage.Seed);
+                enemies[b] = enemyPowers != null ? CombatPowerRules.StatsForPower(enemyPowers[b]) : stage.EnemyStats(b);
+            }
+
+            var roundWins = new int[ais.Length];
+            int all = 0;
+            foreach (List<TechniqueStep> technique in players)
+            {
+                bool every = true;
+                for (int b = 0; b < ais.Length; b++)
+                {
+                    if (BattleSimulator.Simulate(technique, ais[b], player, enemies[b]).Outcome == BattleOutcome.WinA)
+                        roundWins[b]++;
+                    else
+                        every = false;
+                }
+                if (every)
+                    all++;
+            }
+            if (perRound != null)
+            {
+                for (int b = 0; b < ais.Length; b++)
+                    perRound[b] = 100.0 * roundWins[b] / players.Length;
+            }
+            return 100.0 * all / players.Length;
+        }
+
+        private static string SeriesLine(StoryStage stage, List<TechniqueStep>[] players, CombatStats player)
+        {
+            var perRound = new double[stage.BattleCount];
+            double all = SeriesWinPercent(stage, players, player, null, perRound);
+            var line = new StringBuilder($"all {stage.BattleCount} won {F(all)}%");
+            for (int b = 0; b < perRound.Length; b++)
+            {
+                CombatStats enemy = stage.EnemyStats(b);
+                line.Append($"  | {stage.battles[b].enemy} ai{stage.battles[b].aiStage} {enemy.InternalPower}/{enemy.ExternalPower} (power {P(CombatPowerRules.PowerPermille(enemy))}): {F(perRound[b])}");
+            }
+            return line.ToString();
+        }
+
+        public static List<TechniqueStep>[] PlayerPool() => Pool(PlayerSeedBase);
+
+        // Finds the three enemy powers of the 2-5 series: they keep the ratio 9 : 10 : 11 (the
+        // later opponent the stronger) and are scaled so that a random technique at the stage's
+        // recommended power wins all three as close to 80% of the time as the scale allows.
+        // Writes Temp/StorySeriesTuning.txt; the result goes into StoryPart1Setup by hand.
+        [Test]
+        [Timeout(1800000)]
+        public void TuneSeriesEnemyPowers()
+        {
+            const double target = 80.0;
+            var sb = new StringBuilder();
+            List<TechniqueStep>[] players = Pool(PlayerSeedBase);
+            StoryStage stage = StoryDataTests.Stage(StoryDataTests.LoadBook(), "2-5");
+            CombatStats player = CombatPowerRules.StatsForPower(stage.recommendedPowerPermille);
+            sb.AppendLine($"2-5 series, player at the recommended power {P(stage.recommendedPowerPermille)} ({player.InternalPower}/{player.ExternalPower}), {Games} random techniques.");
+            sb.AppendLine("Enemy powers = middle * 0.9, middle, middle * 1.1. Searching the middle power (permille) for 80% all-three wins.");
+
+            int[] PowersFor(int middle) => new[] { middle * 9 / 10, middle, middle * 11 / 10 };
+
+            // The win rate falls as the enemies grow: bisect, then look at the neighbourhood.
+            int low = 100;
+            int high = 2000;
+            while (high - low > 10)
+            {
+                int mid = (low + high) / 2;
+                double win = SeriesWinPercent(stage, players, player, PowersFor(mid), null);
+                sb.AppendLine($"middle {mid,4}: all three {F(win)}%");
+                if (win >= target)
+                    low = mid;
+                else
+                    high = mid;
+            }
+
+            int best = low;
+            double bestGap = double.MaxValue;
+            for (int middle = low - 20; middle <= high + 20; middle += 5)
+            {
+                var perRound = new double[3];
+                double win = SeriesWinPercent(stage, players, player, PowersFor(middle), perRound);
+                int[] powers = PowersFor(middle);
+                sb.AppendLine($"middle {middle,4}: powers {powers[0]} / {powers[1]} / {powers[2]}  all three {F(win)}%  each {F(perRound[0])} / {F(perRound[1])} / {F(perRound[2])}");
+                if (Math.Abs(win - target) < bestGap)
+                {
+                    bestGap = Math.Abs(win - target);
+                    best = middle;
+                }
+            }
+            int[] chosen = PowersFor(best);
+            sb.AppendLine($"closest to {target}%: middle {best} -> {chosen[0]} / {chosen[1]} / {chosen[2]}");
+
+            File.WriteAllText(Path.Combine("Temp", "StorySeriesTuning.txt"), sb.ToString());
+            TestContext.WriteLine(sb.ToString());
+        }
+
         [Test]
         [Timeout(1800000)]
         public void VerifyShippedStagePowers()
@@ -119,32 +223,45 @@ namespace Game.Tests
             sb.AppendLine($"all 15 at the recommended power: win {F(trainingTotal.WinPct)}  turns {trainingTotal.AvgTurns:F2}  ends before turn 10 {F(trainingTotal.EarlyPct)}%");
             sb.AppendLine();
 
-            sb.AppendLine("== Story battles ==");
+            sb.AppendLine("== Story battles (one row per stage that must be won; the 2-5 series is below) ==");
             StoryBook book = StoryDataTests.LoadBook();
             var storyTotal = new Tally();
-            StoryStage forcedLoss = null;
+            int storyRows = 0;
             foreach (StoryStage s in book.stages)
             {
-                if (!s.HasBattle)
+                if (!s.HasBattle || s.Kind == StoryStageKind.Loss || s.BattleCount != 1)
                     continue;
-                if (s.Kind == StoryStageKind.Loss)
-                {
-                    forcedLoss = s;
-                    continue;
-                }
-                StageDefinition aiStage = StageCatalog.Get(s.aiStage);
+                StageDefinition aiStage = StageCatalog.Get(s.battles[0].aiStage);
                 List<TechniqueStep> ai = AiTechniqueGenerator.Generate(aiStage.Difficulty, aiStage.Seed);
-                sb.AppendLine(StageRow($"{s.id}(ai{s.aiStage})", aiStage.Difficulty, s.recommendedPowerPermille, s.EnemyStats, players, ai, ref storyTotal));
+                sb.AppendLine(StageRow($"{s.id}(ai{aiStage.StageIndex})", aiStage.Difficulty, s.recommendedPowerPermille, s.EnemyStats(0), players, ai, ref storyTotal)
+                    + $"  {s.battles[0].enemy}");
+                storyRows++;
             }
-            sb.AppendLine($"all 8 at the recommended power: win {F(storyTotal.WinPct)}  turns {storyTotal.AvgTurns:F2}  ends before turn 10 {F(storyTotal.EarlyPct)}%");
+            sb.AppendLine($"all {storyRows} at the recommended power: win {F(storyTotal.WinPct)}  turns {storyTotal.AvgTurns:F2}  ends before turn 10 {F(storyTotal.EarlyPct)}%");
             sb.AppendLine();
 
-            if (forcedLoss != null)
+            foreach (StoryStage s in book.stages)
             {
-                StageDefinition aiStage = StageCatalog.Get(forcedLoss.aiStage);
+                if (s.BattleCount <= 1)
+                    continue;
+                sb.AppendLine($"== {s.id} series: {s.BattleCount} battles in a row, all must be won (rec {P(s.recommendedPowerPermille)}) ==");
+                foreach (int percent in new[] { 100, 150, 50 })
+                {
+                    CombatStats player = CombatPowerRules.StatsForPower(s.recommendedPowerPermille * percent / 100);
+                    sb.AppendLine($"player at {percent / 100.0:F1}x ({player.InternalPower}/{player.ExternalPower}): {SeriesLine(s, players, player)}");
+                }
+                sb.AppendLine($"untrained player (100/100): {SeriesLine(s, players, CombatStats.Default)}");
+                sb.AppendLine();
+            }
+
+            foreach (StoryStage s in book.stages)
+            {
+                if (s.Kind != StoryStageKind.Loss)
+                    continue;
+                StageDefinition aiStage = StageCatalog.Get(s.battles[0].aiStage);
                 List<TechniqueStep> ai = AiTechniqueGenerator.Generate(aiStage.Difficulty, aiStage.Seed);
-                CombatStats enemy = forcedLoss.EnemyStats;
-                sb.AppendLine($"== {forcedLoss.id} forced loss (ai{forcedLoss.aiStage} {aiStage.Difficulty}, enemy {enemy.InternalPower}/{enemy.ExternalPower}, power {P(CombatPowerRules.PowerPermille(enemy))}) ==");
+                CombatStats enemy = s.EnemyStats(0);
+                sb.AppendLine($"== {s.id} forced loss: {s.battles[0].enemy} (ai{aiStage.StageIndex} {aiStage.Difficulty}, enemy {enemy.InternalPower}/{enemy.ExternalPower}, power {P(CombatPowerRules.PowerPermille(enemy))}) ==");
                 foreach (int power in new[] { 1000, 2000, 3000, 4000, 4410 })
                 {
                     Tally t = Run(players, CombatPowerRules.StatsForPower(power), ai, enemy);
@@ -158,10 +275,10 @@ namespace Game.Tests
 
             sb.AppendLine("== 1-1 with the starter technique (new player, 100/100) ==");
             {
-                StoryStage first = book.stages[0];
-                StageDefinition aiStage = StageCatalog.Get(first.aiStage);
+                StoryStage first = StoryDataTests.Stage(book, "1-1");
+                StageDefinition aiStage = StageCatalog.Get(first.battles[0].aiStage);
                 BattleResult r = BattleSimulator.Simulate(StarterTechnique.Create(), AiTechniqueGenerator.Generate(aiStage.Difficulty, aiStage.Seed),
-                    CombatStats.Default, first.EnemyStats);
+                    CombatStats.Default, first.EnemyStats(0));
                 sb.AppendLine($"{r.Outcome}: player {r.FinalHpA}/{r.MaxHpA}, enemy {r.FinalHpB}/{r.MaxHpB}, {r.Events.Count} turns");
                 sb.AppendLine();
             }

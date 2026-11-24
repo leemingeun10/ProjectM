@@ -35,6 +35,10 @@ namespace Game.Client.Battle
         {
             // Replaces the outcome word on the result panel (e.g. "기절").
             public string OutcomeLabel;
+            // Replaces "상대" in front of the opponent's HP (a story opponent's name).
+            public string OpponentName;
+            // Shown in front of the turn counter: the round of a series ("2/3").
+            public string RoundLabel;
             // Label and action of the result panel's exit button.
             public string ContinueLabel;
             public Action OnContinue;
@@ -206,7 +210,7 @@ namespace Game.Client.Battle
             characterB.StopToIdle();
             cameraRig.SetFocused(false);
             SetHp(currentResult.MaxHpA, currentResult.MaxHpB);
-            turnText.text = $"턴 0 / {BattleSimulator.TurnsPerBattle}";
+            turnText.text = TurnLabel(0);
             descriptionText.text = string.Empty;
             strokeComparison.Clear();
             resultPanel.SetActive(false);
@@ -266,7 +270,7 @@ namespace Game.Client.Battle
 
             foreach (TurnEvent e in result.Events)
             {
-                turnText.text = $"턴 {e.TurnIndex + 1} / {BattleSimulator.TurnsPerBattle}";
+                turnText.text = TurnLabel(e.TurnIndex + 1);
                 descriptionText.text = TurnNarrator.Describe(e);
                 strokeComparison.Show(StepAt(currentStepsA, e.TurnIndex), StepAt(currentStepsB, e.TurnIndex), e.TypeA, e.TypeB);
                 strokeComparison.SetReveal(0f);
@@ -389,6 +393,12 @@ namespace Game.Client.Battle
             characterB.PlaybackSpeed = motionSpeed;
         }
 
+        private string TurnLabel(int turn)
+        {
+            string label = $"턴 {turn} / {BattleSimulator.TurnsPerBattle}";
+            return string.IsNullOrEmpty(currentExit?.RoundLabel) ? label : $"{currentExit.RoundLabel} · {label}";
+        }
+
         // Bars are filled against each side's own maximum HP (its 내공), which the text also names
         // since the two sides rarely start equal.
         private void SetHp(float hpA, float hpB)
@@ -398,7 +408,7 @@ namespace Game.Client.Battle
             hpFillA.fillAmount = hpA / maxA;
             hpFillB.fillAmount = hpB / maxB;
             hpTextA.text = $"나 {Mathf.RoundToInt(hpA)}<size={MaxHpFontSize}>/{maxA}</size>";
-            hpTextB.text = $"상대 {Mathf.RoundToInt(hpB)}<size={MaxHpFontSize}>/{maxB}</size>";
+            hpTextB.text = $"{currentExit?.OpponentName ?? "상대"} {Mathf.RoundToInt(hpB)}<size={MaxHpFontSize}>/{maxB}</size>";
             worldHpA.SetHp(hpA, maxA);
             worldHpB.SetHp(hpB, maxB);
         }

@@ -1,910 +1,4890 @@
 {
-  "version": 1,
-  "protagonist": "???",
-  "partEnd": {
-    "title": "1부 끝",
-    "body": "저장된 플래그는 {flag}다. 이후 이야기에 미치는 영향은 아직 정하지 않았다."
-  },
-  "chapters": [
-    {
-      "ch": 1,
-      "title": "길바닥",
-      "sub": "낭인",
-      "scene": "street",
-      "nodes": [
+    "version": 2,
+    "source": "Docs/Story/part1script.md",
+    "chapters": [
         {
-          "x": 92,
-          "y": 540
+            "ch": 1,
+            "label": "서장",
+            "title": "",
+            "nodes": [
+                {
+                    "x": 105,
+                    "y": 315
+                }
+            ]
         },
         {
-          "x": 252,
-          "y": 432
+            "ch": 2,
+            "label": "1장",
+            "title": "양양의 다리 밑",
+            "nodes": [
+                {
+                    "x": 105,
+                    "y": 540
+                },
+                {
+                    "x": 250,
+                    "y": 465
+                },
+                {
+                    "x": 105,
+                    "y": 390
+                },
+                {
+                    "x": 250,
+                    "y": 315
+                },
+                {
+                    "x": 105,
+                    "y": 240
+                },
+                {
+                    "x": 250,
+                    "y": 165
+                },
+                {
+                    "x": 105,
+                    "y": 90
+                }
+            ]
         },
         {
-          "x": 118,
-          "y": 322
+            "ch": 3,
+            "label": "2장",
+            "title": "야곡",
+            "nodes": [
+                {
+                    "x": 105,
+                    "y": 540
+                },
+                {
+                    "x": 250,
+                    "y": 465
+                },
+                {
+                    "x": 105,
+                    "y": 390
+                },
+                {
+                    "x": 250,
+                    "y": 315
+                },
+                {
+                    "x": 105,
+                    "y": 240
+                },
+                {
+                    "x": 250,
+                    "y": 165
+                },
+                {
+                    "x": 105,
+                    "y": 90
+                }
+            ]
         },
         {
-          "x": 246,
-          "y": 208
+            "ch": 4,
+            "label": "3장",
+            "title": "화산",
+            "nodes": [
+                {
+                    "x": 105,
+                    "y": 540
+                },
+                {
+                    "x": 250,
+                    "y": 465
+                },
+                {
+                    "x": 105,
+                    "y": 390
+                },
+                {
+                    "x": 250,
+                    "y": 315
+                },
+                {
+                    "x": 105,
+                    "y": 240
+                },
+                {
+                    "x": 250,
+                    "y": 165
+                },
+                {
+                    "x": 105,
+                    "y": 90
+                }
+            ]
         },
         {
-          "x": 150,
-          "y": 92
+            "ch": 5,
+            "label": "종장",
+            "title": "",
+            "nodes": [
+                {
+                    "x": 105,
+                    "y": 540
+                },
+                {
+                    "x": 250,
+                    "y": 315
+                },
+                {
+                    "x": 105,
+                    "y": 90
+                }
+            ]
         }
-      ]
-    },
-    {
-      "ch": 2,
-      "title": "암살단",
-      "sub": "흑의검객",
-      "scene": "wall",
-      "nodes": [
+    ],
+    "stages": [
         {
-          "x": 262,
-          "y": 540
+            "id": "0-0",
+            "ch": 1,
+            "n": 1,
+            "name": "서장 설야",
+            "kind": "story",
+            "clear": "always",
+            "place": "진령 기슭 초가 (십 년 전, 눈 오는 밤)",
+            "tags": [],
+            "question": 0,
+            "endingFor": "",
+            "look": "",
+            "theme": "",
+            "recommendedPowerPermille": 0,
+            "starter": false,
+            "outcomeLabel": "",
+            "cuts": [
+                "눈 덮인 초가와 등불",
+                "궤짝 틈으로 보이는 흰 옷의 등과 매화 소매",
+                "눈밭에 혼자 선 아이"
+            ],
+            "battles": [],
+            "steps": [
+                {
+                    "kind": "narration",
+                    "speaker": "",
+                    "who": "",
+                    "text": "눈이 내렸다.",
+                    "branch": "",
+                    "cut": 0,
+                    "hero": false
+                },
+                {
+                    "kind": "narration",
+                    "speaker": "",
+                    "who": "",
+                    "text": "진령 기슭의 초가 한 채. 처마에 쌓인 눈이 등불 빛을 받아 붉었다.",
+                    "branch": "",
+                    "cut": 0,
+                    "hero": false
+                },
+                {
+                    "kind": "narration",
+                    "speaker": "",
+                    "who": "",
+                    "text": "사내는 머리의 푸른 두건을 풀었다. 두 손으로 잡고 찢었다. 십 년을 쓴 두건이 둘이 되었다.",
+                    "branch": "",
+                    "cut": 0,
+                    "hero": false
+                },
+                {
+                    "kind": "narration",
+                    "speaker": "",
+                    "who": "",
+                    "text": "한 쪽은 아이의 이마에 맸다. 여섯 살 난 사내아이였다. 다른 한 쪽은 강보에 싸인 갓난것의 손목에 감았다.",
+                    "branch": "",
+                    "cut": 0,
+                    "hero": false
+                },
+                {
+                    "kind": "line",
+                    "speaker": "아버지",
+                    "who": "",
+                    "text": "얘야.",
+                    "branch": "",
+                    "cut": 0,
+                    "hero": false
+                },
+                {
+                    "kind": "line",
+                    "speaker": "아이",
+                    "who": "",
+                    "text": "예.",
+                    "branch": "",
+                    "cut": 0,
+                    "hero": true
+                },
+                {
+                    "kind": "line",
+                    "speaker": "아버지",
+                    "who": "",
+                    "text": "궤짝에 들어가서 눈을 감아라. 열을 세면 아비가 뚜껑을 열어 주마.",
+                    "branch": "",
+                    "cut": 0,
+                    "hero": false
+                },
+                {
+                    "kind": "line",
+                    "speaker": "아이",
+                    "who": "",
+                    "text": "열까지요?",
+                    "branch": "",
+                    "cut": 0,
+                    "hero": true
+                },
+                {
+                    "kind": "line",
+                    "speaker": "아버지",
+                    "who": "",
+                    "text": "열까지.",
+                    "branch": "",
+                    "cut": 0,
+                    "hero": false
+                },
+                {
+                    "kind": "narration",
+                    "speaker": "",
+                    "who": "",
+                    "text": "아이는 궤짝에 들어갔다. 뚜껑이 닫혔다. 틈으로 등불이 한 줄 새어 들었다.",
+                    "branch": "",
+                    "cut": 1,
+                    "hero": false
+                },
+                {
+                    "kind": "narration",
+                    "speaker": "",
+                    "who": "",
+                    "text": "하나.",
+                    "branch": "",
+                    "cut": 1,
+                    "hero": false
+                },
+                {
+                    "kind": "narration",
+                    "speaker": "",
+                    "who": "",
+                    "text": "바깥에서 눈 밟는 소리가 났다. 한둘이 아니었다.",
+                    "branch": "",
+                    "cut": 1,
+                    "hero": false
+                },
+                {
+                    "kind": "narration",
+                    "speaker": "",
+                    "who": "",
+                    "text": "둘. 셋.",
+                    "branch": "",
+                    "cut": 1,
+                    "hero": false
+                },
+                {
+                    "kind": "narration",
+                    "speaker": "",
+                    "who": "",
+                    "text": "아버지가 기침을 했다. 기침 끝에 무언가 바닥에 떨어졌다. 검이었다. 아버지는 검을 떨어뜨리는 사람이 아니었다.",
+                    "branch": "",
+                    "cut": 1,
+                    "hero": false
+                },
+                {
+                    "kind": "narration",
+                    "speaker": "",
+                    "who": "",
+                    "text": "넷.",
+                    "branch": "",
+                    "cut": 1,
+                    "hero": false
+                },
+                {
+                    "kind": "narration",
+                    "speaker": "",
+                    "who": "",
+                    "text": "문이 열렸다. 매화 향이 들어왔다. 한겨울이었다.",
+                    "branch": "",
+                    "cut": 1,
+                    "hero": false
+                },
+                {
+                    "kind": "line",
+                    "speaker": "아버지",
+                    "who": "",
+                    "text": "……늦었네.",
+                    "branch": "",
+                    "cut": 1,
+                    "hero": false
+                },
+                {
+                    "kind": "narration",
+                    "speaker": "",
+                    "who": "",
+                    "text": "아버지의 목소리였다. 웃고 있었다.",
+                    "branch": "",
+                    "cut": 1,
+                    "hero": false
+                },
+                {
+                    "kind": "narration",
+                    "speaker": "",
+                    "who": "",
+                    "text": "다섯. 여섯.",
+                    "branch": "",
+                    "cut": 1,
+                    "hero": false
+                },
+                {
+                    "kind": "narration",
+                    "speaker": "",
+                    "who": "",
+                    "text": "아이는 눈을 떴다. 감으라고 했는데 떴다.",
+                    "branch": "",
+                    "cut": 1,
+                    "hero": false
+                },
+                {
+                    "kind": "narration",
+                    "speaker": "",
+                    "who": "",
+                    "text": "틈새로 보이는 것은 등 하나였다. 흰 옷이었다. 소매 끝에 붉은 매화가 수놓여 있었다. 그 등 너머에 아버지가 무릎을 꿇고 있었다.",
+                    "branch": "",
+                    "cut": 1,
+                    "hero": false
+                },
+                {
+                    "kind": "narration",
+                    "speaker": "",
+                    "who": "",
+                    "text": "일곱.",
+                    "branch": "",
+                    "cut": 1,
+                    "hero": false
+                },
+                {
+                    "kind": "narration",
+                    "speaker": "",
+                    "who": "",
+                    "text": "검이 올라갔다.",
+                    "branch": "",
+                    "cut": 1,
+                    "hero": false
+                },
+                {
+                    "kind": "narration",
+                    "speaker": "",
+                    "who": "",
+                    "text": "여덟.",
+                    "branch": "",
+                    "cut": 1,
+                    "hero": false
+                },
+                {
+                    "kind": "narration",
+                    "speaker": "",
+                    "who": "",
+                    "text": "아이는 그 검이 지나갈 길을 보았다. 검보다 먼저, 허공에 붉은 선 하나가 그어져 있었다. 꽃잎이 지는 길 같았다.",
+                    "branch": "",
+                    "cut": 1,
+                    "hero": false
+                },
+                {
+                    "kind": "narration",
+                    "speaker": "",
+                    "who": "",
+                    "text": "아홉.",
+                    "branch": "",
+                    "cut": 1,
+                    "hero": false
+                },
+                {
+                    "kind": "blackout",
+                    "speaker": "",
+                    "who": "",
+                    "text": "암전",
+                    "branch": "",
+                    "cut": -1,
+                    "hero": false
+                },
+                {
+                    "kind": "narration",
+                    "speaker": "",
+                    "who": "",
+                    "text": "열은 세지 못했다.",
+                    "branch": "",
+                    "cut": 2,
+                    "hero": false
+                },
+                {
+                    "kind": "narration",
+                    "speaker": "",
+                    "who": "",
+                    "text": "눈이 그쳤을 때 아이는 혼자였다. 이마에 푸른 천이 매여 있었다. 제 이름은 생각나지 않았다. 생각나는 것은 매화 향과, 붉은 선 하나뿐이었다.",
+                    "branch": "",
+                    "cut": 2,
+                    "hero": false
+                }
+            ]
         },
         {
-          "x": 112,
-          "y": 436
+            "id": "1-1",
+            "ch": 2,
+            "n": 1,
+            "name": "눈을 뜨다",
+            "kind": "battle",
+            "clear": "win",
+            "place": "양양 한수 나루 다리 밑",
+            "tags": [
+                "튜토리얼"
+            ],
+            "question": 0,
+            "endingFor": "",
+            "look": "Ronin",
+            "theme": "Street",
+            "recommendedPowerPermille": 1000,
+            "starter": true,
+            "outcomeLabel": "",
+            "cuts": [
+                "다리 밑에서 깨는 소년",
+                "나뭇가지로 긋는 한 획",
+                "마충의 발과 뒤집힌 하늘"
+            ],
+            "battles": [
+                {
+                    "enemy": "낭인",
+                    "aiStage": 1,
+                    "enemyPowerPermille": 0
+                }
+            ],
+            "steps": [
+                {
+                    "kind": "line",
+                    "speaker": "???",
+                    "who": "",
+                    "text": "아홉.",
+                    "branch": "",
+                    "cut": 0,
+                    "hero": true
+                },
+                {
+                    "kind": "narration",
+                    "speaker": "",
+                    "who": "",
+                    "text": "소년은 제 목소리에 깼다.",
+                    "branch": "",
+                    "cut": 0,
+                    "hero": false
+                },
+                {
+                    "kind": "narration",
+                    "speaker": "",
+                    "who": "",
+                    "text": "십 년째 같은 꿈이었다. 열은 한 번도 세지 못했다.",
+                    "branch": "",
+                    "cut": 0,
+                    "hero": false
+                },
+                {
+                    "kind": "narration",
+                    "speaker": "",
+                    "who": "",
+                    "text": "양양성 서문 밖, 한수 나루의 다리 밑이었다. 가을이 깊었다.",
+                    "branch": "",
+                    "cut": 0,
+                    "hero": false
+                },
+                {
+                    "kind": "narration",
+                    "speaker": "",
+                    "who": "",
+                    "text": "소년은 이마부터 더듬었다. 있었다. 물 빠진 청록 천.",
+                    "branch": "",
+                    "cut": 0,
+                    "hero": false
+                },
+                {
+                    "kind": "narration",
+                    "speaker": "",
+                    "who": "",
+                    "text": "이름은 없었다. 불러 주는 사람이 없으니 없어도 됐다.",
+                    "branch": "",
+                    "cut": 0,
+                    "hero": false
+                },
+                {
+                    "kind": "line",
+                    "speaker": "낭인",
+                    "who": "",
+                    "text": "어이.",
+                    "branch": "",
+                    "cut": 0,
+                    "hero": false
+                },
+                {
+                    "kind": "narration",
+                    "speaker": "",
+                    "who": "",
+                    "text": "다리 위에서 그림자 셋이 내려왔다. 허리에 녹슨 칼을 찬 낭인들이었다.",
+                    "branch": "",
+                    "cut": 0,
+                    "hero": false
+                },
+                {
+                    "kind": "line",
+                    "speaker": "낭인",
+                    "who": "",
+                    "text": "여기는 흑사방 자리다. 하룻밤에 동전 두 닢.",
+                    "branch": "",
+                    "cut": 0,
+                    "hero": false
+                },
+                {
+                    "kind": "line",
+                    "speaker": "???",
+                    "who": "",
+                    "text": "없어.",
+                    "branch": "",
+                    "cut": 0,
+                    "hero": true
+                },
+                {
+                    "kind": "line",
+                    "speaker": "낭인",
+                    "who": "",
+                    "text": "없으면 그 머리띠라도 풀어.",
+                    "branch": "",
+                    "cut": 0,
+                    "hero": false
+                },
+                {
+                    "kind": "narration",
+                    "speaker": "",
+                    "who": "",
+                    "text": "손이 이마로 뻗어 왔다.",
+                    "branch": "",
+                    "cut": 0,
+                    "hero": false
+                },
+                {
+                    "kind": "narration",
+                    "speaker": "",
+                    "who": "",
+                    "text": "소년의 손이 먼저 움직였다. 발치에 구르던 나뭇가지였다. 생각하고 쥔 것이 아니었다. 생각하고 그은 것도 아니었다.",
+                    "branch": "",
+                    "cut": 1,
+                    "hero": false
+                },
+                {
+                    "kind": "tutorial",
+                    "speaker": "",
+                    "who": "",
+                    "text": "튜토리얼: 한 획 긋기",
+                    "branch": "",
+                    "cut": -1,
+                    "hero": false
+                },
+                {
+                    "kind": "narration",
+                    "speaker": "",
+                    "who": "",
+                    "text": "낭인이 손목을 싸쥐고 주저앉았다. 나뭇가지는 두 동강이 나 있었다.",
+                    "branch": "",
+                    "cut": 1,
+                    "hero": false
+                },
+                {
+                    "kind": "line",
+                    "speaker": "낭인",
+                    "who": "",
+                    "text": "이 새끼가?",
+                    "branch": "",
+                    "cut": 1,
+                    "hero": false
+                },
+                {
+                    "kind": "battle",
+                    "speaker": "",
+                    "who": "",
+                    "text": "전투: 낭인 둘",
+                    "branch": "",
+                    "cut": -1,
+                    "hero": false
+                },
+                {
+                    "kind": "narration",
+                    "speaker": "",
+                    "who": "",
+                    "text": "셋이 다 엎어졌을 때, 다리 위에서 손뼉 소리가 났다.",
+                    "branch": "",
+                    "cut": 2,
+                    "hero": false
+                },
+                {
+                    "kind": "line",
+                    "speaker": "마충",
+                    "who": "",
+                    "text": "어쭈, 이놈 봐라.",
+                    "branch": "",
+                    "cut": 2,
+                    "hero": false
+                },
+                {
+                    "kind": "narration",
+                    "speaker": "",
+                    "who": "",
+                    "text": "외눈의 사내였다. 흑사방주 마충. 양양 저자에서는 독안사라고 불렀다.",
+                    "branch": "",
+                    "cut": 2,
+                    "hero": false
+                },
+                {
+                    "kind": "narration",
+                    "speaker": "",
+                    "who": "",
+                    "text": "소년은 보았다. 사내의 오른발이 올 길이 허공에 먼저 그어지는 것을. 꿈속의 붉은 선처럼.",
+                    "branch": "",
+                    "cut": 2,
+                    "hero": false
+                },
+                {
+                    "kind": "narration",
+                    "speaker": "",
+                    "who": "",
+                    "text": "보였다. 피하면 되었다.",
+                    "branch": "",
+                    "cut": 2,
+                    "hero": false
+                },
+                {
+                    "kind": "narration",
+                    "speaker": "",
+                    "who": "",
+                    "text": "몸이 움직이지 않았다.",
+                    "branch": "",
+                    "cut": 2,
+                    "hero": false
+                },
+                {
+                    "kind": "blackout",
+                    "speaker": "",
+                    "who": "",
+                    "text": "암전, 둔탁한 소리",
+                    "branch": "",
+                    "cut": -1,
+                    "hero": false
+                },
+                {
+                    "kind": "narration",
+                    "speaker": "",
+                    "who": "",
+                    "text": "하늘과 강물이 자리를 바꿨다.",
+                    "branch": "",
+                    "cut": 2,
+                    "hero": false
+                },
+                {
+                    "kind": "line",
+                    "speaker": "마충",
+                    "who": "",
+                    "text": "보긴 봤지? 보면 뭐 하냐, 못 피하는데.",
+                    "branch": "",
+                    "cut": 2,
+                    "hero": false
+                },
+                {
+                    "kind": "line",
+                    "speaker": "마충",
+                    "who": "",
+                    "text": "내일부터 세 닢이다. 우리 애들 약값 얹어서.",
+                    "branch": "",
+                    "cut": 2,
+                    "hero": false
+                }
+            ]
         },
         {
-          "x": 236,
-          "y": 326
+            "id": "1-2",
+            "ch": 2,
+            "n": 2,
+            "name": "먹을 것을 찾아서",
+            "kind": "story",
+            "clear": "always",
+            "place": "왕가포자 앞에서 객점 뒤 장작더미까지",
+            "tags": [],
+            "question": 0,
+            "endingFor": "",
+            "look": "",
+            "theme": "",
+            "recommendedPowerPermille": 0,
+            "starter": false,
+            "outcomeLabel": "",
+            "cuts": [
+                "찜통 앞에 선 소년",
+                "장작더미 틈에서 만두를 삼키는 소년"
+            ],
+            "battles": [],
+            "steps": [
+                {
+                    "kind": "narration",
+                    "speaker": "",
+                    "who": "",
+                    "text": "맞은 데보다 배가 더 아팠다.",
+                    "branch": "",
+                    "cut": 0,
+                    "hero": false
+                },
+                {
+                    "kind": "narration",
+                    "speaker": "",
+                    "who": "",
+                    "text": "나루 사람들은 바빴다. 소년이 손을 내밀어도 쳐다보는 이가 없었다. 개방 거지들의 구역에 섰다가 두 번 쫓겨났다.",
+                    "branch": "",
+                    "cut": 0,
+                    "hero": false
+                },
+                {
+                    "kind": "narration",
+                    "speaker": "",
+                    "who": "",
+                    "text": "해 질 녘, 왕가포자의 찜통에서 김이 올랐다.",
+                    "branch": "",
+                    "cut": 0,
+                    "hero": false
+                },
+                {
+                    "kind": "narration",
+                    "speaker": "",
+                    "who": "",
+                    "text": "소년은 오래 서 있었다. 주인이 등을 돌렸다. 손이 나갔다.",
+                    "branch": "",
+                    "cut": 0,
+                    "hero": false
+                },
+                {
+                    "kind": "line",
+                    "speaker": "왕가 주인",
+                    "who": "",
+                    "text": "저놈 잡아라! 저 꼬리 달린 놈!",
+                    "branch": "",
+                    "cut": 0,
+                    "hero": false
+                },
+                {
+                    "kind": "narration",
+                    "speaker": "",
+                    "who": "",
+                    "text": "소년은 뛰었다. 골목 셋을 돌아 객점 뒤 장작더미 틈에 몸을 구겨 넣었다.",
+                    "branch": "",
+                    "cut": 1,
+                    "hero": false
+                },
+                {
+                    "kind": "narration",
+                    "speaker": "",
+                    "who": "",
+                    "text": "만두는 손바닥이 델 만큼 뜨거웠다. 통째로 입에 넣었다. 입천장이 벗겨졌다. 뱉지 않았다.",
+                    "branch": "",
+                    "cut": 1,
+                    "hero": false
+                },
+                {
+                    "kind": "narration",
+                    "speaker": "",
+                    "who": "",
+                    "text": "머리 위에서 누가 웃었다.",
+                    "branch": "",
+                    "cut": 1,
+                    "hero": false
+                },
+                {
+                    "kind": "line",
+                    "speaker": "???",
+                    "who": "노팔",
+                    "text": "불어서 먹어라, 이놈아. 뺏어 갈 놈 없다.",
+                    "branch": "",
+                    "cut": 1,
+                    "hero": false
+                }
+            ]
         },
         {
-          "x": 104,
-          "y": 212
+            "id": "1-3",
+            "ch": 2,
+            "n": 3,
+            "name": "한 조각의 떡, 낯선 시선",
+            "kind": "story",
+            "clear": "always",
+            "place": "객점 뒤 장작더미",
+            "tags": [],
+            "question": 1,
+            "endingFor": "",
+            "look": "",
+            "theme": "",
+            "recommendedPowerPermille": 0,
+            "starter": false,
+            "outcomeLabel": "",
+            "cuts": [
+                "장작더미 위의 거지",
+                "손가락 셋을 꼽는 노팔",
+                "꼬리의 맥을 짚는 의원"
+            ],
+            "battles": [],
+            "steps": [
+                {
+                    "kind": "narration",
+                    "speaker": "",
+                    "who": "",
+                    "text": "장작더미 위에 거지가 누워 있었다. 헝클어진 잿빛 머리, 짧은 잿빛 수염. 낡은 남색 겉옷을 새끼줄로 여미고 있었다. 한 손에는 호리병이 들려 있었다.",
+                    "branch": "",
+                    "cut": 0,
+                    "hero": false
+                },
+                {
+                    "kind": "line",
+                    "speaker": "노팔",
+                    "who": "",
+                    "text": "체한다.",
+                    "branch": "",
+                    "cut": 0,
+                    "hero": false
+                },
+                {
+                    "kind": "narration",
+                    "speaker": "",
+                    "who": "",
+                    "text": "거지가 쑥떡 반쪽을 던졌다. 소년이 받으려고 고개를 들었다.",
+                    "branch": "",
+                    "cut": 0,
+                    "hero": false
+                },
+                {
+                    "kind": "narration",
+                    "speaker": "",
+                    "who": "",
+                    "text": "거지의 눈이 소년의 이마에서 멎었다. 호리병이 손에서 떨어졌다.",
+                    "branch": "",
+                    "cut": 0,
+                    "hero": false
+                },
+                {
+                    "kind": "line",
+                    "speaker": "노팔",
+                    "who": "",
+                    "text": "……그 천.",
+                    "branch": "",
+                    "cut": 0,
+                    "hero": false
+                },
+                {
+                    "kind": "line",
+                    "speaker": "???",
+                    "who": "",
+                    "text": "내 거야.",
+                    "branch": "",
+                    "cut": 0,
+                    "hero": true
+                },
+                {
+                    "kind": "line",
+                    "speaker": "노팔",
+                    "who": "",
+                    "text": "누가 뺏는대. 어디서 났냐.",
+                    "branch": "",
+                    "cut": 0,
+                    "hero": false
+                },
+                {
+                    "kind": "line",
+                    "speaker": "???",
+                    "who": "",
+                    "text": "원래 있었어.",
+                    "branch": "",
+                    "cut": 0,
+                    "hero": true
+                },
+                {
+                    "kind": "line",
+                    "speaker": "노팔",
+                    "who": "",
+                    "text": "원래.",
+                    "branch": "",
+                    "cut": 0,
+                    "hero": false
+                },
+                {
+                    "kind": "narration",
+                    "speaker": "",
+                    "who": "",
+                    "text": "거지는 그 말을 한참 입 안에서 굴렸다. 그러더니 갑자기 무릎을 쳤다.",
+                    "branch": "",
+                    "cut": 0,
+                    "hero": false
+                },
+                {
+                    "kind": "line",
+                    "speaker": "노팔",
+                    "who": "",
+                    "text": "아이고, 내 술! 석 달 치 동냥이 장작한테 다 갔네!",
+                    "branch": "",
+                    "cut": 0,
+                    "hero": false
+                },
+                {
+                    "kind": "narration",
+                    "speaker": "",
+                    "who": "",
+                    "text": "우는 시늉이 어설펐다.",
+                    "branch": "",
+                    "cut": 0,
+                    "hero": false
+                },
+                {
+                    "kind": "line",
+                    "speaker": "노팔",
+                    "who": "",
+                    "text": "이름은.",
+                    "branch": "",
+                    "cut": 0,
+                    "hero": false
+                },
+                {
+                    "kind": "line",
+                    "speaker": "???",
+                    "who": "",
+                    "text": "없어.",
+                    "branch": "",
+                    "cut": 0,
+                    "hero": true
+                },
+                {
+                    "kind": "line",
+                    "speaker": "노팔",
+                    "who": "",
+                    "text": "없긴. 뒤통수에 꼬리가 달렸으니 꼬리다.",
+                    "branch": "",
+                    "cut": 0,
+                    "hero": false
+                },
+                {
+                    "kind": "line",
+                    "speaker": "꼬리",
+                    "who": "",
+                    "text": "아저씨는.",
+                    "branch": "",
+                    "cut": 0,
+                    "hero": true
+                },
+                {
+                    "kind": "line",
+                    "speaker": "노팔",
+                    "who": "",
+                    "text": "노팔. 여덟째라 노팔이다. 위로 일곱은 다 굶어 죽었고.",
+                    "branch": "",
+                    "cut": 0,
+                    "hero": false
+                },
+                {
+                    "kind": "line",
+                    "speaker": "꼬리",
+                    "who": "",
+                    "text": "……진짜?",
+                    "branch": "",
+                    "cut": 0,
+                    "hero": true
+                },
+                {
+                    "kind": "line",
+                    "speaker": "노팔",
+                    "who": "",
+                    "text": "거지 말을 믿냐.",
+                    "branch": "",
+                    "cut": 0,
+                    "hero": false
+                },
+                {
+                    "kind": "narration",
+                    "speaker": "",
+                    "who": "",
+                    "text": "노팔은 떨어진 호리병을 주워 흔들어 보았다. 비어 있었다.",
+                    "branch": "",
+                    "cut": 0,
+                    "hero": false
+                },
+                {
+                    "kind": "line",
+                    "speaker": "노팔",
+                    "who": "",
+                    "text": "그래, 꼬리. 너는 뭘 하고 싶냐.",
+                    "branch": "",
+                    "cut": 1,
+                    "hero": false
+                },
+                {
+                    "kind": "line",
+                    "speaker": "꼬리",
+                    "who": "",
+                    "text": "배부르고 싶어.",
+                    "branch": "",
+                    "cut": 1,
+                    "hero": true
+                },
+                {
+                    "kind": "line",
+                    "speaker": "노팔",
+                    "who": "",
+                    "text": "그건 오늘 거고. 십 년 뒤에.",
+                    "branch": "",
+                    "cut": 1,
+                    "hero": false
+                },
+                {
+                    "kind": "narration",
+                    "speaker": "",
+                    "who": "",
+                    "text": "꼬리는 대답하지 못했다. 그런 것을 물어본 사람이 없었다.",
+                    "branch": "",
+                    "cut": 1,
+                    "hero": false
+                },
+                {
+                    "kind": "line",
+                    "speaker": "노팔",
+                    "who": "",
+                    "text": "모르겠으면 골라 봐. 내가 이 바닥에서 본 놈들은 대개 셋 중 하나더라.",
+                    "branch": "",
+                    "cut": 1,
+                    "hero": false
+                },
+                {
+                    "kind": "line",
+                    "speaker": "노팔",
+                    "who": "",
+                    "text": "갚을 게 있는 놈. 세지고 싶은 놈. 그냥 살고 싶은 놈.",
+                    "branch": "",
+                    "cut": 1,
+                    "hero": false
+                },
+                {
+                    "kind": "choice",
+                    "speaker": "",
+                    "who": "",
+                    "text": "선택 Q1: 복수 / 힘 / 삶",
+                    "branch": "",
+                    "cut": -1,
+                    "hero": false
+                },
+                {
+                    "kind": "line",
+                    "speaker": "꼬리",
+                    "who": "",
+                    "text": "갚을 게 있어. 누군지는 몰라. 매화 냄새가 났어.",
+                    "branch": "revenge",
+                    "cut": 1,
+                    "hero": true
+                },
+                {
+                    "kind": "narration",
+                    "speaker": "",
+                    "who": "",
+                    "text": "노팔의 손가락이 멎었다.",
+                    "branch": "revenge",
+                    "cut": 1,
+                    "hero": false
+                },
+                {
+                    "kind": "line",
+                    "speaker": "노팔",
+                    "who": "",
+                    "text": "……그래. 그럴 것 같더라.",
+                    "branch": "revenge",
+                    "cut": 1,
+                    "hero": false
+                },
+                {
+                    "kind": "line",
+                    "speaker": "꼬리",
+                    "who": "",
+                    "text": "세지고 싶어. 다시는 안 차이게.",
+                    "branch": "power",
+                    "cut": 1,
+                    "hero": true
+                },
+                {
+                    "kind": "line",
+                    "speaker": "노팔",
+                    "who": "",
+                    "text": "하긴, 맞고 다니면 그 생각부터 나지. 근데 그게 해도 해도 모자라다더라.",
+                    "branch": "power",
+                    "cut": 1,
+                    "hero": false
+                },
+                {
+                    "kind": "line",
+                    "speaker": "꼬리",
+                    "who": "",
+                    "text": "살고 싶어. 그냥. 안 굶고.",
+                    "branch": "life",
+                    "cut": 1,
+                    "hero": true
+                },
+                {
+                    "kind": "line",
+                    "speaker": "노팔",
+                    "who": "",
+                    "text": "야, 그게 제일 어려운 거다. 나는 사십 년째 하는데도 이 꼴이야.",
+                    "branch": "life",
+                    "cut": 1,
+                    "hero": false
+                },
+                {
+                    "kind": "line",
+                    "speaker": "노팔",
+                    "who": "",
+                    "text": "아무튼 잘 생각해 둬라. 살다 보면 누가 또 묻는다, 그거.",
+                    "branch": "",
+                    "cut": 1,
+                    "hero": false
+                },
+                {
+                    "kind": "narration",
+                    "speaker": "",
+                    "who": "",
+                    "text": "그때 골목 어귀에서 누가 걸음을 멈췄다. 침통을 멘 떠돌이 의원이었다. 얼굴이 순했다.",
+                    "branch": "",
+                    "cut": 2,
+                    "hero": false
+                },
+                {
+                    "kind": "line",
+                    "speaker": "허 의원",
+                    "who": "",
+                    "text": "어디 봅시다.",
+                    "branch": "",
+                    "cut": 2,
+                    "hero": false
+                },
+                {
+                    "kind": "narration",
+                    "speaker": "",
+                    "who": "",
+                    "text": "의원은 옆구리에 고약을 붙여 주고, 소년의 손목을 잡았다. 맥을 짚는 것이었다. 오래 짚었다. 그 사이 의원의 눈이 이마의 천을 한 번 스치고 지나갔다.",
+                    "branch": "",
+                    "cut": 2,
+                    "hero": false
+                },
+                {
+                    "kind": "line",
+                    "speaker": "허 의원",
+                    "who": "",
+                    "text": "잘 먹어야 낫겠네요.",
+                    "branch": "",
+                    "cut": 2,
+                    "hero": false
+                },
+                {
+                    "kind": "narration",
+                    "speaker": "",
+                    "who": "",
+                    "text": "보따리에서 찐빵 두 개가 나왔다. 약값은 받지 않았다.",
+                    "branch": "",
+                    "cut": 2,
+                    "hero": false
+                },
+                {
+                    "kind": "line",
+                    "speaker": "허 의원",
+                    "who": "",
+                    "text": "허가라고 합니다. 저 앞 객점에 달포쯤 묵어요. 덧나거든 와요.",
+                    "branch": "",
+                    "cut": 2,
+                    "hero": false
+                },
+                {
+                    "kind": "narration",
+                    "speaker": "",
+                    "who": "",
+                    "text": "의원이 골목을 돌아 나갔다. 노팔은 그 등을 오래 보았다.",
+                    "branch": "",
+                    "cut": 2,
+                    "hero": false
+                },
+                {
+                    "kind": "line",
+                    "speaker": "꼬리",
+                    "who": "",
+                    "text": "좋은 사람 같은데.",
+                    "branch": "",
+                    "cut": 2,
+                    "hero": true
+                },
+                {
+                    "kind": "line",
+                    "speaker": "노팔",
+                    "who": "",
+                    "text": "의원이 거지 맥을 뭐 하러 그리 오래 짚어.",
+                    "branch": "",
+                    "cut": 2,
+                    "hero": false
+                },
+                {
+                    "kind": "line",
+                    "speaker": "노팔",
+                    "who": "",
+                    "text": "공짜 침은 맞는 게 아니다. 찐빵은 먹고.",
+                    "branch": "",
+                    "cut": 2,
+                    "hero": false
+                }
+            ]
         },
         {
-          "x": 206,
-          "y": 92
+            "id": "1-4",
+            "ch": 2,
+            "n": 4,
+            "name": "동냥 수련",
+            "kind": "battle",
+            "clear": "win",
+            "place": "다리와 다리 밑",
+            "tags": [],
+            "question": 0,
+            "endingFor": "",
+            "look": "Ronin",
+            "theme": "Street",
+            "recommendedPowerPermille": 1158,
+            "starter": false,
+            "outcomeLabel": "",
+            "cuts": [
+                "사발을 뻗어 든 꼬리",
+                "난간 위를 걷는 꼬리",
+                "엎어진 졸개들과 제 발을 보는 꼬리"
+            ],
+            "battles": [
+                {
+                    "enemy": "흑사방 졸개",
+                    "aiStage": 2,
+                    "enemyPowerPermille": 0
+                }
+            ],
+            "steps": [
+                {
+                    "kind": "narration",
+                    "speaker": "",
+                    "who": "",
+                    "text": "노팔은 꼬리를 데리고 다녔다. 왜 데리고 다니는지는 말하지 않았다.",
+                    "branch": "",
+                    "cut": 0,
+                    "hero": false
+                },
+                {
+                    "kind": "line",
+                    "speaker": "노팔",
+                    "who": "",
+                    "text": "동냥에도 법이 있다.",
+                    "branch": "",
+                    "cut": 0,
+                    "hero": false
+                },
+                {
+                    "kind": "narration",
+                    "speaker": "",
+                    "who": "",
+                    "text": "첫째. 사발은 팔을 뻗어서 든다. 장이 파할 때까지 내리지 않는다.",
+                    "branch": "",
+                    "cut": 0,
+                    "hero": false
+                },
+                {
+                    "kind": "line",
+                    "speaker": "꼬리",
+                    "who": "",
+                    "text": "팔 떨어지겠는데.",
+                    "branch": "",
+                    "cut": 0,
+                    "hero": true
+                },
+                {
+                    "kind": "line",
+                    "speaker": "노팔",
+                    "who": "",
+                    "text": "떨어지면 주워. 사발은 떨어뜨리지 말고.",
+                    "branch": "",
+                    "cut": 0,
+                    "hero": false
+                },
+                {
+                    "kind": "narration",
+                    "speaker": "",
+                    "who": "",
+                    "text": "둘째. 왕가포자 앞을 하루에 세 번 지나간다.",
+                    "branch": "",
+                    "cut": 0,
+                    "hero": false
+                },
+                {
+                    "kind": "line",
+                    "speaker": "꼬리",
+                    "who": "",
+                    "text": "왜.",
+                    "branch": "",
+                    "cut": 0,
+                    "hero": true
+                },
+                {
+                    "kind": "line",
+                    "speaker": "노팔",
+                    "who": "",
+                    "text": "빚진 놈이 숨어 다니면 더 밉다. 얼굴이라도 비춰야지.",
+                    "branch": "",
+                    "cut": 0,
+                    "hero": false
+                },
+                {
+                    "kind": "narration",
+                    "speaker": "",
+                    "who": "",
+                    "text": "왕가 주인은 꼬리를 볼 때마다 밀대를 들고 쫓아왔다. 노팔은 늘 먼저 달아났다.",
+                    "branch": "",
+                    "cut": 0,
+                    "hero": false
+                },
+                {
+                    "kind": "narration",
+                    "speaker": "",
+                    "who": "",
+                    "text": "셋째. 다리는 난간 위로 건넌다.",
+                    "branch": "",
+                    "cut": 1,
+                    "hero": false
+                },
+                {
+                    "kind": "line",
+                    "speaker": "꼬리",
+                    "who": "",
+                    "text": "그건 또 왜.",
+                    "branch": "",
+                    "cut": 1,
+                    "hero": true
+                },
+                {
+                    "kind": "line",
+                    "speaker": "노팔",
+                    "who": "",
+                    "text": "밑에 자릿세 받는 놈들 있잖냐.",
+                    "branch": "",
+                    "cut": 1,
+                    "hero": false
+                },
+                {
+                    "kind": "narration",
+                    "speaker": "",
+                    "who": "",
+                    "text": "보름이 지났다.",
+                    "branch": "",
+                    "cut": 1,
+                    "hero": false
+                },
+                {
+                    "kind": "narration",
+                    "speaker": "",
+                    "who": "",
+                    "text": "흑사방 졸개 둘이 다리 밑으로 내려왔다. 노팔은 뒷간에 가고 없었다.",
+                    "branch": "",
+                    "cut": 1,
+                    "hero": false
+                },
+                {
+                    "kind": "narration",
+                    "speaker": "",
+                    "who": "",
+                    "text": "칼이 올 길이 보였다. 그것은 늘 보였다. 달라진 것은 발이었다. 길이 보이는 순간, 발이 벌써 비켜서 있었다.",
+                    "branch": "",
+                    "cut": 1,
+                    "hero": false
+                },
+                {
+                    "kind": "battle",
+                    "speaker": "",
+                    "who": "",
+                    "text": "전투: 흑사방 졸개 둘",
+                    "branch": "",
+                    "cut": -1,
+                    "hero": false
+                },
+                {
+                    "kind": "narration",
+                    "speaker": "",
+                    "who": "",
+                    "text": "둘이 엎어지고 나서야 꼬리는 제 발을 내려다보았다.",
+                    "branch": "",
+                    "cut": 2,
+                    "hero": false
+                },
+                {
+                    "kind": "line",
+                    "speaker": "노팔",
+                    "who": "",
+                    "text": "뭘 그리 봐.",
+                    "branch": "",
+                    "cut": 2,
+                    "hero": false
+                },
+                {
+                    "kind": "line",
+                    "speaker": "꼬리",
+                    "who": "",
+                    "text": "아저씨. 그거 동냥 아니지.",
+                    "branch": "",
+                    "cut": 2,
+                    "hero": true
+                },
+                {
+                    "kind": "line",
+                    "speaker": "노팔",
+                    "who": "",
+                    "text": "동냥이다. 나는 평생 동냥밖에 안 배웠어.",
+                    "branch": "",
+                    "cut": 2,
+                    "hero": false
+                }
+            ]
+        },
+        {
+            "id": "1-5",
+            "ch": 2,
+            "n": 5,
+            "name": "몽둥이와 삼재",
+            "kind": "battle",
+            "clear": "win",
+            "place": "다리 밑",
+            "tags": [
+                "무공 제작 튜토리얼"
+            ],
+            "question": 0,
+            "endingFor": "",
+            "look": "Ronin",
+            "theme": "Street",
+            "recommendedPowerPermille": 1216,
+            "starter": false,
+            "outcomeLabel": "",
+            "cuts": [
+                "노팔의 지팡이 세 수",
+                "소리 없이 갈라진 장작",
+                "강을 보고 앉은 노팔과 닫히는 창"
+            ],
+            "battles": [
+                {
+                    "enemy": "노팔",
+                    "aiStage": 4,
+                    "enemyPowerPermille": 0
+                }
+            ],
+            "steps": [
+                {
+                    "kind": "line",
+                    "speaker": "노팔",
+                    "who": "",
+                    "text": "졸개가 둘이나 맞고 갔으니 내일은 외눈이 온다.",
+                    "branch": "",
+                    "cut": 0,
+                    "hero": false
+                },
+                {
+                    "kind": "narration",
+                    "speaker": "",
+                    "who": "",
+                    "text": "노팔이 지팡이를 짚고 일어섰다. 농을 하지 않았다.",
+                    "branch": "",
+                    "cut": 0,
+                    "hero": false
+                },
+                {
+                    "kind": "line",
+                    "speaker": "노팔",
+                    "who": "",
+                    "text": "잘 봐라. 한 번만 한다.",
+                    "branch": "",
+                    "cut": 0,
+                    "hero": false
+                },
+                {
+                    "kind": "narration",
+                    "speaker": "",
+                    "who": "",
+                    "text": "지팡이가 세 번 움직였다. 위에서 아래로. 옆으로. 그리고 앞으로.",
+                    "branch": "",
+                    "cut": 0,
+                    "hero": false
+                },
+                {
+                    "kind": "line",
+                    "speaker": "노팔",
+                    "who": "",
+                    "text": "삼재검이다. 천, 지, 인. 저자 애들도 아는 거다. 대단한 게 아니야.",
+                    "branch": "",
+                    "cut": 0,
+                    "hero": false
+                },
+                {
+                    "kind": "narration",
+                    "speaker": "",
+                    "who": "",
+                    "text": "꼬리는 부러진 노 자루를 주워 들었다. 세 번 그었다. 한 치도 다르지 않았다.",
+                    "branch": "",
+                    "cut": 0,
+                    "hero": false
+                },
+                {
+                    "kind": "narration",
+                    "speaker": "",
+                    "who": "",
+                    "text": "노팔은 놀라지 않았다. 놀라지 않는 것이 꼬리는 이상했다.",
+                    "branch": "",
+                    "cut": 0,
+                    "hero": false
+                },
+                {
+                    "kind": "line",
+                    "speaker": "노팔",
+                    "who": "",
+                    "text": "한 번 더.",
+                    "branch": "",
+                    "cut": 0,
+                    "hero": false
+                },
+                {
+                    "kind": "tutorial",
+                    "speaker": "",
+                    "who": "",
+                    "text": "무공 제작 튜토리얼: 세 획을 한 줄로 잇기",
+                    "branch": "",
+                    "cut": -1,
+                    "hero": false
+                },
+                {
+                    "kind": "narration",
+                    "speaker": "",
+                    "who": "",
+                    "text": "이번에는 손이 멈추지 않았다. 천에서 지로, 지에서 인으로. 셋이 끊기지 않고 한 줄이 되었다.",
+                    "branch": "",
+                    "cut": 1,
+                    "hero": false
+                },
+                {
+                    "kind": "narration",
+                    "speaker": "",
+                    "who": "",
+                    "text": "세워 둔 장작이 소리 없이 갈라졌다.",
+                    "branch": "",
+                    "cut": 1,
+                    "hero": false
+                },
+                {
+                    "kind": "narration",
+                    "speaker": "",
+                    "who": "",
+                    "text": "노팔의 얼굴에서 핏기가 가셨다.",
+                    "branch": "",
+                    "cut": 1,
+                    "hero": false
+                },
+                {
+                    "kind": "line",
+                    "speaker": "노팔",
+                    "who": "",
+                    "text": "……그 양반도 꼭 그랬는데. 남의 걸 보면 가만 못 두고 제 식으로 이어 붙였지.",
+                    "branch": "",
+                    "cut": 1,
+                    "hero": false
+                },
+                {
+                    "kind": "line",
+                    "speaker": "꼬리",
+                    "who": "",
+                    "text": "그 사람?",
+                    "branch": "",
+                    "cut": 1,
+                    "hero": true
+                },
+                {
+                    "kind": "line",
+                    "speaker": "노팔",
+                    "who": "",
+                    "text": "아니다. 술이 덜 깼나 보다.",
+                    "branch": "",
+                    "cut": 1,
+                    "hero": false
+                },
+                {
+                    "kind": "battle",
+                    "speaker": "",
+                    "who": "",
+                    "text": "전투: 노팔과의 대련",
+                    "branch": "",
+                    "cut": -1,
+                    "hero": false
+                },
+                {
+                    "kind": "narration",
+                    "speaker": "",
+                    "who": "",
+                    "text": "그날 밤, 꼬리가 잠든 뒤에 노팔은 빈 호리병을 들고 강을 향해 앉아 있었다.",
+                    "branch": "",
+                    "cut": 2,
+                    "hero": false
+                },
+                {
+                    "kind": "line",
+                    "speaker": "노팔",
+                    "who": "",
+                    "text": "서 대협. 이번에는 안 도망갑니다.",
+                    "branch": "",
+                    "cut": 2,
+                    "hero": false
+                },
+                {
+                    "kind": "narration",
+                    "speaker": "",
+                    "who": "",
+                    "text": "듣는 사람은 없었다. 골목 저편, 객점 이층의 창 하나가 조용히 닫혔다.",
+                    "branch": "",
+                    "cut": 2,
+                    "hero": false
+                }
+            ]
+        },
+        {
+            "id": "1-6",
+            "ch": 2,
+            "n": 6,
+            "name": "다리의 주인",
+            "kind": "boss",
+            "clear": "win",
+            "place": "다리 위",
+            "tags": [],
+            "question": 0,
+            "endingFor": "",
+            "look": "Ronin",
+            "theme": "Street",
+            "recommendedPowerPermille": 1276,
+            "starter": false,
+            "outcomeLabel": "",
+            "cuts": [
+                "칼을 뽑아 든 마충",
+                "난간에 박힌 칼",
+                "왕가 주인이 내민 만두 한 판"
+            ],
+            "battles": [
+                {
+                    "enemy": "마충",
+                    "aiStage": 7,
+                    "enemyPowerPermille": 0
+                }
+            ],
+            "steps": [
+                {
+                    "kind": "narration",
+                    "speaker": "",
+                    "who": "",
+                    "text": "마충이 왔다. 이번에는 칼을 뽑아 들고 있었다.",
+                    "branch": "",
+                    "cut": 0,
+                    "hero": false
+                },
+                {
+                    "kind": "line",
+                    "speaker": "마충",
+                    "who": "",
+                    "text": "세 닢이 밀렸다, 꼬리.",
+                    "branch": "",
+                    "cut": 0,
+                    "hero": false
+                },
+                {
+                    "kind": "line",
+                    "speaker": "꼬리",
+                    "who": "",
+                    "text": "이름은 어디서 들었어.",
+                    "branch": "",
+                    "cut": 0,
+                    "hero": true
+                },
+                {
+                    "kind": "line",
+                    "speaker": "마충",
+                    "who": "",
+                    "text": "저자에 소문났더라. 거지가 기르는 강아지라고.",
+                    "branch": "",
+                    "cut": 0,
+                    "hero": false
+                },
+                {
+                    "kind": "narration",
+                    "speaker": "",
+                    "who": "",
+                    "text": "보름 전과 같은 발이 날아왔다. 같은 선이었다.",
+                    "branch": "",
+                    "cut": 0,
+                    "hero": false
+                },
+                {
+                    "kind": "narration",
+                    "speaker": "",
+                    "who": "",
+                    "text": "꼬리는 이미 그 자리에 없었다.",
+                    "branch": "",
+                    "cut": 0,
+                    "hero": false
+                },
+                {
+                    "kind": "battle",
+                    "speaker": "",
+                    "who": "",
+                    "text": "보스전: 마충",
+                    "branch": "",
+                    "cut": -1,
+                    "hero": false
+                },
+                {
+                    "kind": "narration",
+                    "speaker": "",
+                    "who": "",
+                    "text": "칼이 다리 난간에 가서 박혔다. 외눈이 꼬리를 올려다보았다.",
+                    "branch": "",
+                    "cut": 1,
+                    "hero": false
+                },
+                {
+                    "kind": "line",
+                    "speaker": "마충",
+                    "who": "",
+                    "text": "……이제는 피하기도 하네.",
+                    "branch": "",
+                    "cut": 1,
+                    "hero": false
+                },
+                {
+                    "kind": "narration",
+                    "speaker": "",
+                    "who": "",
+                    "text": "나루가 조용했다. 그러다 뱃사람 하나가 휘파람을 불었다. 동전이 날아왔다.",
+                    "branch": "",
+                    "cut": 1,
+                    "hero": false
+                },
+                {
+                    "kind": "narration",
+                    "speaker": "",
+                    "who": "",
+                    "text": "왕가 주인이 밀대를 든 채 걸어왔다. 꼬리가 반걸음 물러섰다. 주인이 내민 것은 김이 오르는 만두 한 판이었다.",
+                    "branch": "",
+                    "cut": 2,
+                    "hero": false
+                },
+                {
+                    "kind": "line",
+                    "speaker": "왕가 주인",
+                    "who": "",
+                    "text": "저번 만두값은 됐다. 저 뱀 같은 놈 쫓아 줬으니 그걸로 퉁치자.",
+                    "branch": "",
+                    "cut": 2,
+                    "hero": false
+                },
+                {
+                    "kind": "narration",
+                    "speaker": "",
+                    "who": "",
+                    "text": "꼬리는 웃었다. 웃어 본 지가 오래라 얼굴이 당겼다.",
+                    "branch": "",
+                    "cut": 2,
+                    "hero": false
+                },
+                {
+                    "kind": "line",
+                    "speaker": "꼬리",
+                    "who": "",
+                    "text": "아저씨, 만두.",
+                    "branch": "",
+                    "cut": 2,
+                    "hero": true
+                },
+                {
+                    "kind": "line",
+                    "speaker": "노팔",
+                    "who": "",
+                    "text": "불어서 먹어라.",
+                    "branch": "",
+                    "cut": 2,
+                    "hero": false
+                },
+                {
+                    "kind": "line",
+                    "speaker": "꼬리",
+                    "who": "",
+                    "text": "뺏어 갈 놈 없다며.",
+                    "branch": "",
+                    "cut": 2,
+                    "hero": true
+                },
+                {
+                    "kind": "line",
+                    "speaker": "노팔",
+                    "who": "",
+                    "text": "그러니까 천천히 먹으라고, 이놈아.",
+                    "branch": "",
+                    "cut": 2,
+                    "hero": false
+                },
+                {
+                    "kind": "narration",
+                    "speaker": "",
+                    "who": "",
+                    "text": "객점 문간에서 허 의원이 그것을 보고 있었다. 웃고 있었다.",
+                    "branch": "",
+                    "cut": 2,
+                    "hero": false
+                }
+            ]
+        },
+        {
+            "id": "1-7",
+            "ch": 2,
+            "n": 7,
+            "name": "데려가는 자들",
+            "kind": "loss",
+            "clear": "always",
+            "place": "다리 위, 밤",
+            "tags": [],
+            "question": 0,
+            "endingFor": "",
+            "look": "Ronin",
+            "theme": "Street",
+            "recommendedPowerPermille": 0,
+            "starter": false,
+            "outcomeLabel": "기절",
+            "cuts": [
+                "다리 위의 흑의인 둘",
+                "지팡이를 고쳐 쥔 노팔의 등",
+                "엎어진 노팔 앞에 선 꼬리"
+            ],
+            "battles": [
+                {
+                    "enemy": "흑의인",
+                    "aiStage": 10,
+                    "enemyPowerPermille": 4000
+                }
+            ],
+            "steps": [
+                {
+                    "kind": "narration",
+                    "speaker": "",
+                    "who": "",
+                    "text": "그 밤, 노팔이 꼬리를 흔들어 깨웠다.",
+                    "branch": "",
+                    "cut": 0,
+                    "hero": false
+                },
+                {
+                    "kind": "line",
+                    "speaker": "노팔",
+                    "who": "",
+                    "text": "일어나라. 지금 뜬다.",
+                    "branch": "",
+                    "cut": 0,
+                    "hero": false
+                },
+                {
+                    "kind": "line",
+                    "speaker": "꼬리",
+                    "who": "",
+                    "text": "왜.",
+                    "branch": "",
+                    "cut": 0,
+                    "hero": true
+                },
+                {
+                    "kind": "line",
+                    "speaker": "노팔",
+                    "who": "",
+                    "text": "만두를 너무 얻어먹었어. 이 동네에는 더 나올 게 없다.",
+                    "branch": "",
+                    "cut": 0,
+                    "hero": false
+                },
+                {
+                    "kind": "narration",
+                    "speaker": "",
+                    "who": "",
+                    "text": "말은 농이었다. 목소리는 농이 아니었다.",
+                    "branch": "",
+                    "cut": 0,
+                    "hero": false
+                },
+                {
+                    "kind": "narration",
+                    "speaker": "",
+                    "who": "",
+                    "text": "다리 위에 두 사람이 서 있었다. 검은 옷이었다. 달이 없는데도 검날은 보였다.",
+                    "branch": "",
+                    "cut": 0,
+                    "hero": false
+                },
+                {
+                    "kind": "line",
+                    "speaker": "흑의인",
+                    "who": "",
+                    "text": "개방의 노팔.",
+                    "branch": "",
+                    "cut": 0,
+                    "hero": false
+                },
+                {
+                    "kind": "line",
+                    "speaker": "흑의인",
+                    "who": "",
+                    "text": "십 년 전에도 잘 튀더니, 오늘도 튀게?",
+                    "branch": "",
+                    "cut": 0,
+                    "hero": false
+                },
+                {
+                    "kind": "narration",
+                    "speaker": "",
+                    "who": "",
+                    "text": "노팔이 꼬리를 등 뒤로 밀었다. 지팡이를 고쳐 쥐었다. 꼬리가 처음 보는 자세였다.",
+                    "branch": "",
+                    "cut": 1,
+                    "hero": false
+                },
+                {
+                    "kind": "line",
+                    "speaker": "노팔",
+                    "who": "",
+                    "text": "꼬리야.",
+                    "branch": "",
+                    "cut": 1,
+                    "hero": false
+                },
+                {
+                    "kind": "line",
+                    "speaker": "꼬리",
+                    "who": "",
+                    "text": "응.",
+                    "branch": "",
+                    "cut": 1,
+                    "hero": true
+                },
+                {
+                    "kind": "line",
+                    "speaker": "노팔",
+                    "who": "",
+                    "text": "내가 열을 세면 뛰어라.",
+                    "branch": "",
+                    "cut": 1,
+                    "hero": false
+                },
+                {
+                    "kind": "narration",
+                    "speaker": "",
+                    "who": "",
+                    "text": "꼬리의 몸이 굳었다.",
+                    "branch": "",
+                    "cut": 1,
+                    "hero": false
+                },
+                {
+                    "kind": "line",
+                    "speaker": "꼬리",
+                    "who": "",
+                    "text": "……열까지?",
+                    "branch": "",
+                    "cut": 1,
+                    "hero": true
+                },
+                {
+                    "kind": "line",
+                    "speaker": "노팔",
+                    "who": "",
+                    "text": "열까지.",
+                    "branch": "",
+                    "cut": 1,
+                    "hero": false
+                },
+                {
+                    "kind": "blackout",
+                    "speaker": "",
+                    "who": "",
+                    "text": "암전, 둔탁한 소리",
+                    "branch": "",
+                    "cut": -1,
+                    "hero": false
+                },
+                {
+                    "kind": "narration",
+                    "speaker": "",
+                    "who": "",
+                    "text": "노팔이 센 것은 여섯까지였다.",
+                    "branch": "",
+                    "cut": 2,
+                    "hero": false
+                },
+                {
+                    "kind": "narration",
+                    "speaker": "",
+                    "who": "",
+                    "text": "꼬리는 뛰지 않았다. 노 자루를 쥐고, 엎어진 노팔 앞에 섰다.",
+                    "branch": "",
+                    "cut": 2,
+                    "hero": false
+                },
+                {
+                    "kind": "battle",
+                    "speaker": "",
+                    "who": "",
+                    "text": "전투: 흑의인 둘. 이기든 지든 쓰러진다",
+                    "branch": "",
+                    "cut": -1,
+                    "hero": false
+                },
+                {
+                    "kind": "narration",
+                    "speaker": "",
+                    "who": "",
+                    "text": "오른쪽 흑의인의 소매가 갈라졌다. 흑의인은 제 소매를 내려다보았다. 그뿐이었다.",
+                    "branch": "",
+                    "cut": 2,
+                    "hero": false
+                },
+                {
+                    "kind": "blackout",
+                    "speaker": "",
+                    "who": "",
+                    "text": "암전",
+                    "branch": "",
+                    "cut": -1,
+                    "hero": false
+                },
+                {
+                    "kind": "line",
+                    "speaker": "???",
+                    "who": "묵야",
+                    "text": "두건은 손대지 말아요. 애도 다치게 하지 말고.",
+                    "branch": "",
+                    "cut": 2,
+                    "hero": false
+                },
+                {
+                    "kind": "line",
+                    "speaker": "???",
+                    "who": "묵야",
+                    "text": "거지는 살려서 데려와요. 쓸 데가 있어요.",
+                    "branch": "",
+                    "cut": 2,
+                    "hero": false
+                }
+            ]
+        },
+        {
+            "id": "2-1",
+            "ch": 3,
+            "n": 1,
+            "name": "번호가 붙다",
+            "kind": "story",
+            "clear": "always",
+            "place": "야곡",
+            "tags": [],
+            "question": 2,
+            "endingFor": "",
+            "look": "",
+            "theme": "",
+            "recommendedPowerPermille": 0,
+            "starter": false,
+            "outcomeLabel": "",
+            "cuts": [
+                "해가 들지 않는 골짜기",
+                "무릎 꿇은 흑의인들 앞의 의원",
+                "꼬리의 손목을 짚는 묵야"
+            ],
+            "battles": [],
+            "steps": [
+                {
+                    "kind": "narration",
+                    "speaker": "",
+                    "who": "",
+                    "text": "눈을 떴을 때 하늘이 좁았다. 양쪽이 절벽이었다. 한낮인데 해가 들지 않았다.",
+                    "branch": "",
+                    "cut": 0,
+                    "hero": false
+                },
+                {
+                    "kind": "narration",
+                    "speaker": "",
+                    "who": "",
+                    "text": "검은 옷을 입은 자들이 두 줄로 무릎을 꿇고 있었다. 그 줄의 끝에 침통을 멘 사내가 서 있었다.",
+                    "branch": "",
+                    "cut": 1,
+                    "hero": false
+                },
+                {
+                    "kind": "line",
+                    "speaker": "묵야",
+                    "who": "",
+                    "text": "깼어요? 덧나지는 않았네.",
+                    "branch": "",
+                    "cut": 1,
+                    "hero": false
+                },
+                {
+                    "kind": "narration",
+                    "speaker": "",
+                    "who": "",
+                    "text": "허 의원이었다. 양양 골목에서 보던 얼굴 그대로였다.",
+                    "branch": "",
+                    "cut": 1,
+                    "hero": false
+                },
+                {
+                    "kind": "line",
+                    "speaker": "흑의인",
+                    "who": "",
+                    "text": "회주.",
+                    "branch": "",
+                    "cut": 1,
+                    "hero": false
+                },
+                {
+                    "kind": "narration",
+                    "speaker": "",
+                    "who": "",
+                    "text": "꼬리는 일어나 주먹을 쥐었다.",
+                    "branch": "",
+                    "cut": 1,
+                    "hero": false
+                },
+                {
+                    "kind": "line",
+                    "speaker": "꼬리",
+                    "who": "",
+                    "text": "아저씨는.",
+                    "branch": "",
+                    "cut": 1,
+                    "hero": true
+                },
+                {
+                    "kind": "line",
+                    "speaker": "묵야",
+                    "who": "",
+                    "text": "거지요? 살아 있어요. 얼마나 더 살지는 하기 나름이고요.",
+                    "branch": "",
+                    "cut": 1,
+                    "hero": false
+                },
+                {
+                    "kind": "narration",
+                    "speaker": "",
+                    "who": "",
+                    "text": "묵야가 다가와 쪼그려 앉았다. 그날처럼 손목을 잡았다.",
+                    "branch": "",
+                    "cut": 2,
+                    "hero": false
+                },
+                {
+                    "kind": "line",
+                    "speaker": "묵야",
+                    "who": "",
+                    "text": "그 두건의 임자가 누군지 알아요?",
+                    "branch": "",
+                    "cut": 2,
+                    "hero": false
+                },
+                {
+                    "kind": "line",
+                    "speaker": "꼬리",
+                    "who": "",
+                    "text": "……몰라.",
+                    "branch": "",
+                    "cut": 2,
+                    "hero": true
+                },
+                {
+                    "kind": "line",
+                    "speaker": "묵야",
+                    "who": "",
+                    "text": "청건객 서경. 네 아버지예요. 십 년 전 눈 오는 밤에 죽었지요. 벤 사람은 화산의 낙매검 육소.",
+                    "branch": "",
+                    "cut": 2,
+                    "hero": false
+                },
+                {
+                    "kind": "narration",
+                    "speaker": "",
+                    "who": "",
+                    "text": "매화.",
+                    "branch": "",
+                    "cut": 2,
+                    "hero": false
+                },
+                {
+                    "kind": "narration",
+                    "speaker": "",
+                    "who": "",
+                    "text": "꼬리의 숨이 멎었다.",
+                    "branch": "",
+                    "cut": 2,
+                    "hero": false
+                },
+                {
+                    "kind": "line",
+                    "speaker": "묵야",
+                    "who": "",
+                    "text": "하나만 물어볼게요. 너는 뭘 하고 싶어요?",
+                    "branch": "",
+                    "cut": 2,
+                    "hero": false
+                },
+                {
+                    "kind": "choice",
+                    "speaker": "",
+                    "who": "",
+                    "text": "선택 Q2: 복수 / 힘 / 삶",
+                    "branch": "",
+                    "cut": -1,
+                    "hero": false
+                },
+                {
+                    "kind": "line",
+                    "speaker": "꼬리",
+                    "who": "",
+                    "text": "그 사람.",
+                    "branch": "revenge",
+                    "cut": 2,
+                    "hero": true
+                },
+                {
+                    "kind": "line",
+                    "speaker": "묵야",
+                    "who": "",
+                    "text": "잘됐네요. 나도 그 사람한테 볼일이 있거든요. 칼은 내가 줄게요.",
+                    "branch": "revenge",
+                    "cut": 2,
+                    "hero": false
+                },
+                {
+                    "kind": "line",
+                    "speaker": "꼬리",
+                    "who": "",
+                    "text": "세지는 거.",
+                    "branch": "power",
+                    "cut": 2,
+                    "hero": true
+                },
+                {
+                    "kind": "line",
+                    "speaker": "묵야",
+                    "who": "",
+                    "text": "아버지 검이 딱 한 획이었어요. 그 반쪽이 지금 네 이마에 있고요. 나머지 반쪽은 내가 같이 찾아 줄게요.",
+                    "branch": "power",
+                    "cut": 2,
+                    "hero": false
+                },
+                {
+                    "kind": "line",
+                    "speaker": "꼬리",
+                    "who": "",
+                    "text": "아저씨랑 여기서 나가는 거.",
+                    "branch": "life",
+                    "cut": 2,
+                    "hero": true
+                },
+                {
+                    "kind": "line",
+                    "speaker": "묵야",
+                    "who": "",
+                    "text": "그건 공짜로는 안 돼요. 일 하나만 해 줘요. 그러면 둘 다 내보내 줄게요.",
+                    "branch": "life",
+                    "cut": 2,
+                    "hero": false
+                },
+                {
+                    "kind": "line",
+                    "speaker": "묵야",
+                    "who": "",
+                    "text": "오늘부터는 십삼호라고 부를게요.",
+                    "branch": "",
+                    "cut": 2,
+                    "hero": false
+                }
+            ]
+        },
+        {
+            "id": "2-2",
+            "ch": 3,
+            "n": 2,
+            "name": "꼴찌",
+            "kind": "loss",
+            "clear": "always",
+            "place": "야곡 연무장, 밤",
+            "tags": [],
+            "question": 0,
+            "endingFor": "",
+            "look": "BlackSwordsman",
+            "theme": "TrainingHall",
+            "recommendedPowerPermille": 0,
+            "starter": false,
+            "outcomeLabel": "패배",
+            "cuts": [
+                "횃불을 밝힌 연무장",
+                "반걸음 비켜선 칠호",
+                "엎어진 꼬리를 내려다보는 쇠가면"
+            ],
+            "battles": [
+                {
+                    "enemy": "칠호",
+                    "aiStage": 8,
+                    "enemyPowerPermille": 3000
+                }
+            ],
+            "steps": [
+                {
+                    "kind": "narration",
+                    "speaker": "",
+                    "who": "",
+                    "text": "밤의 연무장에 횃불이 섰다.",
+                    "branch": "",
+                    "cut": 0,
+                    "hero": false
+                },
+                {
+                    "kind": "line",
+                    "speaker": "교두",
+                    "who": "",
+                    "text": "십삼호. 칠호.",
+                    "branch": "",
+                    "cut": 0,
+                    "hero": false
+                },
+                {
+                    "kind": "narration",
+                    "speaker": "",
+                    "who": "",
+                    "text": "칠호는 꼬리보다 한 뼘이 컸다. 귀찮다는 얼굴이었다.",
+                    "branch": "",
+                    "cut": 0,
+                    "hero": false
+                },
+                {
+                    "kind": "narration",
+                    "speaker": "",
+                    "who": "",
+                    "text": "꼬리는 한 줄을 그었다. 마충의 칼을 난간에 박아 넣은 그 줄이었다.",
+                    "branch": "",
+                    "cut": 1,
+                    "hero": false
+                },
+                {
+                    "kind": "narration",
+                    "speaker": "",
+                    "who": "",
+                    "text": "칠호는 반걸음 비켜섰다. 그게 다였다.",
+                    "branch": "",
+                    "cut": 1,
+                    "hero": false
+                },
+                {
+                    "kind": "battle",
+                    "speaker": "",
+                    "who": "",
+                    "text": "전투: 칠호. 이기든 지든 진 것으로 처리",
+                    "branch": "",
+                    "cut": -1,
+                    "hero": false
+                },
+                {
+                    "kind": "narration",
+                    "speaker": "",
+                    "who": "",
+                    "text": "칠호의 목검이 올 길이 보였다. 어깨. 옆구리. 무릎. 다 보였다.",
+                    "branch": "",
+                    "cut": 2,
+                    "hero": false
+                },
+                {
+                    "kind": "narration",
+                    "speaker": "",
+                    "who": "",
+                    "text": "다 맞았다.",
+                    "branch": "",
+                    "cut": 2,
+                    "hero": false
+                },
+                {
+                    "kind": "line",
+                    "speaker": "칠호",
+                    "who": "",
+                    "text": "눈깔만 좋으면 뭐 해.",
+                    "branch": "",
+                    "cut": 2,
+                    "hero": false
+                },
+                {
+                    "kind": "line",
+                    "speaker": "칠호",
+                    "who": "",
+                    "text": "숨이 없는데. 너 세 번 긋고 헐떡이잖아.",
+                    "branch": "",
+                    "cut": 2,
+                    "hero": false
+                },
+                {
+                    "kind": "line",
+                    "speaker": "교두",
+                    "who": "",
+                    "text": "십삼호. 말석.",
+                    "branch": "",
+                    "cut": 2,
+                    "hero": false
+                }
+            ]
+        },
+        {
+            "id": "2-3",
+            "ch": 3,
+            "n": 3,
+            "name": "지급복과 청록 천",
+            "kind": "story",
+            "clear": "always",
+            "place": "야곡 숙소",
+            "tags": [],
+            "question": 0,
+            "endingFor": "",
+            "look": "",
+            "theme": "",
+            "recommendedPowerPermille": 0,
+            "starter": false,
+            "outcomeLabel": "",
+            "cuts": [
+                "검은 옷과 청록 두건",
+                "두건으로 뻗는 쇠장갑을 막는 묵야",
+                "등불에 비친 반 획"
+            ],
+            "battles": [],
+            "steps": [
+                {
+                    "kind": "narration",
+                    "speaker": "",
+                    "who": "",
+                    "text": "검은 옷이 나왔다. 위아래 한 벌, 띠 하나.",
+                    "branch": "",
+                    "cut": 0,
+                    "hero": false
+                },
+                {
+                    "kind": "narration",
+                    "speaker": "",
+                    "who": "",
+                    "text": "교두의 쇠장갑이 꼬리의 이마로 왔다.",
+                    "branch": "",
+                    "cut": 1,
+                    "hero": false
+                },
+                {
+                    "kind": "line",
+                    "speaker": "교두",
+                    "who": "",
+                    "text": "그거 풀어. 여기서는 검은 것만 걸친다.",
+                    "branch": "",
+                    "cut": 1,
+                    "hero": false
+                },
+                {
+                    "kind": "narration",
+                    "speaker": "",
+                    "who": "",
+                    "text": "꼬리는 그 손목을 두 손으로 붙들고 놓지 않았다.",
+                    "branch": "",
+                    "cut": 1,
+                    "hero": false
+                },
+                {
+                    "kind": "line",
+                    "speaker": "묵야",
+                    "who": "",
+                    "text": "그냥 둬요.",
+                    "branch": "",
+                    "cut": 1,
+                    "hero": false
+                },
+                {
+                    "kind": "line",
+                    "speaker": "묵야",
+                    "who": "",
+                    "text": "아버지 유품이잖아요. 그거라도 매고 있어야 안 잊지요.",
+                    "branch": "",
+                    "cut": 1,
+                    "hero": false
+                },
+                {
+                    "kind": "narration",
+                    "speaker": "",
+                    "who": "",
+                    "text": "쇠장갑이 물러갔다.",
+                    "branch": "",
+                    "cut": 1,
+                    "hero": false
+                },
+                {
+                    "kind": "narration",
+                    "speaker": "",
+                    "who": "",
+                    "text": "그 밤, 꼬리가 잠든 머리맡에 그림자 하나가 앉았다. 손이 두건 자락을 살짝 들추어 등불에 비추었다.",
+                    "branch": "",
+                    "cut": 2,
+                    "hero": false
+                },
+                {
+                    "kind": "narration",
+                    "speaker": "",
+                    "who": "",
+                    "text": "안쪽에 실로 놓은 선이 있었다. 선은 가다가 뚝 끊겨 있었다.",
+                    "branch": "",
+                    "cut": 2,
+                    "hero": false
+                },
+                {
+                    "kind": "line",
+                    "speaker": "묵야",
+                    "who": "",
+                    "text": "반쪽이네.",
+                    "branch": "",
+                    "cut": 2,
+                    "hero": false
+                },
+                {
+                    "kind": "line",
+                    "speaker": "묵야",
+                    "who": "",
+                    "text": "나머지는 화산에 있을 테고.",
+                    "branch": "",
+                    "cut": 2,
+                    "hero": false
+                },
+                {
+                    "kind": "narration",
+                    "speaker": "",
+                    "who": "",
+                    "text": "등불이 꺼졌다.",
+                    "branch": "",
+                    "cut": 2,
+                    "hero": false
+                }
+            ]
+        },
+        {
+            "id": "2-4",
+            "ch": 3,
+            "n": 4,
+            "name": "지하 뇌옥",
+            "kind": "story",
+            "clear": "always",
+            "place": "야곡 지하 뇌옥",
+            "tags": [],
+            "question": 0,
+            "endingFor": "",
+            "look": "",
+            "theme": "",
+            "recommendedPowerPermille": 0,
+            "starter": false,
+            "outcomeLabel": "",
+            "cuts": [
+                "창살을 사이에 둔 두 사람",
+                "벽에 기댄 노팔의 다리",
+                "어둠 속에 가부좌한 꼬리"
+            ],
+            "battles": [],
+            "steps": [
+                {
+                    "kind": "narration",
+                    "speaker": "",
+                    "who": "",
+                    "text": "꼬리는 달아나다 잡혔다. 벌은 지하 뇌옥 사흘이었다.",
+                    "branch": "",
+                    "cut": 0,
+                    "hero": false
+                },
+                {
+                    "kind": "narration",
+                    "speaker": "",
+                    "who": "",
+                    "text": "물 떨어지는 소리가 났다. 옆 칸에서 누가 물었다.",
+                    "branch": "",
+                    "cut": 0,
+                    "hero": false
+                },
+                {
+                    "kind": "line",
+                    "speaker": "노팔",
+                    "who": "",
+                    "text": "밥은 주디?",
+                    "branch": "",
+                    "cut": 0,
+                    "hero": false
+                },
+                {
+                    "kind": "narration",
+                    "speaker": "",
+                    "who": "",
+                    "text": "꼬리는 창살에 얼굴을 붙였다. 노팔이 벽에 기대앉아 있었다. 한쪽 다리가 이상한 쪽으로 뻗어 있었다.",
+                    "branch": "",
+                    "cut": 1,
+                    "hero": false
+                },
+                {
+                    "kind": "line",
+                    "speaker": "꼬리",
+                    "who": "",
+                    "text": "아저씨, 다리.",
+                    "branch": "",
+                    "cut": 1,
+                    "hero": true
+                },
+                {
+                    "kind": "line",
+                    "speaker": "노팔",
+                    "who": "",
+                    "text": "이거? 십 년을 달아나기만 한 다리다. 벌 받은 게지.",
+                    "branch": "",
+                    "cut": 1,
+                    "hero": false
+                },
+                {
+                    "kind": "line",
+                    "speaker": "노팔",
+                    "who": "",
+                    "text": "네 아비한테 전갈을 가져간 게 나다. 검은 옷들이 온다고. 가 보니 벌써 와 있더라. 나는 담 밑에서 봤다. 보고, 뛰었다.",
+                    "branch": "",
+                    "cut": 1,
+                    "hero": false
+                },
+                {
+                    "kind": "narration",
+                    "speaker": "",
+                    "who": "",
+                    "text": "꼬리는 말이 없었다.",
+                    "branch": "",
+                    "cut": 1,
+                    "hero": false
+                },
+                {
+                    "kind": "line",
+                    "speaker": "노팔",
+                    "who": "",
+                    "text": "욕해라.",
+                    "branch": "",
+                    "cut": 1,
+                    "hero": false
+                },
+                {
+                    "kind": "line",
+                    "speaker": "꼬리",
+                    "who": "",
+                    "text": "……그날 누가 벴어.",
+                    "branch": "",
+                    "cut": 1,
+                    "hero": true
+                },
+                {
+                    "kind": "line",
+                    "speaker": "노팔",
+                    "who": "",
+                    "text": "소매에 매화가 있었지. 내가 본 건 거기까지다. 왜 벴는지는 못 봤어. 뛰느라.",
+                    "branch": "",
+                    "cut": 1,
+                    "hero": false
+                },
+                {
+                    "kind": "line",
+                    "speaker": "노팔",
+                    "who": "",
+                    "text": "그 얘기는 됐고, 앉아라. 너는 숨 쉬는 것부터 틀렸다.",
+                    "branch": "",
+                    "cut": 2,
+                    "hero": false
+                },
+                {
+                    "kind": "line",
+                    "speaker": "꼬리",
+                    "who": "",
+                    "text": "숨?",
+                    "branch": "",
+                    "cut": 2,
+                    "hero": true
+                },
+                {
+                    "kind": "line",
+                    "speaker": "노팔",
+                    "who": "",
+                    "text": "눈은 네 아비를 닮았다. 그건 내가 가르칠 게 없어. 숨은 내가 가르친다. 개방 거지들이 한겨울에 안 얼어 죽는 숨이다.",
+                    "branch": "",
+                    "cut": 2,
+                    "hero": false
+                },
+                {
+                    "kind": "narration",
+                    "speaker": "",
+                    "who": "",
+                    "text": "그날부터 꼬리는 사흘에 한 번씩 일부러 벌을 받았다.",
+                    "branch": "",
+                    "cut": 2,
+                    "hero": false
+                }
+            ]
+        },
+        {
+            "id": "2-5",
+            "ch": 3,
+            "n": 5,
+            "name": "번호로 불리는 아이들",
+            "kind": "battle",
+            "clear": "win",
+            "place": "야곡 연무장",
+            "tags": [],
+            "question": 0,
+            "endingFor": "",
+            "look": "BlackSwordsman",
+            "theme": "TrainingHall",
+            "recommendedPowerPermille": 1710,
+            "starter": false,
+            "outcomeLabel": "",
+            "cuts": [
+                "벽에 걸린 나무패 열셋",
+                "숨을 고르는 꼬리",
+                "식은 밥그릇을 내미는 칠호"
+            ],
+            "battles": [
+                {
+                    "enemy": "십이호",
+                    "aiStage": 4,
+                    "enemyPowerPermille": 574
+                },
+                {
+                    "enemy": "구호",
+                    "aiStage": 6,
+                    "enemyPowerPermille": 638
+                },
+                {
+                    "enemy": "사호",
+                    "aiStage": 9,
+                    "enemyPowerPermille": 701
+                }
+            ],
+            "steps": [
+                {
+                    "kind": "narration",
+                    "speaker": "",
+                    "who": "",
+                    "text": "겨울이 왔다.",
+                    "branch": "",
+                    "cut": 0,
+                    "hero": false
+                },
+                {
+                    "kind": "narration",
+                    "speaker": "",
+                    "who": "",
+                    "text": "숨이 붙었다. 세 번 긋고 헐떡이던 것이, 서른 번을 그어도 고르게 되었다.",
+                    "branch": "",
+                    "cut": 0,
+                    "hero": false
+                },
+                {
+                    "kind": "narration",
+                    "speaker": "",
+                    "who": "",
+                    "text": "연무장 벽에는 나무패 열셋이 서열대로 걸려 있었다. 맨 아래에 있던 '십삼'이 한 칸씩 올라갔다.",
+                    "branch": "",
+                    "cut": 0,
+                    "hero": false
+                },
+                {
+                    "kind": "battle",
+                    "speaker": "",
+                    "who": "",
+                    "text": "전투: 십이호, 구호, 사호 연전",
+                    "branch": "",
+                    "cut": -1,
+                    "hero": false
+                },
+                {
+                    "kind": "narration",
+                    "speaker": "",
+                    "who": "",
+                    "text": "마지막 대련이 끝난 밤, 다들 돌아간 연무장에 칠호가 남아 있었다.",
+                    "branch": "",
+                    "cut": 1,
+                    "hero": false
+                },
+                {
+                    "kind": "line",
+                    "speaker": "칠호",
+                    "who": "",
+                    "text": "너 밤마다 어디 내려가는지 안다.",
+                    "branch": "",
+                    "cut": 1,
+                    "hero": false
+                },
+                {
+                    "kind": "narration",
+                    "speaker": "",
+                    "who": "",
+                    "text": "꼬리의 몸이 굳었다.",
+                    "branch": "",
+                    "cut": 1,
+                    "hero": false
+                },
+                {
+                    "kind": "narration",
+                    "speaker": "",
+                    "who": "",
+                    "text": "칠호가 품에서 그릇 하나를 꺼냈다. 식은 밥이었다.",
+                    "branch": "",
+                    "cut": 2,
+                    "hero": false
+                },
+                {
+                    "kind": "line",
+                    "speaker": "칠호",
+                    "who": "",
+                    "text": "늙은이 거. 내 밥에서 덜었다.",
+                    "branch": "",
+                    "cut": 2,
+                    "hero": false
+                },
+                {
+                    "kind": "line",
+                    "speaker": "꼬리",
+                    "who": "",
+                    "text": "……왜.",
+                    "branch": "",
+                    "cut": 2,
+                    "hero": true
+                },
+                {
+                    "kind": "line",
+                    "speaker": "칠호",
+                    "who": "",
+                    "text": "시끄러. 이르는 건 삼호 같은 새끼들이나 하는 짓이고.",
+                    "branch": "",
+                    "cut": 2,
+                    "hero": false
+                },
+                {
+                    "kind": "line",
+                    "speaker": "꼬리",
+                    "who": "",
+                    "text": "너 이름 뭐야. 번호 말고.",
+                    "branch": "",
+                    "cut": 2,
+                    "hero": true
+                },
+                {
+                    "kind": "line",
+                    "speaker": "칠호",
+                    "who": "",
+                    "text": "있었지. 졸업하면 돌려준다더라.",
+                    "branch": "",
+                    "cut": 2,
+                    "hero": false
+                },
+                {
+                    "kind": "narration",
+                    "speaker": "",
+                    "who": "",
+                    "text": "칠호가 벽의 나무패를 올려다보았다. 맨 위가 '칠'이었고, 바로 밑이 '십삼'이었다.",
+                    "branch": "",
+                    "cut": 2,
+                    "hero": false
+                },
+                {
+                    "kind": "line",
+                    "speaker": "칠호",
+                    "who": "",
+                    "text": "넌 꼬리라며. 개 이름 같긴 한데. 있어서 좋겠다.",
+                    "branch": "",
+                    "cut": 2,
+                    "hero": false
+                }
+            ]
+        },
+        {
+            "id": "2-6",
+            "ch": 3,
+            "n": 6,
+            "name": "졸업 비무",
+            "kind": "battle",
+            "clear": "win",
+            "place": "야곡 연무장, 눈",
+            "tags": [],
+            "question": 0,
+            "endingFor": "",
+            "look": "BlackSwordsman",
+            "theme": "TrainingHall",
+            "recommendedPowerPermille": 1796,
+            "starter": false,
+            "outcomeLabel": "",
+            "cuts": [
+                "눈 내리는 연무장의 두 사람",
+                "반걸음 비켜선 꼬리",
+                "목에서 멈춘 칼끝"
+            ],
+            "battles": [
+                {
+                    "enemy": "칠호",
+                    "aiStage": 8,
+                    "enemyPowerPermille": 0
+                }
+            ],
+            "steps": [
+                {
+                    "kind": "narration",
+                    "speaker": "",
+                    "who": "",
+                    "text": "눈이 내렸다. 이번에는 목검이 아니었다.",
+                    "branch": "",
+                    "cut": 0,
+                    "hero": false
+                },
+                {
+                    "kind": "line",
+                    "speaker": "교두",
+                    "who": "",
+                    "text": "둘 중 하나만 졸업이다.",
+                    "branch": "",
+                    "cut": 0,
+                    "hero": false
+                },
+                {
+                    "kind": "line",
+                    "speaker": "교두",
+                    "who": "",
+                    "text": "서 있는 놈이 흑의를 입는다.",
+                    "branch": "",
+                    "cut": 0,
+                    "hero": false
+                },
+                {
+                    "kind": "line",
+                    "speaker": "칠호",
+                    "who": "",
+                    "text": "봐주기만 해 봐. 그렇게 살아남으면 쪽팔려서 네 얼굴 못 본다.",
+                    "branch": "",
+                    "cut": 0,
+                    "hero": false
+                },
+                {
+                    "kind": "narration",
+                    "speaker": "",
+                    "who": "",
+                    "text": "칠호의 첫 수는 그 밤과 같았다.",
+                    "branch": "",
+                    "cut": 0,
+                    "hero": false
+                },
+                {
+                    "kind": "narration",
+                    "speaker": "",
+                    "who": "",
+                    "text": "꼬리는 반걸음 비켜섰다. 그게 다였다.",
+                    "branch": "",
+                    "cut": 1,
+                    "hero": false
+                },
+                {
+                    "kind": "line",
+                    "speaker": "칠호",
+                    "who": "",
+                    "text": "새끼, 배웠네.",
+                    "branch": "",
+                    "cut": 1,
+                    "hero": false
+                },
+                {
+                    "kind": "battle",
+                    "speaker": "",
+                    "who": "",
+                    "text": "전투: 칠호",
+                    "branch": "",
+                    "cut": -1,
+                    "hero": false
+                },
+                {
+                    "kind": "narration",
+                    "speaker": "",
+                    "who": "",
+                    "text": "칠호의 검이 눈밭에 떨어졌다. 꼬리의 칼끝이 칠호의 목에 닿았다.",
+                    "branch": "",
+                    "cut": 2,
+                    "hero": false
+                },
+                {
+                    "kind": "line",
+                    "speaker": "교두",
+                    "who": "",
+                    "text": "끝내라.",
+                    "branch": "",
+                    "cut": 2,
+                    "hero": false
+                },
+                {
+                    "kind": "narration",
+                    "speaker": "",
+                    "who": "",
+                    "text": "칼등에 눈이 쌓였다.",
+                    "branch": "",
+                    "cut": 2,
+                    "hero": false
+                },
+                {
+                    "kind": "narration",
+                    "speaker": "",
+                    "who": "",
+                    "text": "꼬리는 칼을 거두었다.",
+                    "branch": "",
+                    "cut": 2,
+                    "hero": false
+                },
+                {
+                    "kind": "line",
+                    "speaker": "꼬리",
+                    "who": "",
+                    "text": "안 해.",
+                    "branch": "",
+                    "cut": 2,
+                    "hero": true
+                }
+            ]
+        },
+        {
+            "id": "2-7",
+            "ch": 3,
+            "n": 7,
+            "name": "버릴 패",
+            "kind": "boss",
+            "clear": "win",
+            "place": "야곡 연무장, 눈",
+            "tags": [],
+            "question": 3,
+            "endingFor": "",
+            "look": "BlackSwordsman",
+            "theme": "TrainingHall",
+            "recommendedPowerPermille": 1886,
+            "starter": false,
+            "outcomeLabel": "",
+            "cuts": [
+                "검을 뽑는 쇠가면",
+                "둘로 갈라진 가면",
+                "눈밭에서 손뼉을 치는 묵야"
+            ],
+            "battles": [
+                {
+                    "enemy": "교두",
+                    "aiStage": 10,
+                    "enemyPowerPermille": 0
+                }
+            ],
+            "steps": [
+                {
+                    "kind": "line",
+                    "speaker": "교두",
+                    "who": "",
+                    "text": "못 죽이는 놈도, 지고도 살아 있는 놈도 필요 없다.",
+                    "branch": "",
+                    "cut": 0,
+                    "hero": false
+                },
+                {
+                    "kind": "line",
+                    "speaker": "교두",
+                    "who": "",
+                    "text": "둘 다 버린다.",
+                    "branch": "",
+                    "cut": 0,
+                    "hero": false
+                },
+                {
+                    "kind": "narration",
+                    "speaker": "",
+                    "who": "",
+                    "text": "칠호가 눈밭에서 제 검을 주웠다. 꼬리 옆에 서지 않았다. 돌아서서 뛰었다. 뇌옥 쪽이었다.",
+                    "branch": "",
+                    "cut": 0,
+                    "hero": false
+                },
+                {
+                    "kind": "line",
+                    "speaker": "칠호",
+                    "who": "",
+                    "text": "버텨! 금방 온다!",
+                    "branch": "",
+                    "cut": 0,
+                    "hero": false
+                },
+                {
+                    "kind": "battle",
+                    "speaker": "",
+                    "who": "",
+                    "text": "보스전: 철면 교두",
+                    "branch": "",
+                    "cut": -1,
+                    "hero": false
+                },
+                {
+                    "kind": "narration",
+                    "speaker": "",
+                    "who": "",
+                    "text": "쇠가면이 둘로 갈라져 눈 위에 떨어졌다.",
+                    "branch": "",
+                    "cut": 1,
+                    "hero": false
+                },
+                {
+                    "kind": "narration",
+                    "speaker": "",
+                    "who": "",
+                    "text": "골짜기 저편에서 종이 울렸다. 뇌옥이 열렸다는 종이었다. 절벽 샛길로 절뚝이는 그림자 하나가 넘어가고 있었다. 칠호가 숨을 몰아쉬며 돌아왔다.",
+                    "branch": "",
+                    "cut": 1,
+                    "hero": false
+                },
+                {
+                    "kind": "narration",
+                    "speaker": "",
+                    "who": "",
+                    "text": "손뼉 소리가 났다.",
+                    "branch": "",
+                    "cut": 2,
+                    "hero": false
+                },
+                {
+                    "kind": "line",
+                    "speaker": "묵야",
+                    "who": "",
+                    "text": "교두가 졌네요. 거지도 도망갔고. 오늘은 이래저래 손해네요.",
+                    "branch": "",
+                    "cut": 2,
+                    "hero": false
+                },
+                {
+                    "kind": "narration",
+                    "speaker": "",
+                    "who": "",
+                    "text": "묵야는 화를 내지 않았다.",
+                    "branch": "",
+                    "cut": 2,
+                    "hero": false
+                },
+                {
+                    "kind": "line",
+                    "speaker": "묵야",
+                    "who": "",
+                    "text": "그래도 만회할 길은 있어요. 화산에 가서 육소를 베고 와요. 그러면 너희 둘도, 도망간 거지도 안 쫓을게요.",
+                    "branch": "",
+                    "cut": 2,
+                    "hero": false
+                },
+                {
+                    "kind": "line",
+                    "speaker": "묵야",
+                    "who": "",
+                    "text": "가겠어요? 왜 가는지는 내가 정해 줄 수 없고.",
+                    "branch": "",
+                    "cut": 2,
+                    "hero": false
+                },
+                {
+                    "kind": "choice",
+                    "speaker": "",
+                    "who": "",
+                    "text": "선택 Q3: 복수 / 힘 / 삶",
+                    "branch": "",
+                    "cut": -1,
+                    "hero": false
+                },
+                {
+                    "kind": "line",
+                    "speaker": "꼬리",
+                    "who": "",
+                    "text": "시키지 않아도 가.",
+                    "branch": "revenge",
+                    "cut": 2,
+                    "hero": true
+                },
+                {
+                    "kind": "line",
+                    "speaker": "묵야",
+                    "who": "",
+                    "text": "그럴 줄 알았어요.",
+                    "branch": "revenge",
+                    "cut": 2,
+                    "hero": false
+                },
+                {
+                    "kind": "line",
+                    "speaker": "꼬리",
+                    "who": "",
+                    "text": "그 사람한테 나머지 반이 있어?",
+                    "branch": "power",
+                    "cut": 2,
+                    "hero": true
+                },
+                {
+                    "kind": "line",
+                    "speaker": "묵야",
+                    "who": "",
+                    "text": "가 보면 알아요.",
+                    "branch": "power",
+                    "cut": 2,
+                    "hero": false
+                },
+                {
+                    "kind": "line",
+                    "speaker": "꼬리",
+                    "who": "",
+                    "text": "베면 정말 놔줘?",
+                    "branch": "life",
+                    "cut": 2,
+                    "hero": true
+                },
+                {
+                    "kind": "line",
+                    "speaker": "묵야",
+                    "who": "",
+                    "text": "한 말은 지켜요. 양양에서도 약값 안 받는다고 하고 안 받았잖아요.",
+                    "branch": "life",
+                    "cut": 2,
+                    "hero": false
+                },
+                {
+                    "kind": "narration",
+                    "speaker": "",
+                    "who": "",
+                    "text": "묵야는 꼬리에게 봉서 하나를 주었다. 그리고 꼬리가 돌아선 사이, 칠호의 손에도 하나를 쥐여 주었다.",
+                    "branch": "",
+                    "cut": 2,
+                    "hero": false
+                }
+            ]
+        },
+        {
+            "id": "3-1",
+            "ch": 4,
+            "n": 1,
+            "name": "화산 잠입",
+            "kind": "battle",
+            "clear": "win",
+            "place": "화산 돌계단",
+            "tags": [],
+            "question": 0,
+            "endingFor": "",
+            "look": "PlumSwordsman",
+            "theme": "MountHua",
+            "recommendedPowerPermille": 1980,
+            "starter": false,
+            "outcomeLabel": "",
+            "cuts": [
+                "매화가 핀 돌계단",
+                "꽃잎처럼 갈라지는 검광",
+                "떨리는 손을 움켜쥔 꼬리"
+            ],
+            "battles": [
+                {
+                    "enemy": "매화검수",
+                    "aiStage": 9,
+                    "enemyPowerPermille": 0
+                }
+            ],
+            "steps": [
+                {
+                    "kind": "narration",
+                    "speaker": "",
+                    "who": "",
+                    "text": "이른 봄이었다. 돌계단 양쪽으로 매화가 피어 있었다.",
+                    "branch": "",
+                    "cut": 0,
+                    "hero": false
+                },
+                {
+                    "kind": "narration",
+                    "speaker": "",
+                    "who": "",
+                    "text": "꼬리의 발이 멎었다. 십 년을 꿈에서 맡은 냄새였다.",
+                    "branch": "",
+                    "cut": 0,
+                    "hero": false
+                },
+                {
+                    "kind": "line",
+                    "speaker": "칠호",
+                    "who": "",
+                    "text": "왜.",
+                    "branch": "",
+                    "cut": 0,
+                    "hero": false
+                },
+                {
+                    "kind": "line",
+                    "speaker": "꼬리",
+                    "who": "",
+                    "text": "아니야.",
+                    "branch": "",
+                    "cut": 0,
+                    "hero": true
+                },
+                {
+                    "kind": "narration",
+                    "speaker": "",
+                    "who": "",
+                    "text": "계단 위에서 흰 옷 둘이 내려왔다. 소매 끝에 붉은 매화가 놓여 있었다.",
+                    "branch": "",
+                    "cut": 0,
+                    "hero": false
+                },
+                {
+                    "kind": "line",
+                    "speaker": "검수",
+                    "who": "",
+                    "text": "거기 서라. 어디서 온 놈들이냐.",
+                    "branch": "",
+                    "cut": 0,
+                    "hero": false
+                },
+                {
+                    "kind": "narration",
+                    "speaker": "",
+                    "who": "",
+                    "text": "검이 뽑혔다. 검 하나가 지나갈 길이 꽃잎처럼 다섯 갈래로 피어났다. 붉었다. 꿈에서 본 그 색이었다.",
+                    "branch": "",
+                    "cut": 1,
+                    "hero": false
+                },
+                {
+                    "kind": "narration",
+                    "speaker": "",
+                    "who": "",
+                    "text": "손이 떨렸다. 첫 합에 어깨가 스쳤다.",
+                    "branch": "",
+                    "cut": 2,
+                    "hero": false
+                },
+                {
+                    "kind": "line",
+                    "speaker": "칠호",
+                    "who": "",
+                    "text": "정신 차려! 꽃구경 왔냐!",
+                    "branch": "",
+                    "cut": 2,
+                    "hero": false
+                },
+                {
+                    "kind": "narration",
+                    "speaker": "",
+                    "who": "",
+                    "text": "꼬리는 숨을 쉬었다. 넷에 들이쉬고 여덟에 내쉬었다. 뇌옥의 숨이었다. 손이 멎었다.",
+                    "branch": "",
+                    "cut": 2,
+                    "hero": false
+                },
+                {
+                    "kind": "battle",
+                    "speaker": "",
+                    "who": "",
+                    "text": "전투: 매화검수 둘",
+                    "branch": "",
+                    "cut": -1,
+                    "hero": false
+                },
+                {
+                    "kind": "narration",
+                    "speaker": "",
+                    "who": "",
+                    "text": "검수 둘이 계단에 주저앉았을 때, 꼬리는 칼을 거두었다. 칠호가 혀를 찼다.",
+                    "branch": "",
+                    "cut": 2,
+                    "hero": false
+                },
+                {
+                    "kind": "line",
+                    "speaker": "검수",
+                    "who": "",
+                    "text": "……흑의회 놈이 왜 안 죽이지?",
+                    "branch": "",
+                    "cut": 2,
+                    "hero": false
+                },
+                {
+                    "kind": "narration",
+                    "speaker": "",
+                    "who": "",
+                    "text": "꼬리는 대답하지 않고 계단을 올랐다.",
+                    "branch": "",
+                    "cut": 2,
+                    "hero": false
+                }
+            ]
+        },
+        {
+            "id": "3-2",
+            "ch": 4,
+            "n": 2,
+            "name": "매화검진",
+            "kind": "battle",
+            "clear": "win",
+            "place": "산 중턱 너른 바위",
+            "tags": [
+                "중간 보스"
+            ],
+            "question": 0,
+            "endingFor": "",
+            "look": "PlumSwordsman",
+            "theme": "MountHua",
+            "recommendedPowerPermille": 2079,
+            "starter": false,
+            "outcomeLabel": "",
+            "cuts": [
+                "세 방향에서 에워싼 검수 셋",
+                "붉은 선으로 가득 찬 허공",
+                "빈자리에 그은 한 줄"
+            ],
+            "battles": [
+                {
+                    "enemy": "매화검수",
+                    "aiStage": 7,
+                    "enemyPowerPermille": 0
+                }
+            ],
+            "steps": [
+                {
+                    "kind": "narration",
+                    "speaker": "",
+                    "who": "",
+                    "text": "산 중턱의 너른 바위에 셋이 기다리고 있었다.",
+                    "branch": "",
+                    "cut": 0,
+                    "hero": false
+                },
+                {
+                    "kind": "narration",
+                    "speaker": "",
+                    "who": "",
+                    "text": "셋이 한꺼번에 움직였다. 꽃잎이 열다섯이었다. 겹치고, 엇갈리고, 다시 피었다.",
+                    "branch": "",
+                    "cut": 1,
+                    "hero": false
+                },
+                {
+                    "kind": "narration",
+                    "speaker": "",
+                    "who": "",
+                    "text": "눈이 처음으로 길을 놓쳤다. 좇으면 맞았다. 하나를 보면 둘이 들어왔다.",
+                    "branch": "",
+                    "cut": 1,
+                    "hero": false
+                },
+                {
+                    "kind": "line",
+                    "speaker": "칠호",
+                    "who": "",
+                    "text": "난 구경만 한다. 도우라는 말은 못 들었어.",
+                    "branch": "",
+                    "cut": 1,
+                    "hero": false
+                },
+                {
+                    "kind": "battle",
+                    "speaker": "",
+                    "who": "",
+                    "text": "전투: 매화검진 셋",
+                    "branch": "",
+                    "cut": -1,
+                    "hero": false
+                },
+                {
+                    "kind": "narration",
+                    "speaker": "",
+                    "who": "",
+                    "text": "꼬리는 세 번을 맞고 무릎을 짚었다. 그때 양양 저자의 목소리가 생각났다.",
+                    "branch": "",
+                    "cut": 1,
+                    "hero": false
+                },
+                {
+                    "kind": "narration",
+                    "speaker": "",
+                    "who": "",
+                    "text": "지나가는 놈을 다 붙잡으려 들면 한 푼도 못 얻는다. 줄 놈 하나만 봐라.",
+                    "branch": "",
+                    "cut": 1,
+                    "hero": false
+                },
+                {
+                    "kind": "narration",
+                    "speaker": "",
+                    "who": "",
+                    "text": "꼬리는 좇기를 그만두었다.",
+                    "branch": "",
+                    "cut": 1,
+                    "hero": false
+                },
+                {
+                    "kind": "narration",
+                    "speaker": "",
+                    "who": "",
+                    "text": "허공은 붉은 선으로 가득했다. 그 사이에, 아무 선도 지나가지 않는 자리가 한 군데 있었다.",
+                    "branch": "",
+                    "cut": 1,
+                    "hero": false
+                },
+                {
+                    "kind": "narration",
+                    "speaker": "",
+                    "who": "",
+                    "text": "거기에 한 줄을 그었다.",
+                    "branch": "",
+                    "cut": 2,
+                    "hero": false
+                },
+                {
+                    "kind": "narration",
+                    "speaker": "",
+                    "who": "",
+                    "text": "진이 풀렸다. 검 셋이 바위 위를 굴렀다.",
+                    "branch": "",
+                    "cut": 2,
+                    "hero": false
+                },
+                {
+                    "kind": "line",
+                    "speaker": "칠호",
+                    "who": "",
+                    "text": "……거들 것도 없네.",
+                    "branch": "",
+                    "cut": 2,
+                    "hero": false
+                }
+            ]
+        },
+        {
+            "id": "3-3",
+            "ch": 4,
+            "n": 3,
+            "name": "임무서",
+            "kind": "story",
+            "clear": "always",
+            "place": "단주 처소가 보이는 솔숲",
+            "tags": [],
+            "question": 0,
+            "endingFor": "",
+            "look": "",
+            "theme": "",
+            "recommendedPowerPermille": 0,
+            "starter": false,
+            "outcomeLabel": "",
+            "cuts": [
+                "봉서를 뜯는 꼬리",
+                "두 줄의 글씨",
+                "제 품을 누르는 칠호의 손"
+            ],
+            "battles": [],
+            "steps": [
+                {
+                    "kind": "narration",
+                    "speaker": "",
+                    "who": "",
+                    "text": "단주의 처소가 내려다보이는 솔숲에서 꼬리는 봉서를 뜯었다.",
+                    "branch": "",
+                    "cut": 0,
+                    "hero": false
+                },
+                {
+                    "kind": "narration",
+                    "speaker": "",
+                    "who": "",
+                    "text": "글씨가 두 줄이었다. 꼬리는 글을 몰랐다.",
+                    "branch": "",
+                    "cut": 1,
+                    "hero": false
+                },
+                {
+                    "kind": "line",
+                    "speaker": "칠호",
+                    "who": "",
+                    "text": "줘 봐.",
+                    "branch": "",
+                    "cut": 1,
+                    "hero": false
+                },
+                {
+                    "kind": "line",
+                    "speaker": "칠호",
+                    "who": "",
+                    "text": "하나. 낙매검 육소를 벨 것.",
+                    "branch": "",
+                    "cut": 1,
+                    "hero": false
+                },
+                {
+                    "kind": "line",
+                    "speaker": "꼬리",
+                    "who": "",
+                    "text": "알아.",
+                    "branch": "",
+                    "cut": 1,
+                    "hero": true
+                },
+                {
+                    "kind": "line",
+                    "speaker": "칠호",
+                    "who": "",
+                    "text": "둘. 그가 뒤뜰에 숨겨 기르는 아이를 데려올 것.",
+                    "branch": "",
+                    "cut": 1,
+                    "hero": false
+                },
+                {
+                    "kind": "line",
+                    "speaker": "꼬리",
+                    "who": "",
+                    "text": "……아이?",
+                    "branch": "",
+                    "cut": 1,
+                    "hero": true
+                },
+                {
+                    "kind": "line",
+                    "speaker": "칠호",
+                    "who": "",
+                    "text": "난들 아냐. 적힌 대로 읽은 거다.",
+                    "branch": "",
+                    "cut": 1,
+                    "hero": false
+                },
+                {
+                    "kind": "narration",
+                    "speaker": "",
+                    "who": "",
+                    "text": "칠호가 봉서를 돌려주었다. 그러고는 제 가슴께를 손으로 한 번 눌렀다. 옷 밑에서 종이 소리가 났다.",
+                    "branch": "",
+                    "cut": 2,
+                    "hero": false
+                },
+                {
+                    "kind": "line",
+                    "speaker": "꼬리",
+                    "who": "",
+                    "text": "네 건 뭐야.",
+                    "branch": "",
+                    "cut": 2,
+                    "hero": true
+                },
+                {
+                    "kind": "line",
+                    "speaker": "칠호",
+                    "who": "",
+                    "text": "내 건 내 거다.",
+                    "branch": "",
+                    "cut": 2,
+                    "hero": false
+                },
+                {
+                    "kind": "line",
+                    "speaker": "칠호",
+                    "who": "",
+                    "text": "네가 일을 잘하면 펼 일 없는 거고.",
+                    "branch": "",
+                    "cut": 2,
+                    "hero": false
+                }
+            ]
+        },
+        {
+            "id": "3-4",
+            "ch": 4,
+            "n": 4,
+            "name": "한 입의 음식",
+            "kind": "story",
+            "clear": "always",
+            "place": "뒤뜰 담 밑",
+            "tags": [],
+            "question": 0,
+            "endingFor": "",
+            "look": "",
+            "theme": "",
+            "recommendedPowerPermille": 0,
+            "starter": false,
+            "outcomeLabel": "",
+            "cuts": [
+                "담 틈으로 내다보는 눈",
+                "대추떡 반쪽을 내미는 작은 손",
+                "청록 댕기"
+            ],
+            "battles": [],
+            "steps": [
+                {
+                    "kind": "narration",
+                    "speaker": "",
+                    "who": "",
+                    "text": "뒤뜰 담 너머로 매화나무 한 그루가 가지를 내밀고 있었다.",
+                    "branch": "",
+                    "cut": 0,
+                    "hero": false
+                },
+                {
+                    "kind": "narration",
+                    "speaker": "",
+                    "who": "",
+                    "text": "담 틈에 눈 하나가 나타났다.",
+                    "branch": "",
+                    "cut": 0,
+                    "hero": false
+                },
+                {
+                    "kind": "line",
+                    "speaker": "아이",
+                    "who": "",
+                    "text": "너 새로 온 부엌 애지? 배고프게 생겼다.",
+                    "branch": "",
+                    "cut": 0,
+                    "hero": false
+                },
+                {
+                    "kind": "narration",
+                    "speaker": "",
+                    "who": "",
+                    "text": "틈으로 작은 손이 나왔다. 대추떡 반쪽이었다.",
+                    "branch": "",
+                    "cut": 1,
+                    "hero": false
+                },
+                {
+                    "kind": "line",
+                    "speaker": "아이",
+                    "who": "",
+                    "text": "다 먹어. 나는 또 있어.",
+                    "branch": "",
+                    "cut": 1,
+                    "hero": false
+                },
+                {
+                    "kind": "narration",
+                    "speaker": "",
+                    "who": "",
+                    "text": "열 살쯤 된 여자아이였다. 머리에 댕기를 매고 있었다. 청록이었다. 물이 빠진 정도까지 꼬리의 것과 같았다.",
+                    "branch": "",
+                    "cut": 2,
+                    "hero": false
+                },
+                {
+                    "kind": "line",
+                    "speaker": "꼬리",
+                    "who": "",
+                    "text": "그거.",
+                    "branch": "",
+                    "cut": 2,
+                    "hero": true
+                },
+                {
+                    "kind": "line",
+                    "speaker": "아이",
+                    "who": "",
+                    "text": "이거? 우리 아버지 거래. 단주님이 그랬어.",
+                    "branch": "",
+                    "cut": 2,
+                    "hero": false
+                },
+                {
+                    "kind": "line",
+                    "speaker": "아이",
+                    "who": "",
+                    "text": "오라버니도 있었대. 눈 속에서 잃어버렸대. 단주님은 그 얘기만 나오면 술을 마셔.",
+                    "branch": "",
+                    "cut": 2,
+                    "hero": false
+                },
+                {
+                    "kind": "line",
+                    "speaker": "꼬리",
+                    "who": "",
+                    "text": "……이름이 뭐야.",
+                    "branch": "",
+                    "cut": 2,
+                    "hero": true
+                },
+                {
+                    "kind": "line",
+                    "speaker": "설아",
+                    "who": "",
+                    "text": "설아. 눈 오는 날 와서. 너는?",
+                    "branch": "",
+                    "cut": 2,
+                    "hero": false
+                },
+                {
+                    "kind": "line",
+                    "speaker": "꼬리",
+                    "who": "",
+                    "text": "꼬리.",
+                    "branch": "",
+                    "cut": 2,
+                    "hero": true
+                },
+                {
+                    "kind": "line",
+                    "speaker": "설아",
+                    "who": "",
+                    "text": "꼬리? 개 이름 같다.",
+                    "branch": "",
+                    "cut": 2,
+                    "hero": false
+                },
+                {
+                    "kind": "line",
+                    "speaker": "설아",
+                    "who": "",
+                    "text": "그 머리띠, 나랑 색이 똑같네. 신기하다.",
+                    "branch": "",
+                    "cut": 2,
+                    "hero": false
+                },
+                {
+                    "kind": "narration",
+                    "speaker": "",
+                    "who": "",
+                    "text": "꼬리는 떡을 삼키지 못했다. 품 안에서 봉서의 둘째 줄이 무거웠다.",
+                    "branch": "",
+                    "cut": 2,
+                    "hero": false
+                }
+            ]
+        },
+        {
+            "id": "3-5",
+            "ch": 4,
+            "n": 5,
+            "name": "아이를 지키는 자들",
+            "kind": "battle",
+            "clear": "win",
+            "place": "뒤뜰 담 앞",
+            "tags": [],
+            "question": 0,
+            "endingFor": "",
+            "look": "PlumSwordsman",
+            "theme": "MountHua",
+            "recommendedPowerPermille": 2407,
+            "starter": false,
+            "outcomeLabel": "",
+            "cuts": [
+                "담을 등지고 선 검수 다섯",
+                "문틈으로 내다보는 설아",
+                "칼등으로 치는 꼬리"
+            ],
+            "battles": [
+                {
+                    "enemy": "매화검수",
+                    "aiStage": 6,
+                    "enemyPowerPermille": 0
+                }
+            ],
+            "steps": [
+                {
+                    "kind": "narration",
+                    "speaker": "",
+                    "who": "",
+                    "text": "흰 옷 다섯이 담을 등지고 섰다.",
+                    "branch": "",
+                    "cut": 0,
+                    "hero": false
+                },
+                {
+                    "kind": "line",
+                    "speaker": "검수",
+                    "who": "",
+                    "text": "흑의회 놈이 여기까지 올라와?",
+                    "branch": "",
+                    "cut": 0,
+                    "hero": false
+                },
+                {
+                    "kind": "line",
+                    "speaker": "검수",
+                    "who": "",
+                    "text": "애한테는 손끝 하나 못 댄다.",
+                    "branch": "",
+                    "cut": 0,
+                    "hero": false
+                },
+                {
+                    "kind": "narration",
+                    "speaker": "",
+                    "who": "",
+                    "text": "꼬리는 말을 하고 싶었다. 그 애는. 그 애는 내.",
+                    "branch": "",
+                    "cut": 0,
+                    "hero": false
+                },
+                {
+                    "kind": "narration",
+                    "speaker": "",
+                    "who": "",
+                    "text": "뒷말이 나오지 않았다. 꼬리는 말을 배운 적이 없었다. 긋는 것만 배웠다.",
+                    "branch": "",
+                    "cut": 0,
+                    "hero": false
+                },
+                {
+                    "kind": "narration",
+                    "speaker": "",
+                    "who": "",
+                    "text": "꼬리는 칼을 돌려 쥐었다. 날이 아니라 등으로 쳤다.",
+                    "branch": "",
+                    "cut": 2,
+                    "hero": false
+                },
+                {
+                    "kind": "battle",
+                    "speaker": "",
+                    "who": "",
+                    "text": "전투: 매화검수 다섯",
+                    "branch": "",
+                    "cut": -1,
+                    "hero": false
+                },
+                {
+                    "kind": "line",
+                    "speaker": "설아",
+                    "who": "",
+                    "text": "때리지 마! 걔 내 떡 먹은 애야!",
+                    "branch": "",
+                    "cut": 1,
+                    "hero": false
+                },
+                {
+                    "kind": "narration",
+                    "speaker": "",
+                    "who": "",
+                    "text": "다섯이 다 주저앉았다. 검수 하나가 제 몸을 더듬어 보았다. 베인 데가 없었다. 그는 꼬리를 올려다보았다.",
+                    "branch": "",
+                    "cut": 2,
+                    "hero": false
+                }
+            ]
+        },
+        {
+            "id": "3-6",
+            "ch": 4,
+            "n": 6,
+            "name": "칠호",
+            "kind": "battle",
+            "clear": "win",
+            "place": "뒤뜰 문 앞",
+            "tags": [],
+            "question": 0,
+            "endingFor": "",
+            "look": "BlackSwordsman",
+            "theme": "MountHua",
+            "recommendedPowerPermille": 2527,
+            "starter": false,
+            "outcomeLabel": "",
+            "cuts": [
+                "봉서를 펴 든 칠호",
+                "문 앞에 마주 선 두 사람",
+                "찢어진 봉서"
+            ],
+            "battles": [
+                {
+                    "enemy": "칠호",
+                    "aiStage": 8,
+                    "enemyPowerPermille": 0
+                }
+            ],
+            "steps": [
+                {
+                    "kind": "line",
+                    "speaker": "칠호",
+                    "who": "",
+                    "text": "거기까지.",
+                    "branch": "",
+                    "cut": 0,
+                    "hero": false
+                },
+                {
+                    "kind": "narration",
+                    "speaker": "",
+                    "who": "",
+                    "text": "칠호가 뒤뜰 문 앞에 서 있었다. 품에서 꺼낸 봉서가 펴져 있었다.",
+                    "branch": "",
+                    "cut": 0,
+                    "hero": false
+                },
+                {
+                    "kind": "line",
+                    "speaker": "칠호",
+                    "who": "",
+                    "text": "십삼호가 망설이면 칠호가 끝낸다. 끝내면 이름을 돌려준다.",
+                    "branch": "",
+                    "cut": 0,
+                    "hero": false
+                },
+                {
+                    "kind": "line",
+                    "speaker": "칠호",
+                    "who": "",
+                    "text": "너 망설였다. 계단에서도. 저 담 밑에서도.",
+                    "branch": "",
+                    "cut": 0,
+                    "hero": false
+                },
+                {
+                    "kind": "line",
+                    "speaker": "꼬리",
+                    "who": "",
+                    "text": "저 애는 내 동생이야.",
+                    "branch": "",
+                    "cut": 0,
+                    "hero": true
+                },
+                {
+                    "kind": "line",
+                    "speaker": "칠호",
+                    "who": "",
+                    "text": "……뭐?",
+                    "branch": "",
+                    "cut": 0,
+                    "hero": false
+                },
+                {
+                    "kind": "line",
+                    "speaker": "꼬리",
+                    "who": "",
+                    "text": "모르겠어. 그런 것 같아.",
+                    "branch": "",
+                    "cut": 0,
+                    "hero": true
+                },
+                {
+                    "kind": "line",
+                    "speaker": "칠호",
+                    "who": "",
+                    "text": "그런 건 좀 일찍 말해, 새끼야.",
+                    "branch": "",
+                    "cut": 0,
+                    "hero": false
+                },
+                {
+                    "kind": "narration",
+                    "speaker": "",
+                    "who": "",
+                    "text": "그래도 칠호는 검을 뽑았다.",
+                    "branch": "",
+                    "cut": 1,
+                    "hero": false
+                },
+                {
+                    "kind": "line",
+                    "speaker": "칠호",
+                    "who": "",
+                    "text": "비켜. 나도 이름 좀 찾자.",
+                    "branch": "",
+                    "cut": 1,
+                    "hero": false
+                },
+                {
+                    "kind": "battle",
+                    "speaker": "",
+                    "who": "",
+                    "text": "전투: 칠호",
+                    "branch": "",
+                    "cut": -1,
+                    "hero": false
+                },
+                {
+                    "kind": "narration",
+                    "speaker": "",
+                    "who": "",
+                    "text": "칠호의 검이 떨어졌다. 칠호는 주저앉아 봉서를 두 손으로 찢었다.",
+                    "branch": "",
+                    "cut": 2,
+                    "hero": false
+                },
+                {
+                    "kind": "line",
+                    "speaker": "칠호",
+                    "who": "",
+                    "text": "……어차피 돌려줄 놈들이 아니었어. 알고는 있었다.",
+                    "branch": "",
+                    "cut": 2,
+                    "hero": false
+                },
+                {
+                    "kind": "line",
+                    "speaker": "꼬리",
+                    "who": "",
+                    "text": "네 이름.",
+                    "branch": "",
+                    "cut": 2,
+                    "hero": true
+                },
+                {
+                    "kind": "line",
+                    "speaker": "칠호",
+                    "who": "",
+                    "text": "나중에. 살아서 내려오면.",
+                    "branch": "",
+                    "cut": 2,
+                    "hero": false
+                }
+            ]
+        },
+        {
+            "id": "3-7",
+            "ch": 4,
+            "n": 7,
+            "name": "낙매검",
+            "kind": "boss",
+            "clear": "win",
+            "place": "매화나무 밑",
+            "tags": [],
+            "question": 4,
+            "endingFor": "",
+            "look": "PlumSwordsman",
+            "theme": "MountHua",
+            "recommendedPowerPermille": 2653,
+            "starter": false,
+            "outcomeLabel": "",
+            "cuts": [
+                "매화나무 밑의 육소와 허리의 검 둘",
+                "무릎 꿇은 육소와 칼끝",
+                "담 틈의 설아"
+            ],
+            "battles": [
+                {
+                    "enemy": "육소",
+                    "aiStage": 10,
+                    "enemyPowerPermille": 0
+                }
+            ],
+            "steps": [
+                {
+                    "kind": "narration",
+                    "speaker": "",
+                    "who": "",
+                    "text": "매화나무 밑에 사내가 서 있었다. 흰 옷이었다. 소매 끝에 붉은 매화가 놓여 있었다. 허리에 검이 둘이었다.",
+                    "branch": "",
+                    "cut": 0,
+                    "hero": false
+                },
+                {
+                    "kind": "narration",
+                    "speaker": "",
+                    "who": "",
+                    "text": "사내는 꼬리의 이마를 오래 보았다.",
+                    "branch": "",
+                    "cut": 0,
+                    "hero": false
+                },
+                {
+                    "kind": "line",
+                    "speaker": "육소",
+                    "who": "",
+                    "text": "……그 두건.",
+                    "branch": "",
+                    "cut": 0,
+                    "hero": false
+                },
+                {
+                    "kind": "line",
+                    "speaker": "꼬리",
+                    "who": "",
+                    "text": "십 년 전 눈 오는 밤. 청건객을 벤 게 당신이야?",
+                    "branch": "",
+                    "cut": 0,
+                    "hero": true
+                },
+                {
+                    "kind": "line",
+                    "speaker": "육소",
+                    "who": "",
+                    "text": "내가 벴소.",
+                    "branch": "",
+                    "cut": 0,
+                    "hero": false
+                },
+                {
+                    "kind": "narration",
+                    "speaker": "",
+                    "who": "",
+                    "text": "그게 다였다. 변명이 없었다.",
+                    "branch": "",
+                    "cut": 0,
+                    "hero": false
+                },
+                {
+                    "kind": "line",
+                    "speaker": "육소",
+                    "who": "",
+                    "text": "그래서, 무엇을 하러 왔소.",
+                    "branch": "",
+                    "cut": 0,
+                    "hero": false
+                },
+                {
+                    "kind": "choice",
+                    "speaker": "",
+                    "who": "",
+                    "text": "선택 Q4: 복수 / 힘 / 삶",
+                    "branch": "",
+                    "cut": -1,
+                    "hero": false
+                },
+                {
+                    "kind": "line",
+                    "speaker": "꼬리",
+                    "who": "",
+                    "text": "당신 목.",
+                    "branch": "revenge",
+                    "cut": 0,
+                    "hero": true
+                },
+                {
+                    "kind": "line",
+                    "speaker": "육소",
+                    "who": "",
+                    "text": "그럴 만하오. 다만 그냥은 못 주겠소. 그 친구 아들이 얼마나 컸는지는 보고 싶으니.",
+                    "branch": "revenge",
+                    "cut": 0,
+                    "hero": false
+                },
+                {
+                    "kind": "line",
+                    "speaker": "꼬리",
+                    "who": "",
+                    "text": "아버지의 검. 나머지 반쪽.",
+                    "branch": "power",
+                    "cut": 0,
+                    "hero": true
+                },
+                {
+                    "kind": "line",
+                    "speaker": "육소",
+                    "who": "",
+                    "text": "……그 검을 탐내던 자가 하나 있었소. 지금 그자와 똑같은 소리를 하는구려.",
+                    "branch": "power",
+                    "cut": 0,
+                    "hero": false
+                },
+                {
+                    "kind": "line",
+                    "speaker": "꼬리",
+                    "who": "",
+                    "text": "모르겠어. 내려가서 밥 먹는 거. 저 애랑.",
+                    "branch": "life",
+                    "cut": 0,
+                    "hero": true
+                },
+                {
+                    "kind": "line",
+                    "speaker": "육소",
+                    "who": "",
+                    "text": "……네 아비도 꼭 그런 소리를 했소.",
+                    "branch": "life",
+                    "cut": 0,
+                    "hero": false
+                },
+                {
+                    "kind": "line",
+                    "speaker": "육소",
+                    "who": "",
+                    "text": "뽑으시오.",
+                    "branch": "",
+                    "cut": 0,
+                    "hero": false
+                },
+                {
+                    "kind": "narration",
+                    "speaker": "",
+                    "who": "",
+                    "text": "낙매검이 왔다. 꽃이 지는 길이었다.",
+                    "branch": "",
+                    "cut": 0,
+                    "hero": false
+                },
+                {
+                    "kind": "narration",
+                    "speaker": "",
+                    "who": "",
+                    "text": "꼬리는 그 선을 알았다. 십 년 동안 밤마다 본 선이었다. 눈을 감고도 아는 선이었다.",
+                    "branch": "",
+                    "cut": 0,
+                    "hero": false
+                },
+                {
+                    "kind": "battle",
+                    "speaker": "",
+                    "who": "",
+                    "text": "보스전: 육소",
+                    "branch": "",
+                    "cut": -1,
+                    "hero": false
+                },
+                {
+                    "kind": "narration",
+                    "speaker": "",
+                    "who": "",
+                    "text": "선이 내려왔을 때 꼬리는 그 자리에 없었다.",
+                    "branch": "",
+                    "cut": 0,
+                    "hero": false
+                },
+                {
+                    "kind": "narration",
+                    "speaker": "",
+                    "who": "",
+                    "text": "육소가 무릎을 꿇었다. 그 밤에 아버지가 꿇었던 것과 같은 자세였다.",
+                    "branch": "",
+                    "cut": 1,
+                    "hero": false
+                },
+                {
+                    "kind": "narration",
+                    "speaker": "",
+                    "who": "",
+                    "text": "칼끝이 목에 닿았다.",
+                    "branch": "",
+                    "cut": 1,
+                    "hero": false
+                },
+                {
+                    "kind": "narration",
+                    "speaker": "",
+                    "who": "",
+                    "text": "담 틈으로 설아가 보고 있었다.",
+                    "branch": "",
+                    "cut": 2,
+                    "hero": false
+                },
+                {
+                    "kind": "narration",
+                    "speaker": "",
+                    "who": "",
+                    "text": "하나.",
+                    "branch": "",
+                    "cut": 2,
+                    "hero": false
+                },
+                {
+                    "kind": "narration",
+                    "speaker": "",
+                    "who": "",
+                    "text": "둘.",
+                    "branch": "",
+                    "cut": 2,
+                    "hero": false
+                },
+                {
+                    "kind": "final",
+                    "speaker": "",
+                    "who": "",
+                    "text": "마지막 선택: Q1~Q4에서 가장 많이 고른 원만 표시. 동률이면 함께 표시",
+                    "branch": "",
+                    "cut": -1,
+                    "hero": false
+                }
+            ]
+        },
+        {
+            "id": "E-1",
+            "ch": 5,
+            "n": 1,
+            "name": "종장 복수",
+            "kind": "story",
+            "clear": "always",
+            "place": "매화나무 밑에서 산문까지",
+            "tags": [],
+            "question": 0,
+            "endingFor": "revenge",
+            "look": "",
+            "theme": "",
+            "recommendedPowerPermille": 0,
+            "starter": false,
+            "outcomeLabel": "",
+            "cuts": [
+                "암전 뒤 꼬리 쪽으로 밀려온 검",
+                "설아의 손목을 잡은 꼬리",
+                "산문에 멈춰 선 노팔"
+            ],
+            "battles": [],
+            "steps": [
+                {
+                    "kind": "blackout",
+                    "speaker": "",
+                    "who": "",
+                    "text": "암전",
+                    "branch": "",
+                    "cut": -1,
+                    "hero": false
+                },
+                {
+                    "kind": "narration",
+                    "speaker": "",
+                    "who": "",
+                    "text": "육소는 쓰러지면서 허리의 검 하나를 풀어 꼬리 쪽으로 밀었다.",
+                    "branch": "",
+                    "cut": 0,
+                    "hero": false
+                },
+                {
+                    "kind": "line",
+                    "speaker": "육소",
+                    "who": "",
+                    "text": "네 아비 거다. ……많이 컸구나.",
+                    "branch": "",
+                    "cut": 0,
+                    "hero": false
+                },
+                {
+                    "kind": "narration",
+                    "speaker": "",
+                    "who": "",
+                    "text": "그 말이 끝이었다.",
+                    "branch": "",
+                    "cut": 0,
+                    "hero": false
+                },
+                {
+                    "kind": "narration",
+                    "speaker": "",
+                    "who": "",
+                    "text": "갚았다. 십 년을 기다린 일이었다. 그런데 하나도 가벼워지지 않았다.",
+                    "branch": "",
+                    "cut": 0,
+                    "hero": false
+                },
+                {
+                    "kind": "narration",
+                    "speaker": "",
+                    "who": "",
+                    "text": "산 위에서 종이 울리기 시작했다.",
+                    "branch": "",
+                    "cut": 0,
+                    "hero": false
+                },
+                {
+                    "kind": "narration",
+                    "speaker": "",
+                    "who": "",
+                    "text": "설아가 뒤뜰 문을 밀치고 나와 육소에게 매달렸다. 꼬리는 그 손목을 잡았다.",
+                    "branch": "",
+                    "cut": 1,
+                    "hero": false
+                },
+                {
+                    "kind": "line",
+                    "speaker": "꼬리",
+                    "who": "",
+                    "text": "가야 돼.",
+                    "branch": "",
+                    "cut": 1,
+                    "hero": true
+                },
+                {
+                    "kind": "line",
+                    "speaker": "설아",
+                    "who": "",
+                    "text": "싫어! 놔! 네가 단주님을!",
+                    "branch": "",
+                    "cut": 1,
+                    "hero": false
+                },
+                {
+                    "kind": "line",
+                    "speaker": "꼬리",
+                    "who": "",
+                    "text": "나중에 실컷 때려. 지금은 뛰어야 돼.",
+                    "branch": "",
+                    "cut": 1,
+                    "hero": true
+                },
+                {
+                    "kind": "narration",
+                    "speaker": "",
+                    "who": "",
+                    "text": "꼬리는 아버지의 검을 집어 들고 설아를 끌었다. 산문에 노팔이 서 있었다. 다리를 끌고 여기까지 올라온 것이었다.",
+                    "branch": "",
+                    "cut": 2,
+                    "hero": false
+                },
+                {
+                    "kind": "narration",
+                    "speaker": "",
+                    "who": "",
+                    "text": "노팔은 쓰러진 육소를 보고, 꼬리를 보았다. 한 발 늦은 사람의 얼굴이었다.",
+                    "branch": "",
+                    "cut": 2,
+                    "hero": false
+                },
+                {
+                    "kind": "narration",
+                    "speaker": "",
+                    "who": "",
+                    "text": "꼬리는 그 얼굴을 보고 무언가 잘못되었다는 것을 알았다. 물어볼 틈이 없었다.",
+                    "branch": "",
+                    "cut": 2,
+                    "hero": false
+                },
+                {
+                    "kind": "line",
+                    "speaker": "꼬리",
+                    "who": "",
+                    "text": "아저씨, 뛰어!",
+                    "branch": "",
+                    "cut": 2,
+                    "hero": true
+                },
+                {
+                    "kind": "narration",
+                    "speaker": "",
+                    "who": "",
+                    "text": "화산이 쫓아왔다. 산 아래에서는 흑의회가 기다리고 있었다. 이제 돌아갈 곳은 어디에도 없었다.",
+                    "branch": "",
+                    "cut": 2,
+                    "hero": false
+                }
+            ]
+        },
+        {
+            "id": "E-2",
+            "ch": 5,
+            "n": 2,
+            "name": "종장 힘",
+            "kind": "story",
+            "clear": "always",
+            "place": "뒤뜰과 산문",
+            "tags": [],
+            "question": 0,
+            "endingFor": "power",
+            "look": "",
+            "theme": "",
+            "recommendedPowerPermille": 0,
+            "starter": false,
+            "outcomeLabel": "",
+            "cuts": [
+                "암전",
+                "맞닿아 이어진 두 천",
+                "혼자 산을 내려가는 뒷모습"
+            ],
+            "battles": [],
+            "steps": [
+                {
+                    "kind": "blackout",
+                    "speaker": "",
+                    "who": "",
+                    "text": "암전",
+                    "branch": "",
+                    "cut": -1,
+                    "hero": false
+                },
+                {
+                    "kind": "narration",
+                    "speaker": "",
+                    "who": "",
+                    "text": "검이 한 번 떨어지는 소리.",
+                    "branch": "",
+                    "cut": 0,
+                    "hero": false
+                },
+                {
+                    "kind": "narration",
+                    "speaker": "",
+                    "who": "",
+                    "text": "담 틈의 눈이 사라졌다. 작은 발소리가 뒤뜰 안쪽으로 달아났다. 꼬리는 뒤뜰 문을 밀었다.",
+                    "branch": "",
+                    "cut": 0,
+                    "hero": false
+                },
+                {
+                    "kind": "blackout",
+                    "speaker": "",
+                    "who": "",
+                    "text": "암전 유지",
+                    "branch": "",
+                    "cut": -1,
+                    "hero": false
+                },
+                {
+                    "kind": "narration",
+                    "speaker": "",
+                    "who": "",
+                    "text": "다시 밝아졌을 때, 꼬리의 손에는 청록 댕기가 들려 있었다.",
+                    "branch": "",
+                    "cut": 1,
+                    "hero": false
+                },
+                {
+                    "kind": "narration",
+                    "speaker": "",
+                    "who": "",
+                    "text": "꼬리는 두건을 풀어 댕기와 맞대었다. 끊겨 있던 선이 한 획으로 이어졌다. 손이 저절로 그 길을 따라갔다.",
+                    "branch": "",
+                    "cut": 1,
+                    "hero": false
+                },
+                {
+                    "kind": "narration",
+                    "speaker": "",
+                    "who": "",
+                    "text": "매화나무가 소리 없이 둘로 갈라졌다.",
+                    "branch": "",
+                    "cut": 1,
+                    "hero": false
+                },
+                {
+                    "kind": "line",
+                    "speaker": "꼬리",
+                    "who": "",
+                    "text": "……이거였구나.",
+                    "branch": "",
+                    "cut": 1,
+                    "hero": true
+                },
+                {
+                    "kind": "narration",
+                    "speaker": "",
+                    "who": "",
+                    "text": "산문에 노팔이 서 있었다. 노팔은 다 보았다. 아무 말도 하지 않았다. 호리병을 땅에 내려놓고, 돌아서서 내려갔다.",
+                    "branch": "",
+                    "cut": 2,
+                    "hero": false
+                },
+                {
+                    "kind": "narration",
+                    "speaker": "",
+                    "who": "",
+                    "text": "꼬리는 부르지 않았다.",
+                    "branch": "",
+                    "cut": 2,
+                    "hero": false
+                },
+                {
+                    "kind": "narration",
+                    "speaker": "",
+                    "who": "",
+                    "text": "솔숲에 칠호는 없었다.",
+                    "branch": "",
+                    "cut": 2,
+                    "hero": false
+                },
+                {
+                    "kind": "narration",
+                    "speaker": "",
+                    "who": "",
+                    "text": "꼬리는 두 천을 하나로 이어 이마에 맸다. 혼자 산을 내려갔다. 산문 밖 소나무 위에서 붉은 옷자락 하나가 그 뒷모습을 보고 있었다.",
+                    "branch": "",
+                    "cut": 2,
+                    "hero": false
+                }
+            ]
+        },
+        {
+            "id": "E-3",
+            "ch": 5,
+            "n": 3,
+            "name": "종장 삶",
+            "kind": "story",
+            "clear": "always",
+            "place": "매화나무 밑",
+            "tags": [],
+            "question": 0,
+            "endingFor": "life",
+            "look": "",
+            "theme": "",
+            "recommendedPowerPermille": 0,
+            "starter": false,
+            "outcomeLabel": "",
+            "cuts": [
+                "칼을 거두는 꼬리",
+                "산문을 올라오는 노팔",
+                "매화나무 밑에서 목검을 든 남매"
+            ],
+            "battles": [],
+            "steps": [
+                {
+                    "kind": "narration",
+                    "speaker": "",
+                    "who": "",
+                    "text": "꼬리는 열까지 셌다. 처음으로 끝까지 셌다.",
+                    "branch": "",
+                    "cut": 0,
+                    "hero": false
+                },
+                {
+                    "kind": "narration",
+                    "speaker": "",
+                    "who": "",
+                    "text": "칼을 거두었다.",
+                    "branch": "",
+                    "cut": 0,
+                    "hero": false
+                },
+                {
+                    "kind": "narration",
+                    "speaker": "",
+                    "who": "",
+                    "text": "산문 쪽에서 절뚝이는 발소리가 올라왔다.",
+                    "branch": "",
+                    "cut": 1,
+                    "hero": false
+                },
+                {
+                    "kind": "line",
+                    "speaker": "노팔",
+                    "who": "",
+                    "text": "늦었냐.",
+                    "branch": "",
+                    "cut": 1,
+                    "hero": false
+                },
+                {
+                    "kind": "line",
+                    "speaker": "꼬리",
+                    "who": "",
+                    "text": "……아니.",
+                    "branch": "",
+                    "cut": 1,
+                    "hero": true
+                },
+                {
+                    "kind": "narration",
+                    "speaker": "",
+                    "who": "",
+                    "text": "노팔은 육소 앞에 털썩 주저앉았다.",
+                    "branch": "",
+                    "cut": 1,
+                    "hero": false
+                },
+                {
+                    "kind": "line",
+                    "speaker": "노팔",
+                    "who": "",
+                    "text": "육 대협. 이번에는 내가 말하겠소. 그날 나는 끝까지 못 본 게 아니오. 다 봤소. 무서워서 못 본 걸로 했던 거요.",
+                    "branch": "",
+                    "cut": 1,
+                    "hero": false
+                },
+                {
+                    "kind": "narration",
+                    "speaker": "",
+                    "who": "",
+                    "text": "독이었다. 서경은 이미 검을 쥐지 못했다. 그가 벗에게 부탁했다. 내가 무너져서 검결을 불기 전에 베어 달라고. 아이들을 데려가 달라고.",
+                    "branch": "",
+                    "cut": 1,
+                    "hero": false
+                },
+                {
+                    "kind": "narration",
+                    "speaker": "",
+                    "who": "",
+                    "text": "육소가 허리의 검 하나를 풀어 내밀었다.",
+                    "branch": "",
+                    "cut": 1,
+                    "hero": false
+                },
+                {
+                    "kind": "line",
+                    "speaker": "육소",
+                    "who": "",
+                    "text": "네 아비 검이오. 그리고 네 이름은 로요. 길 로 자. 네 아비가 지었소.",
+                    "branch": "",
+                    "cut": 1,
+                    "hero": false
+                },
+                {
+                    "kind": "narration",
+                    "speaker": "",
+                    "who": "",
+                    "text": "설아가 담 틈에서 빠져나와 로의 두건을 올려다보았다.",
+                    "branch": "",
+                    "cut": 1,
+                    "hero": false
+                },
+                {
+                    "kind": "line",
+                    "speaker": "설아",
+                    "who": "",
+                    "text": "그럼 네가 오라버니야? 진짜로?",
+                    "branch": "",
+                    "cut": 1,
+                    "hero": false
+                },
+                {
+                    "kind": "line",
+                    "speaker": "로",
+                    "who": "",
+                    "text": "……그런가 봐.",
+                    "branch": "",
+                    "cut": 1,
+                    "hero": true
+                },
+                {
+                    "kind": "line",
+                    "speaker": "설아",
+                    "who": "",
+                    "text": "근데 왜 내 떡은 반밖에 안 먹었어?",
+                    "branch": "",
+                    "cut": 1,
+                    "hero": false
+                },
+                {
+                    "kind": "narration",
+                    "speaker": "",
+                    "who": "",
+                    "text": "로는 웃었다. 양양의 다리 위에서 웃은 뒤로 처음이었다.",
+                    "branch": "",
+                    "cut": 1,
+                    "hero": false
+                },
+                {
+                    "kind": "narration",
+                    "speaker": "",
+                    "who": "",
+                    "text": "육소가 목검 두 자루를 가져왔다. 하나는 설아에게, 하나는 로에게 주었다.",
+                    "branch": "",
+                    "cut": 2,
+                    "hero": false
+                },
+                {
+                    "kind": "line",
+                    "speaker": "육소",
+                    "who": "",
+                    "text": "네 아비 검은 아직 무겁소. 이것부터 드시오.",
+                    "branch": "",
+                    "cut": 2,
+                    "hero": false
+                },
+                {
+                    "kind": "line",
+                    "speaker": "설아",
+                    "who": "",
+                    "text": "오라버니, 나 그거 작년에 다 배웠어. 내가 선배야.",
+                    "branch": "",
+                    "cut": 2,
+                    "hero": false
+                },
+                {
+                    "kind": "narration",
+                    "speaker": "",
+                    "who": "",
+                    "text": "산 아래에서는 순한 얼굴의 의원이 기다리고 있었다. 그는 오래 기다릴 줄 아는 사람이었다.",
+                    "branch": "",
+                    "cut": 2,
+                    "hero": false
+                }
+            ]
         }
-      ]
-    },
-    {
-      "ch": 3,
-      "title": "화산",
-      "sub": "매화검수",
-      "scene": "peak",
-      "nodes": [
-        {
-          "x": 96,
-          "y": 540
-        },
-        {
-          "x": 240,
-          "y": 440
-        },
-        {
-          "x": 128,
-          "y": 330
-        },
-        {
-          "x": 250,
-          "y": 214
-        },
-        {
-          "x": 168,
-          "y": 88
-        }
-      ]
-    }
-  ],
-  "stages": [
-    {
-      "id": "1-1",
-      "ch": 1,
-      "n": 1,
-      "name": "눈을 뜨다",
-      "kind": "battle",
-      "clear": "win",
-      "enemy": "길바닥 낭인",
-      "aiStage": 1,
-      "recommendedPowerPermille": 1000,
-      "enemyPowerPermille": 0,
-      "look": "Ronin",
-      "theme": "Street",
-      "event": "기억이 없는 주인공이 깨어난다",
-      "system": "궤적 그리기 튜토리얼",
-      "tags": [
-        "튜토리얼"
-      ],
-      "prov": false,
-      "starter": true,
-      "outcomeLabel": "",
-      "choice": false,
-      "choiceText": {
-        "title": "",
-        "body": "",
-        "spare": "",
-        "kill": ""
-      },
-      "cuts": [
-        {
-          "type": "illust",
-          "art": "컷 1-1a. 담 밑 길바닥에서 눈을 뜨는 소년, 머리띠의 청록 천",
-          "image": "Cut_1-1a_B1",
-          "speaker": "",
-          "line": "눈을 떴다. 이름도, 여기가 어디인지도 떠오르지 않는다.",
-          "after": false,
-          "black": false
-        },
-        {
-          "type": "close",
-          "art": "",
-          "image": "",
-          "speaker": "길바닥 낭인",
-          "line": "꼬마, 거기는 내 자리다. 비켜.",
-          "after": false,
-          "black": false
-        },
-        {
-          "type": "close",
-          "art": "",
-          "image": "",
-          "speaker": "???",
-          "line": "……손이 먼저 움직인다.",
-          "after": false,
-          "black": false
-        },
-        {
-          "type": "close",
-          "art": "",
-          "image": "",
-          "speaker": "길바닥 낭인",
-          "line": "그 선은 어디서 배웠냐.",
-          "after": true,
-          "black": false
-        },
-        {
-          "type": "illust",
-          "art": "손에 쥔 나뭇가지를 내려다보는 소년",
-          "image": "",
-          "speaker": "",
-          "line": "모른다. 몸이 기억하고 있을 뿐이다.",
-          "after": true,
-          "black": false
-        }
-      ]
-    },
-    {
-      "id": "1-2",
-      "ch": 1,
-      "n": 2,
-      "name": "먹을 것을 찾아서",
-      "kind": "story",
-      "clear": "always",
-      "enemy": "",
-      "aiStage": 0,
-      "recommendedPowerPermille": 0,
-      "enemyPowerPermille": 0,
-      "look": "",
-      "theme": "",
-      "event": "동냥으로 버티다 만두를 들고 달아난다",
-      "system": "",
-      "tags": [
-        "스토리 전용"
-      ],
-      "prov": false,
-      "starter": false,
-      "outcomeLabel": "",
-      "choice": false,
-      "choiceText": {
-        "title": "",
-        "body": "",
-        "spare": "",
-        "kill": ""
-      },
-      "cuts": [
-        {
-          "type": "illust",
-          "art": "장터 구석에서 손을 내민 소년, 지나치는 발들",
-          "image": "",
-          "speaker": "",
-          "line": "배가 고팠다. 손을 내밀어도 돌아오는 것은 없었다.",
-          "after": false,
-          "black": false
-        },
-        {
-          "type": "close",
-          "art": "",
-          "image": "",
-          "speaker": "만두집 주인",
-          "line": "거기 서! 저 녀석 잡아라!",
-          "after": false,
-          "black": false
-        },
-        {
-          "type": "illust",
-          "art": "컷 1-2a. 만두를 들고 달아나는 소년, 빗자루를 든 주인의 뒷모습",
-          "image": "Cut_1-2a_B1",
-          "speaker": "",
-          "line": "식은 만두 하나가 그날의 전부였다.",
-          "after": false,
-          "black": false
-        }
-      ]
-    },
-    {
-      "id": "1-3",
-      "ch": 1,
-      "n": 3,
-      "name": "한 조각의 떡, 낯선 시선",
-      "kind": "story",
-      "clear": "always",
-      "enemy": "",
-      "aiStage": 0,
-      "recommendedPowerPermille": 0,
-      "enemyPowerPermille": 0,
-      "look": "",
-      "theme": "",
-      "event": "거지(가명1)를 만난다. 평범한 아저씨(가명2)가 음식을 나눠 준다",
-      "system": "",
-      "tags": [
-        "음식 나눔",
-        "복선"
-      ],
-      "prov": false,
-      "starter": false,
-      "outcomeLabel": "",
-      "choice": false,
-      "choiceText": {
-        "title": "",
-        "body": "",
-        "spare": "",
-        "kill": ""
-      },
-      "cuts": [
-        {
-          "type": "illust",
-          "art": "컷 1-3a. 담 밑에 나란히 앉은 거지와 소년, 반으로 가른 떡",
-          "image": "",
-          "speaker": "",
-          "line": "담 밑에는 먼저 온 사람이 있었다.",
-          "after": false,
-          "black": false
-        },
-        {
-          "type": "close",
-          "art": "",
-          "image": "",
-          "speaker": "가명1",
-          "line": "혼자 먹으면 체한다. 반은 네 거다.",
-          "after": false,
-          "black": false
-        },
-        {
-          "type": "close",
-          "art": "",
-          "image": "",
-          "speaker": "???",
-          "line": "……왜 줘요.",
-          "after": false,
-          "black": false
-        },
-        {
-          "type": "close",
-          "art": "",
-          "image": "",
-          "speaker": "가명1",
-          "line": "나눠야 내일도 얻어먹지.",
-          "after": false,
-          "black": false
-        },
-        {
-          "type": "illust",
-          "art": "컷 1-3b. 떡을 건네는 평범한 아저씨, 아이에게 오래 머무는 시선",
-          "image": "",
-          "speaker": "",
-          "line": "지나가던 아저씨가 걸음을 멈췄다.",
-          "after": false,
-          "black": false
-        },
-        {
-          "type": "close",
-          "art": "",
-          "image": "",
-          "speaker": "가명2",
-          "line": "많이 먹어라. 눈이 좋구나, 너.",
-          "after": false,
-          "black": false
-        }
-      ]
-    },
-    {
-      "id": "1-4",
-      "ch": 1,
-      "n": 4,
-      "name": "몽둥이와 삼재",
-      "kind": "battle",
-      "clear": "win",
-      "enemy": "가명1 (대련)",
-      "aiStage": 2,
-      "recommendedPowerPermille": 1158,
-      "enemyPowerPermille": 0,
-      "look": "Ronin",
-      "theme": "Street",
-      "event": "가명1의 동작을 쉽게 따라 한다. 삼재검법을 배운다",
-      "system": "무공 제작 튜토리얼",
-      "tags": [
-        "튜토리얼",
-        "땅에 그은 선"
-      ],
-      "prov": false,
-      "starter": false,
-      "outcomeLabel": "",
-      "choice": false,
-      "choiceText": {
-        "title": "",
-        "body": "",
-        "spare": "",
-        "kill": ""
-      },
-      "cuts": [
-        {
-          "type": "close",
-          "art": "",
-          "image": "",
-          "speaker": "가명1",
-          "line": "개방에서 굴러먹던 시절에 배운 거다. 삼재검법. 셋만 알면 된다.",
-          "after": false,
-          "black": false
-        },
-        {
-          "type": "illust",
-          "art": "컷 1-4a. 땅에 선을 긋는 거지, 몽둥이를 든 소년",
-          "image": "",
-          "speaker": "",
-          "line": "한 번 본 선을, 몸이 그대로 따라 그었다.",
-          "after": false,
-          "black": false
-        },
-        {
-          "type": "close",
-          "art": "",
-          "image": "",
-          "speaker": "가명1",
-          "line": "한 번 보고 그걸 해? 너 대체 뭐 하던 놈이냐.",
-          "after": true,
-          "black": false
-        }
-      ]
-    },
-    {
-      "id": "1-5",
-      "ch": 1,
-      "n": 5,
-      "name": "데려가는 자들",
-      "kind": "loss",
-      "clear": "always",
-      "enemy": "흑의검객 둘 (엑스트라 1, 2)",
-      "aiStage": 10,
-      "recommendedPowerPermille": 0,
-      "enemyPowerPermille": 4000,
-      "look": "BlackSwordsman",
-      "theme": "Street",
-      "event": "가명1이 쓰러지고, 주인공은 맞서다 기절해 납치된다",
-      "system": "이길 수 없는 전투",
-      "tags": [
-        "패배 전용",
-        "납치"
-      ],
-      "prov": false,
-      "starter": false,
-      "outcomeLabel": "기절",
-      "choice": false,
-      "choiceText": {
-        "title": "",
-        "body": "",
-        "spare": "",
-        "kill": ""
-      },
-      "cuts": [
-        {
-          "type": "illust",
-          "art": "컷 1-5a. 골목을 막아선 검은 옷의 두 사람",
-          "image": "",
-          "speaker": "",
-          "line": "해 질 무렵, 골목 끝이 막혔다.",
-          "after": false,
-          "black": false
-        },
-        {
-          "type": "close",
-          "art": "",
-          "image": "",
-          "speaker": "흑의검객",
-          "line": "그 아이다. 데려간다.",
-          "after": false,
-          "black": false
-        },
-        {
-          "type": "close",
-          "art": "",
-          "image": "",
-          "speaker": "가명1",
-          "line": "애는 건드리지 마라!",
-          "after": false,
-          "black": false
-        },
-        {
-          "type": "illust",
-          "art": "암전. 둔탁한 소리",
-          "image": "",
-          "speaker": "",
-          "line": "눈을 떴을 때, 가명1은 바닥에 쓰러져 있었다.",
-          "after": false,
-          "black": true
-        },
-        {
-          "type": "illust",
-          "art": "컷 1-5b. 쓰러진 소년, 땅에 떨어진 몽둥이, 멀어지는 골목",
-          "image": "",
-          "speaker": "",
-          "line": "선이 닿지 않는다. 시야가 어두워진다.",
-          "after": true,
-          "black": false
-        },
-        {
-          "type": "close",
-          "art": "",
-          "image": "",
-          "speaker": "가명2 (목소리)",
-          "line": "다치게 하지 말라고 했을 텐데.",
-          "after": true,
-          "black": false
-        }
-      ]
-    },
-    {
-      "id": "2-1",
-      "ch": 2,
-      "n": 1,
-      "name": "번호가 붙다",
-      "kind": "story",
-      "clear": "always",
-      "enemy": "",
-      "aiStage": 0,
-      "recommendedPowerPermille": 0,
-      "enemyPowerPermille": 0,
-      "look": "",
-      "theme": "",
-      "event": "이름 대신 번호를 받는다",
-      "system": "",
-      "tags": [],
-      "prov": true,
-      "starter": false,
-      "outcomeLabel": "",
-      "choice": false,
-      "choiceText": {
-        "title": "",
-        "body": "",
-        "spare": "",
-        "kill": ""
-      },
-      "cuts": [
-        {
-          "type": "illust",
-          "art": "어두운 방, 줄지어 선 아이들",
-          "image": "",
-          "speaker": "",
-          "line": "눈을 뜨자 이름 대신 번호가 주어졌다.",
-          "after": false,
-          "black": false
-        },
-        {
-          "type": "close",
-          "art": "",
-          "image": "",
-          "speaker": "교관",
-          "line": "오늘부터 너는 열일곱이다.",
-          "after": false,
-          "black": false
-        }
-      ]
-    },
-    {
-      "id": "2-2",
-      "ch": 2,
-      "n": 2,
-      "name": "지급복과 청록 천",
-      "kind": "story",
-      "clear": "always",
-      "enemy": "",
-      "aiStage": 0,
-      "recommendedPowerPermille": 0,
-      "enemyPowerPermille": 0,
-      "look": "",
-      "theme": "",
-      "event": "검은 지급복을 받지만 청록 천은 지킨다",
-      "system": "",
-      "tags": [
-        "청록 천"
-      ],
-      "prov": true,
-      "starter": false,
-      "outcomeLabel": "",
-      "choice": false,
-      "choiceText": {
-        "title": "",
-        "body": "",
-        "spare": "",
-        "kill": ""
-      },
-      "cuts": [
-        {
-          "type": "illust",
-          "art": "검은 지급복 위에 묶은 청록 머리띠",
-          "image": "",
-          "speaker": "",
-          "line": "옷은 바뀌었다. 머리띠만은 내놓지 않았다.",
-          "after": false,
-          "black": false
-        },
-        {
-          "type": "close",
-          "art": "",
-          "image": "",
-          "speaker": "교관",
-          "line": "그 천은 뭐냐. 됐다, 묶어 둬라.",
-          "after": false,
-          "black": false
-        }
-      ]
-    },
-    {
-      "id": "2-3",
-      "ch": 2,
-      "n": 3,
-      "name": "번호로 불리는 아이들",
-      "kind": "battle",
-      "clear": "win",
-      "enemy": "훈련생",
-      "aiStage": 6,
-      "recommendedPowerPermille": 1407,
-      "enemyPowerPermille": 0,
-      "look": "BlackSwordsman",
-      "theme": "TrainingHall",
-      "event": "번호로만 불리는 아이들과 겨룬다",
-      "system": "",
-      "tags": [
-        "음식 나눔"
-      ],
-      "prov": true,
-      "starter": false,
-      "outcomeLabel": "",
-      "choice": false,
-      "choiceText": {
-        "title": "",
-        "body": "",
-        "spare": "",
-        "kill": ""
-      },
-      "cuts": [
-        {
-          "type": "close",
-          "art": "",
-          "image": "",
-          "speaker": "아홉",
-          "line": "나는 아홉이야. 너는?",
-          "after": false,
-          "black": false
-        },
-        {
-          "type": "illust",
-          "art": "반으로 나눈 밥그릇",
-          "image": "",
-          "speaker": "",
-          "line": "밥을 반으로 나눴다. 누구에게 배운 버릇이었더라.",
-          "after": true,
-          "black": false
-        }
-      ]
-    },
-    {
-      "id": "2-4",
-      "ch": 2,
-      "n": 4,
-      "name": "졸업 비무",
-      "kind": "battle",
-      "clear": "win",
-      "enemy": "훈련생 수석",
-      "aiStage": 8,
-      "recommendedPowerPermille": 1477,
-      "enemyPowerPermille": 0,
-      "look": "BlackSwordsman",
-      "theme": "TrainingHall",
-      "event": "이긴 쪽만 밖으로 나간다",
-      "system": "",
-      "tags": [],
-      "prov": true,
-      "starter": false,
-      "outcomeLabel": "",
-      "choice": false,
-      "choiceText": {
-        "title": "",
-        "body": "",
-        "spare": "",
-        "kill": ""
-      },
-      "cuts": [
-        {
-          "type": "close",
-          "art": "",
-          "image": "",
-          "speaker": "교관",
-          "line": "이긴 쪽만 나간다.",
-          "after": false,
-          "black": false
-        }
-      ]
-    },
-    {
-      "id": "2-5",
-      "ch": 2,
-      "n": 5,
-      "name": "버릴 패",
-      "kind": "boss",
-      "clear": "win",
-      "enemy": "교관",
-      "aiStage": 10,
-      "recommendedPowerPermille": 1551,
-      "enemyPowerPermille": 0,
-      "look": "BlackSwordsman",
-      "theme": "TrainingHall",
-      "event": "교관과 맞선다",
-      "system": "",
-      "tags": [
-        "2장 보스"
-      ],
-      "prov": true,
-      "starter": false,
-      "outcomeLabel": "",
-      "choice": false,
-      "choiceText": {
-        "title": "",
-        "body": "",
-        "spare": "",
-        "kill": ""
-      },
-      "cuts": [
-        {
-          "type": "close",
-          "art": "",
-          "image": "",
-          "speaker": "교관",
-          "line": "너희는 패다. 쓰고 버리는 패.",
-          "after": false,
-          "black": false
-        },
-        {
-          "type": "illust",
-          "art": "바닥에 놓인 임무서 한 장",
-          "image": "",
-          "speaker": "",
-          "line": "교관이 쓰러진 자리에 첫 임무서가 내려왔다.",
-          "after": true,
-          "black": false
-        }
-      ]
-    },
-    {
-      "id": "3-1",
-      "ch": 3,
-      "n": 1,
-      "name": "화산 잠입",
-      "kind": "battle",
-      "clear": "win",
-      "enemy": "매화검수 순찰",
-      "aiStage": 6,
-      "recommendedPowerPermille": 1629,
-      "enemyPowerPermille": 0,
-      "look": "PlumSwordsman",
-      "theme": "MountHua",
-      "event": "화산에 숨어든다",
-      "system": "",
-      "tags": [],
-      "prov": true,
-      "starter": false,
-      "outcomeLabel": "",
-      "choice": false,
-      "choiceText": {
-        "title": "",
-        "body": "",
-        "spare": "",
-        "kill": ""
-      },
-      "cuts": [
-        {
-          "type": "illust",
-          "art": "안개 낀 화산의 돌계단",
-          "image": "",
-          "speaker": "",
-          "line": "화산. 매화 향이 검보다 먼저 닿는다.",
-          "after": false,
-          "black": false
-        }
-      ]
-    },
-    {
-      "id": "3-2",
-      "ch": 3,
-      "n": 2,
-      "name": "임무서",
-      "kind": "story",
-      "clear": "always",
-      "enemy": "",
-      "aiStage": 0,
-      "recommendedPowerPermille": 0,
-      "enemyPowerPermille": 0,
-      "look": "",
-      "theme": "",
-      "event": "임무의 내용을 확인한다",
-      "system": "",
-      "tags": [
-        "복선"
-      ],
-      "prov": true,
-      "starter": false,
-      "outcomeLabel": "",
-      "choice": false,
-      "choiceText": {
-        "title": "",
-        "body": "",
-        "spare": "",
-        "kill": ""
-      },
-      "cuts": [
-        {
-          "type": "illust",
-          "art": "달빛 아래 펼친 임무서",
-          "image": "",
-          "speaker": "",
-          "line": "임무서에는 한 줄뿐이다. 숨겨진 아이를 찾을 것.",
-          "after": false,
-          "black": false
-        }
-      ]
-    },
-    {
-      "id": "3-3",
-      "ch": 3,
-      "n": 3,
-      "name": "한 입의 음식",
-      "kind": "story",
-      "clear": "always",
-      "enemy": "",
-      "aiStage": 0,
-      "recommendedPowerPermille": 0,
-      "enemyPowerPermille": 0,
-      "look": "",
-      "theme": "",
-      "event": "숨겨진 아이가 음식을 나눠 준다",
-      "system": "",
-      "tags": [
-        "음식 나눔"
-      ],
-      "prov": true,
-      "starter": false,
-      "outcomeLabel": "",
-      "choice": false,
-      "choiceText": {
-        "title": "",
-        "body": "",
-        "spare": "",
-        "kill": ""
-      },
-      "cuts": [
-        {
-          "type": "close",
-          "art": "",
-          "image": "",
-          "speaker": "아이",
-          "line": "배고파 보여서. 반 줄게.",
-          "after": false,
-          "black": false
-        },
-        {
-          "type": "illust",
-          "art": "반으로 가른 떡을 받아 든 손",
-          "image": "",
-          "speaker": "",
-          "line": "오래전 담 밑의 맛이 났다.",
-          "after": false,
-          "black": false
-        }
-      ]
-    },
-    {
-      "id": "3-4",
-      "ch": 3,
-      "n": 4,
-      "name": "아이를 지키는 자들",
-      "kind": "battle",
-      "clear": "win",
-      "enemy": "매화검수",
-      "aiStage": 9,
-      "recommendedPowerPermille": 1886,
-      "enemyPowerPermille": 0,
-      "look": "PlumSwordsman",
-      "theme": "MountHua",
-      "event": "아이를 지키는 검수들과 맞선다",
-      "system": "",
-      "tags": [
-        "땅에 그은 선"
-      ],
-      "prov": true,
-      "starter": false,
-      "outcomeLabel": "",
-      "choice": false,
-      "choiceText": {
-        "title": "",
-        "body": "",
-        "spare": "",
-        "kill": ""
-      },
-      "cuts": [
-        {
-          "type": "close",
-          "art": "",
-          "image": "",
-          "speaker": "매화검수",
-          "line": "이 선은 넘지 못한다.",
-          "after": false,
-          "black": false
-        }
-      ]
-    },
-    {
-      "id": "3-5",
-      "ch": 3,
-      "n": 5,
-      "name": "매화검수 단주",
-      "kind": "boss",
-      "clear": "win",
-      "enemy": "매화검수 단주",
-      "aiStage": 7,
-      "recommendedPowerPermille": 1980,
-      "enemyPowerPermille": 0,
-      "look": "PlumSwordsman",
-      "theme": "MountHua",
-      "event": "최종 보스. 쓰러뜨린 뒤 마지막 선택을 한다",
-      "system": "마지막 선택 (정파/사파 플래그)",
-      "tags": [
-        "최종 보스",
-        "선택"
-      ],
-      "prov": true,
-      "starter": false,
-      "outcomeLabel": "",
-      "choice": true,
-      "choiceText": {
-        "title": "검을 든 손이 멈춘다",
-        "body": "1부에서 단 한 번 하는 선택이다. 결과는 플래그로 저장된다.",
-        "spare": "살린다",
-        "kill": "죽인다"
-      },
-      "cuts": [
-        {
-          "type": "close",
-          "art": "",
-          "image": "",
-          "speaker": "단주",
-          "line": "도구로 왔느냐, 사람으로 왔느냐.",
-          "after": false,
-          "black": false
-        },
-        {
-          "type": "illust",
-          "art": "무릎 꿇은 단주, 목에 닿은 검 끝",
-          "image": "",
-          "speaker": "",
-          "line": "단주가 무릎을 꿇었다. 검 끝이 그의 목에 닿아 있다.",
-          "after": true,
-          "black": false
-        }
-      ]
-    }
-  ]
+    ]
 }
