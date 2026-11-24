@@ -59,36 +59,45 @@ namespace Game.Tests
             StoryBook book = StoryDataTests.LoadBook();
             foreach (StoryStage s in book.stages)
             {
-                if (!s.HasBattle)
-                    continue;
-                List<TechniqueStep> ai = AiOf(StageCatalog.Get(s.aiStage));
-                BattleResult result = BattleMatchups.Story(Player, ai, s.EnemyStats, Trained);
-                Assert.AreEqual(170, result.MaxHpA, s.id);
-                Assert.AreEqual(s.EnemyStats.InternalPower, result.MaxHpB, s.id);
-                AssertSame(BattleSimulator.Simulate(Player, ai, new CombatStats(170, 140), s.EnemyStats), result);
+                for (int b = 0; b < s.BattleCount; b++)
+                {
+                    List<TechniqueStep> ai = AiOf(StageCatalog.Get(s.battles[b].aiStage));
+                    CombatStats enemy = s.EnemyStats(b);
+                    BattleResult result = BattleMatchups.Story(Player, ai, enemy, Trained);
+                    Assert.AreEqual(170, result.MaxHpA, s.id);
+                    Assert.AreEqual(enemy.InternalPower, result.MaxHpB, s.id);
+                    AssertSame(BattleSimulator.Simulate(Player, ai, new CombatStats(170, 140), enemy), result);
+                }
             }
-            // 3-5 borrows stage 7's technique but is tuned for 1.98, not stage 7's 1.34.
-            StoryStage boss = book.stages[book.IndexOf("3-5")];
-            Assert.AreEqual(105, boss.EnemyStats.InternalPower);
-            Assert.AreEqual(86, StageCatalog.Get(boss.aiStage).EnemyStats.InternalPower);
+            // 3-7 borrows stage 10's technique but is tuned for 2.65, not stage 10's 1.55.
+            StoryStage boss = StoryDataTests.Stage(book, "3-7");
+            Assert.AreEqual(121, boss.EnemyStats(0).InternalPower);
+            Assert.AreEqual(93, StageCatalog.Get(boss.battles[0].aiStage).EnemyStats.InternalPower);
         }
 
         [Test]
         public void Story_TheStarterTechniqueFightsWithThePlayersStats()
         {
             StoryBook book = StoryDataTests.LoadBook();
-            StoryStage first = book.stages[0];
+            StoryStage first = StoryDataTests.Stage(book, "1-1");
             Assert.IsTrue(first.starter);
             List<TechniqueStep> starter = StarterTechnique.Create();
-            List<TechniqueStep> ai = AiOf(StageCatalog.Get(first.aiStage));
+            List<TechniqueStep> ai = AiOf(StageCatalog.Get(first.battles[0].aiStage));
 
-            BattleResult fresh = BattleMatchups.Story(starter, ai, first.EnemyStats, default);
+            BattleResult fresh = BattleMatchups.Story(starter, ai, first.EnemyStats(0), default);
             Assert.AreEqual(100, fresh.MaxHpA);
             Assert.AreEqual(75, fresh.MaxHpB);
             Assert.AreEqual(BattleOutcome.WinA, fresh.Outcome, "a new player wins 1-1 with the starter technique");
 
-            BattleResult trained = BattleMatchups.Story(starter, ai, first.EnemyStats, Trained);
+            BattleResult trained = BattleMatchups.Story(starter, ai, first.EnemyStats(0), Trained);
             Assert.AreEqual(170, trained.MaxHpA);
+
+            // 1-4 hands it out too, and a new player wins there as well.
+            StoryStage fourth = StoryDataTests.Stage(book, "1-4");
+            Assert.IsTrue(fourth.starter);
+            BattleResult second = BattleMatchups.Story(starter, AiOf(StageCatalog.Get(fourth.battles[0].aiStage)), fourth.EnemyStats(0), default);
+            Assert.AreEqual(100, second.MaxHpA);
+            Assert.AreEqual(BattleOutcome.WinA, second.Outcome, "a new player wins 1-4 with the starter technique");
         }
 
         [Test]

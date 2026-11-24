@@ -1,0 +1,19 @@
+{
+    "name": "StoryScript.Editor",
+    "rootNamespace": "StoryScript",
+    "references": [
+        "Game.Client",
+        "Game.sim"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

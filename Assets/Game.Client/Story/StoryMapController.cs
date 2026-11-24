@@ -10,11 +10,13 @@ using UnityEngine.UI;
 
 namespace Game.Client.Story
 {
-    // The 스토리 screen's map (Docs/StoryMapPrototype.html): chapter tabs, the chapter's stage
-    // nodes on a road, and a sheet describing the picked stage with a start button. Playing a
-    // stage is handed to StoryStagePlayer; this owns the story save (storymap.json) and records a
-    // stage when the player finishes it. All story text comes from the story JSON; only UI words
+    // The 스토리 screen's map: chapter tabs (서장, 1장 ... 종장), the chapter's stage nodes on a
+    // road, and a sheet describing the picked stage with a start button. Playing a stage is
+    // handed to StoryStagePlayer; this owns the story save (storymap.json) and records a stage
+    // when the player finishes it. All story text comes from the story JSON; only UI words
     // (buttons, field names) are written here.
+    // A stopgap: the walkable map replaces this screen, so it only has to list the stages in
+    // order and start them.
     public class StoryMapController : MonoBehaviour
     {
         // The prototype's SVG viewBox the node coordinates are given in.
@@ -87,7 +89,7 @@ namespace Game.Client.Story
                 return;
             }
 
-            progress = StoryProgressStore.Load(book.StageCount);
+            progress = StoryProgressStore.Load(book);
             currentChapter = StoryProgressRules.CurrentChapter(book, progress);
 
             foreach (StoryChapter chapter in book.chapters)
@@ -154,9 +156,9 @@ namespace Game.Client.Story
             if (book == null)
                 return;
 
-            var sb = new StringBuilder($"<b>{progress.Cleared}</b> / {book.StageCount} 클리어");
-            if (progress.Flag != StoryFlag.None)
-                sb.Append($"  <color=#{ColorUtility.ToHtmlStringRGB(StoryMapPalette.Jade)}><b>{FlagName(progress.Flag)}</b></color>");
+            var sb = new StringBuilder($"<b>{StoryProgressRules.ClearedTotal(progress)}</b> / {book.PlayCount} 클리어");
+            if (progress.Path != StoryPath.None)
+                sb.Append($"  <color=#{ColorUtility.ToHtmlStringRGB(StoryMapPalette.Jade)}><b>{StoryChoiceRules.PathName(progress.Path)}</b></color>");
             progressText.text = sb.ToString();
 
             for (int i = 0; i < tabs.Count; i++)
@@ -164,7 +166,7 @@ namespace Game.Client.Story
                 StoryChapter c = book.chapters[i];
                 bool selected = c.ch == currentChapter;
                 Text label = tabs[i].GetComponentInChildren<Text>(true);
-                label.text = $"<size=26>{c.ch}장</size>\n{c.title}";
+                label.text = string.IsNullOrEmpty(c.title) ? $"<size=26>{c.label}</size>" : $"<size=26>{c.label}</size>\n{c.title}";
                 label.color = selected ? StoryMapPalette.Ink : StoryMapPalette.InkSoft;
                 Image underline = tabs[i].transform.Find("Underline")?.GetComponent<Image>();
                 if (underline != null)
@@ -178,7 +180,7 @@ namespace Game.Client.Story
         {
             StoryChapter chapter = book.Chapter(currentChapter);
             List<int> stageIndices = book.StageIndicesOf(currentChapter);
-            watermarkText.text = chapter.sub;
+            watermarkText.text = string.IsNullOrEmpty(chapter.title) ? chapter.label : chapter.title;
 
             Rect rect = mapArea.rect;
             laidOutSize = rect.size;
@@ -188,7 +190,9 @@ namespace Game.Client.Story
             var roads = new List<(Vector2, Vector2, bool)>();
             for (int i = 0; i + 1 < stageIndices.Count; i++)
             {
-                bool done = StoryProgressRules.StateOf(progress, stageIndices[i]) == StoryStageState.Cleared;
+                // The endings are three separate ways out, not stops on one road.
+                bool done = !book.stages[stageIndices[i]].IsEnding
+                    && StoryProgressRules.StateOf(book, progress, stageIndices[i]) == StoryStageState.Cleared;
                 roads.Add((ToLocal(chapter.nodes[i]), ToLocal(chapter.nodes[i + 1]), done));
             }
             paths.SetSegments(roads, scale);
@@ -202,7 +206,7 @@ namespace Game.Client.Story
                     continue;
 
                 StoryStage stage = book.stages[stageIndices[i]];
-                StoryStageState state = StoryProgressRules.StateOf(progress, stageIndices[i]);
+                StoryStageState state = StoryProgressRules.StateOf(book, progress, stageIndices[i]);
                 var rt = (RectTransform)node.transform;
                 rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0.5f);
                 rt.anchoredPosition = ToLocal(chapter.nodes[i]) - rect.center;
@@ -246,7 +250,7 @@ namespace Game.Client.Story
         private void OpenSheet(int stageIndex)
         {
             StoryStage stage = book.stages[stageIndex];
-            StoryStageState state = StoryProgressRules.StateOf(progress, stageIndex);
+            StoryStageState state = StoryProgressRules.StateOf(book, progress, stageIndex);
             sheetStage = stageIndex;
 
             sheetTitle.text = $"{stage.id} {stage.name}";
@@ -254,18 +258,26 @@ namespace Game.Client.Story
 
             var rows = new List<(string, string)>
             {
-                ("클리어 조건", stage.Clear == StoryClearRule.Win ? "전투 승리" : stage.Kind == StoryStageKind.Loss ? "승패와 상관없이 진행" : "끝까지 보기"),
+                ("클리어 조건", stage.Clear == StoryClearRule.Win
+                    ? (stage.BattleCount > 1 ? $"연전 {stage.BattleCount}판 모두 승리" : "전투 승리")
+                    : stage.Kind == StoryStageKind.Loss ? "승패와 상관없이 진행" : "끝까지 보기"),
             };
-            if (!string.IsNullOrEmpty(stage.enemy))
-                rows.Add(("상대", stage.enemy));
+            if (stage.BattleCount > 0)
+            {
+                var names = new List<string>();
+                foreach (StoryBattle battle in stage.battles)
+                    names.Add(battle.enemy);
+                rows.Add(("상대", string.Join(", ", names)));
+            }
             // Battles that must be won name the combat power they are tuned for, next to the player's.
             if (stage.recommendedPowerPermille > 0)
                 rows.Add(("권장 전투력", $"{CombatPowerText.Format(stage.recommendedPowerPermille)} (내 전투력 {CombatPowerText.Format(BattleMatchups.PlayerStats(CultivationStore.Load()))})"));
-            rows.Add(("사건", stage.@event));
-            if (!string.IsNullOrEmpty(stage.system))
-                rows.Add(("시스템", stage.system));
+            if (!string.IsNullOrEmpty(stage.place))
+                rows.Add(("장소", stage.place));
             if (stage.tags != null && stage.tags.Length > 0)
                 rows.Add(("태그", string.Join(", ", stage.tags)));
+            if (stage.question != 0)
+                rows.Add(("선택", stage.HasFinalChoice ? $"Q{stage.question}, 마지막 선택" : $"Q{stage.question}"));
             rows.Add(("컷 수", $"{stage.cuts.Length}컷"));
 
             string soft = ColorUtility.ToHtmlStringRGB(StoryMapPalette.InkSoft);
@@ -278,11 +290,11 @@ namespace Game.Client.Story
             }
             sheetBody.text = sb.ToString();
 
-            sheetProv.gameObject.SetActive(stage.prov);
-            sheetProv.text = stage.prov ? "스테이지 이름과 대사는 가제다." : string.Empty;
+            sheetProv.gameObject.SetActive(false);
+            sheetProv.text = string.Empty;
 
             sheetPlayButton.interactable = state != StoryStageState.Locked;
-            sheetPlayLabel.text = state == StoryStageState.Locked ? "앞 스테이지를 먼저 클리어"
+            sheetPlayLabel.text = state == StoryStageState.Locked ? (stage.IsEnding ? "마지막 선택이 정한 종장만 열린다" : "앞 스테이지를 먼저 클리어")
                 : state == StoryStageState.Cleared ? "다시 보기"
                 : "스테이지 시작";
             sheetPanel.SetActive(true);
@@ -298,27 +310,40 @@ namespace Game.Client.Story
         {
             int stageIndex = sheetStage;
             CloseSheet();
-            if (stageIndex < 0 || !StoryProgressRules.CanPlay(progress, stageIndex, book.StageCount))
-                return;
-            player.Play(book, stageIndex, OnStageFinished, OnFlagChosen, Refresh);
+            PlayStage(stageIndex);
         }
 
-        // Saved the moment it is picked, like the prototype.
-        private void OnFlagChosen(StoryFlag flag)
+        private void PlayStage(int stageIndex)
         {
-            progress = StoryProgressRules.WithFlag(progress, flag);
-            StoryProgressStore.Save(progress);
+            if (stageIndex < 0 || !StoryProgressRules.CanPlay(book, progress, stageIndex))
+                return;
+            // A cleared stage is shown again with the answers given the first time.
+            bool replay = !StoryProgressRules.IsFirstClear(book, progress, stageIndex);
+            player.Play(book, stageIndex, progress, replay, OnStageFinished, Refresh);
         }
 
+        // The answers of a stage are saved with its clear, and only the first time: leaving a
+        // stage early keeps nothing, and seeing a cleared stage again changes nothing.
         private void OnStageFinished(StoryRun run)
         {
-            bool first = StoryProgressRules.IsFirstClear(progress, run.StageIndex);
-            if (first)
+            if (StoryProgressRules.IsFirstClear(book, progress, run.StageIndex))
             {
-                progress = StoryProgressRules.RecordFinished(progress, run.StageIndex, book.StageCount);
+                progress = StoryProgressRules.RecordFinished(book, progress, run.Result);
                 StoryProgressStore.Save(progress);
                 currentChapter = StoryProgressRules.CurrentChapter(book, progress);
                 ShowToast($"{run.Stage.id} 클리어");
+
+                // The final choice leads straight into its ending.
+                if (run.Stage.HasFinalChoice)
+                {
+                    int ending = StoryProgressRules.EndingToPlay(book, progress);
+                    if (ending >= 0)
+                    {
+                        Refresh();
+                        PlayStage(ending);
+                        return;
+                    }
+                }
             }
             Refresh();
         }
@@ -382,7 +407,5 @@ namespace Game.Client.Story
                 default: return "전투";
             }
         }
-
-        public static string FlagName(StoryFlag flag) => flag == StoryFlag.Jeong ? "정파" : flag == StoryFlag.Sa ? "사파" : string.Empty;
     }
 }

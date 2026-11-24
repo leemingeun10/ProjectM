@@ -110,21 +110,6 @@ namespace Game.Tests
             }
         }
 
-        // A story battle takes the value of its place among all 15 story stages (story-only
-        // stages count), which is the 수련 stage of the same number.
-        [Test]
-        public void StoryBattle_TakesTheValueOfItsPositionAmongAllStages()
-        {
-            StoryBook book = StoryDataTests.LoadBook();
-            Assert.AreEqual(StageCatalog.StageCount, book.stages.Length);
-            for (int i = 0; i < book.stages.Length; i++)
-            {
-                StoryStage s = book.stages[i];
-                if (s.recommendedPowerPermille > 0)
-                    Assert.AreEqual(StageCatalog.Stages[i].RecommendedPowerPermille, s.recommendedPowerPermille, s.id);
-            }
-        }
-
         [Test]
         public void TrainingStages_RecommendedPowerNeverDecreases()
         {
@@ -155,55 +140,128 @@ namespace Game.Tests
 
         // ---- Story battles ----
 
+        // The 21 stages 1-1 ... 3-7 in order, story-only ones included: 1-1 is 1.0 and every
+        // stage after it 5% more, rounded to the permille.
+        private static readonly int[] StoryTable =
+        {
+            1000, 1050, 1103, 1158, 1216, 1276, 1340,
+            1407, 1477, 1551, 1629, 1710, 1796, 1886,
+            1980, 2079, 2183, 2292, 2407, 2527, 2653,
+        };
+
+        [Test]
+        public void StoryTable_IsOnePointZeroFiveToTheStep()
+        {
+            for (int i = 0; i < StoryTable.Length; i++)
+            {
+                Assert.AreEqual((int)Math.Round(1000 * Math.Pow(1.05, i), MidpointRounding.AwayFromZero), StoryTable[i], 1, $"step {i}");
+                Assert.AreEqual(StoryTable[i], StoryScript.StoryBookBuilder.RecommendedPermille(i), $"step {i}");
+            }
+            // The first 15 values are the 수련 stages' own.
+            for (int i = 0; i < StageCatalog.StageCount; i++)
+                Assert.AreEqual(StageCatalog.Stages[i].RecommendedPowerPermille, StoryTable[i], $"step {i}");
+        }
+
+        // A battle takes the value of its place among the 21 main stages; the prologue and the
+        // endings are outside the count, and story-only stages take a step without showing one.
+        [Test]
+        public void StoryBattle_TakesTheValueOfItsPositionAmongTheMainStages()
+        {
+            StoryBook book = StoryDataTests.LoadBook();
+            int first = book.IndexOf("1-1");
+            int last = book.IndexOf("3-7");
+            Assert.AreEqual(StoryTable.Length, last - first + 1);
+            for (int i = 0; i < book.StageCount; i++)
+            {
+                StoryStage s = book.stages[i];
+                StoryStageKind kind = s.Kind;
+                if (kind == StoryStageKind.Battle || kind == StoryStageKind.Boss)
+                    Assert.AreEqual(StoryTable[i - first], s.recommendedPowerPermille, s.id);
+                else
+                    Assert.AreEqual(0, s.recommendedPowerPermille, s.id);
+            }
+        }
+
         [TestCase("1-1", 1000)]
         [TestCase("1-4", 1158)]
-        [TestCase("2-3", 1407)]
-        [TestCase("2-4", 1477)]
-        [TestCase("2-5", 1551)]
-        [TestCase("3-1", 1629)]
-        [TestCase("3-4", 1886)]
-        [TestCase("3-5", 1980)]
-        public void StoryBattle_HasTheApprovedRecommendedPower(string id, int recommendedPermille)
+        [TestCase("1-5", 1216)]
+        [TestCase("1-6", 1276)]
+        [TestCase("2-6", 1796)]
+        [TestCase("2-7", 1886)]
+        [TestCase("3-1", 1980)]
+        [TestCase("3-2", 2079)]
+        [TestCase("3-5", 2407)]
+        [TestCase("3-6", 2527)]
+        [TestCase("3-7", 2653)]
+        public void StoryBattle_EnemyIsTheRecommendedPowerOverOnePointEight(string id, int recommendedPermille)
         {
-            StoryBook book = StoryDataTests.LoadBook();
-            StoryStage stage = book.stages[book.IndexOf(id)];
+            StoryStage stage = StoryDataTests.Stage(StoryDataTests.LoadBook(), id);
             Assert.AreEqual(recommendedPermille, stage.recommendedPowerPermille);
-            Assert.AreEqual(0, stage.enemyPowerPermille);
+            Assert.AreEqual(1, stage.BattleCount);
+            Assert.AreEqual(0, stage.battles[0].enemyPowerPermille);
             CombatStats expected = CombatPowerRules.EnemyStats(recommendedPermille);
-            Assert.AreEqual(expected.InternalPower, stage.EnemyStats.InternalPower);
-            Assert.AreEqual(expected.ExternalPower, stage.EnemyStats.ExternalPower);
+            Assert.AreEqual(expected.InternalPower, stage.EnemyStats(0).InternalPower);
+            Assert.AreEqual(expected.ExternalPower, stage.EnemyStats(0).ExternalPower);
         }
 
-        [Test]
-        public void ForcedLoss_NamesTheEnemyPowerDirectly()
+        // 1-7: enemy power 4.0. 2-2: enemy power 3.0. Neither names a recommended power.
+        [TestCase("1-7", 4000, 200)]
+        [TestCase("2-2", 3000, 173)]
+        public void ForcedLoss_NamesTheEnemyPowerDirectly(string id, int enemyPermille, int stat)
         {
-            StoryBook book = StoryDataTests.LoadBook();
-            StoryStage stage = book.stages[book.IndexOf("1-5")];
+            StoryStage stage = StoryDataTests.Stage(StoryDataTests.LoadBook(), id);
+            Assert.AreEqual(StoryStageKind.Loss, stage.Kind);
             Assert.AreEqual(0, stage.recommendedPowerPermille);
-            Assert.AreEqual(4000, stage.enemyPowerPermille);
-            Assert.AreEqual(200, stage.EnemyStats.InternalPower);
-            Assert.AreEqual(200, stage.EnemyStats.ExternalPower);
+            Assert.AreEqual(enemyPermille, stage.battles[0].enemyPowerPermille);
+            Assert.AreEqual(stat, stage.EnemyStats(0).InternalPower);
+            Assert.AreEqual(stat, stage.EnemyStats(0).ExternalPower);
+        }
+
+        // 2-5: the stage shows its place's recommended power; the three opponents have powers of
+        // their own (tuned by StorySeriesTuning), each weaker than a lone opponent of the stage
+        // would be and none weaker than the one before.
+        [Test]
+        public void Series_ShowsTheStagesPower_AndGivesEachOpponentItsOwn()
+        {
+            StoryStage stage = StoryDataTests.Stage(StoryDataTests.LoadBook(), "2-5");
+            Assert.AreEqual(1710, stage.recommendedPowerPermille);
+            Assert.AreEqual(3, stage.BattleCount);
+            int lone = CombatPowerRules.PowerPermille(CombatPowerRules.EnemyStats(stage.recommendedPowerPermille));
+            int previous = 0;
+            for (int round = 0; round < 3; round++)
+            {
+                int power = stage.battles[round].enemyPowerPermille;
+                Assert.Greater(power, 0, $"round {round + 1}");
+                Assert.Less(power, lone, $"round {round + 1}");
+                Assert.GreaterOrEqual(power, previous, $"round {round + 1}");
+                previous = power;
+                CombatStats expected = CombatPowerRules.StatsForPower(power);
+                Assert.AreEqual(expected.InternalPower, stage.EnemyStats(round).InternalPower, $"round {round + 1}");
+            }
         }
 
         [Test]
-        public void AllNineStoryBattles_HaveAPower_AndStoryStagesHaveNone()
+        public void EveryStoryBattle_HasAPower_AndStoryStagesHaveNone()
         {
-            int withPower = 0;
+            int battles = 0;
             foreach (StoryStage s in StoryDataTests.LoadBook().stages)
             {
-                if (s.HasBattle)
-                {
-                    Assert.IsTrue(s.recommendedPowerPermille > 0 ^ s.enemyPowerPermille > 0, $"{s.id}: exactly one of the two powers");
-                    Assert.AreEqual(s.Kind == StoryStageKind.Loss, s.enemyPowerPermille > 0, s.id);
-                    withPower++;
-                }
-                else
+                if (!s.HasBattle)
                 {
                     Assert.AreEqual(0, s.recommendedPowerPermille, s.id);
-                    Assert.AreEqual(0, s.enemyPowerPermille, s.id);
+                    Assert.AreEqual(0, s.BattleCount, s.id);
+                    continue;
                 }
+                foreach (StoryBattle battle in s.battles)
+                {
+                    Assert.IsTrue(s.recommendedPowerPermille > 0 || battle.enemyPowerPermille > 0, $"{s.id}: no power at all");
+                    if (s.Kind == StoryStageKind.Loss)
+                        Assert.Greater(battle.enemyPowerPermille, 0, s.id);
+                    battles++;
+                }
+                Assert.AreEqual(s.Kind == StoryStageKind.Loss, s.recommendedPowerPermille == 0, s.id);
             }
-            Assert.AreEqual(9, withPower);
+            Assert.AreEqual(16, battles);
         }
 
         [Test]
@@ -224,38 +282,31 @@ namespace Game.Tests
         {
             foreach (StoryStage s in StoryDataTests.LoadBook().stages)
             {
-                if (s.HasBattle)
-                    Assert.AreNotEqual(AiDifficulty.Hard, StageCatalog.Get(s.aiStage).Difficulty, s.id);
+                if (!s.HasBattle)
+                    continue;
+                foreach (StoryBattle battle in s.battles)
+                    Assert.AreNotEqual(AiDifficulty.Hard, StageCatalog.Get(battle.aiStage).Difficulty, s.id);
             }
         }
 
         [Test]
         public void Parse_RejectsAHardAiInTheStory()
-            => AssertRejected("\"aiStage\": 1,", "\"aiStage\": 11,");
+            => StoryDataTests.AssertRejected(b => StoryDataTests.Stage(b, "1-1").battles[0].aiStage = 11);
 
         [Test]
         public void Parse_RejectsABattleWithoutARecommendedPower()
-            => AssertRejected("\"recommendedPowerPermille\": 1000,", "\"recommendedPowerPermille\": 0,");
+            => StoryDataTests.AssertRejected(b => StoryDataTests.Stage(b, "1-1").recommendedPowerPermille = 0);
 
         [Test]
         public void Parse_RejectsALossStageWithoutAnEnemyPower()
-            => AssertRejected("\"enemyPowerPermille\": 4000,", "\"enemyPowerPermille\": 0,");
+            => StoryDataTests.AssertRejected(b => StoryDataTests.Stage(b, "1-7").battles[0].enemyPowerPermille = 0);
 
         [Test]
-        public void Parse_RejectsABattleThatAlsoNamesTheEnemyPower()
-            => AssertRejected("\"recommendedPowerPermille\": 1000,\n      \"enemyPowerPermille\": 0,", "\"recommendedPowerPermille\": 1000,\n      \"enemyPowerPermille\": 500,");
+        public void Parse_RejectsALossStageThatNamesARecommendedPower()
+            => StoryDataTests.AssertRejected(b => StoryDataTests.Stage(b, "2-2").recommendedPowerPermille = 1477);
 
         [Test]
         public void Parse_RejectsAStoryStageWithAPower()
-            => AssertRejected("\"aiStage\": 0,\n      \"recommendedPowerPermille\": 0,", "\"aiStage\": 0,\n      \"recommendedPowerPermille\": 1000,");
-
-        private static void AssertRejected(string find, string replacement)
-        {
-            string json = StoryDataTests.LoadJson();
-            int at = json.IndexOf(find, StringComparison.Ordinal);
-            Assert.GreaterOrEqual(at, 0, $"the shipped file no longer contains: {find}");
-            string edited = json.Substring(0, at) + replacement + json.Substring(at + find.Length);
-            Assert.Throws<StoryDataException>(() => StoryBook.Parse(edited));
-        }
+            => StoryDataTests.AssertRejected(b => StoryDataTests.Stage(b, "1-2").recommendedPowerPermille = 1000);
     }
 }

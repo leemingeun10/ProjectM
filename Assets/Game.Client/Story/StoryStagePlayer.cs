@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using Game.Client.Battle;
 using Game.Client.Cultivation;
 using Game.Client.Flow;
@@ -9,16 +10,17 @@ using UnityEngine.UI;
 
 namespace Game.Client.Story
 {
-    // Plays one story stage over the map (the prototype's stage view): cuts tapped through one by
-    // one (art on top, the line below), then the battle, the cuts after it and the final choice,
-    // as StoryRun orders them. The battle itself is the existing one, started through
-    // StageSelectController.PlayStoryBattle; when the player leaves the battle screen the result
-    // comes back here. Closing the battle, or "지도로", drops the stage without clearing it.
+    // Plays one story stage over the map: the script's entries tapped through one by one in the
+    // script's order (StoryRun) — narration and lines under their illustration, blackouts,
+    // tutorial notices, the battle where the script has it, and the choices. A battle is the
+    // existing one, started through StageSelectController.PlayStoryBattle; when the player leaves
+    // the battle screen the result comes back here. Closing the battle, or "지도로", drops the
+    // stage without clearing it.
+    // All story text comes from the story data; only UI words are written here.
     public class StoryStagePlayer : MonoBehaviour
     {
         [SerializeField] private GameFlowController flow;
         [SerializeField] private StageSelectController battles;
-        [SerializeField] private StoryArtCatalog art;
         // The overlay shown while a stage plays.
         [SerializeField] private GameObject root;
         [SerializeField] private Text headText;
@@ -32,7 +34,7 @@ namespace Game.Client.Story
         [SerializeField] private Text artCaption;
         [SerializeField] private Text speakerText;
         [SerializeField] private Text lineText;
-        [Header("Panel (battle, defeat, choice, end)")]
+        [Header("Panel (tutorial, battle, defeat, choice)")]
         [SerializeField] private GameObject panelView;
         [SerializeField] private Text panelTitle;
         [SerializeField] private Text panelBody;
@@ -43,16 +45,37 @@ namespace Game.Client.Story
 
         private static readonly Color PlaceholderColor = new Color(0.78f, 0.78f, 0.77f);
         private static readonly Color BlackoutColor = new Color(0.067f, 0.078f, 0.09f);
+        private static readonly Color BlackoutCaptionColor = new Color(0.79f, 0.8f, 0.81f);
+        // A cut the script describes with this one word is a black frame, not a picture.
+        private const string BlackoutWord = "암전";
+        private const int PanelButtonCount = 3;
 
-        private StoryBook book;
+        // Three buttons are stacked, one full-width row each (canvas units, from the panel's middle).
+        private const float StackTop = -250f;
+        private const float StackStep = 180f;
+        private const float StackHeight = 150f;
+        private const float StackMargin = 60f;
+
+        // The panel's buttons. The scene has two, side by side; the third (the choices have three
+        // answers) is a copy of the second made on first use, and three are shown stacked.
+        private readonly List<Button> panelButtons = new List<Button>();
+        private readonly List<ButtonPlace> sidePlaces = new List<ButtonPlace>();
+        private readonly List<Text> panelLabels = new List<Text>();
+        private readonly Action[] panelActions = new Action[PanelButtonCount];
+
+        private struct ButtonPlace
+        {
+            public Vector2 AnchorMin, AnchorMax, Position, Size;
+        }
+
         private StoryRun run;
         private Action<StoryRun> onFinished;
-        private Action<StoryFlag> onFlagChosen;
         private Action onLeft;
-        private Action primaryAction;
-        private Action secondaryAction;
+        // The last line shown, repeated on the choice panel so the question is on screen.
+        private StoryEntry lastLine;
 
         public bool IsRunning => run != null;
+        public StoryRun Run => run;
 
         private void Awake()
         {
@@ -64,27 +87,23 @@ namespace Game.Client.Story
         {
             quitButton.onClick.AddListener(Leave);
             nextButton.onClick.AddListener(OnNext);
-            primaryButton.onClick.AddListener(OnPrimary);
-            secondaryButton.onClick.AddListener(OnSecondary);
         }
 
         private void OnDisable()
         {
             quitButton.onClick.RemoveListener(Leave);
             nextButton.onClick.RemoveListener(OnNext);
-            primaryButton.onClick.RemoveListener(OnPrimary);
-            secondaryButton.onClick.RemoveListener(OnSecondary);
         }
 
-        // finished: the stage reached its end (record it). flagChosen: the final choice was made.
-        // left: the player left early (nothing recorded).
-        public void Play(StoryBook storyBook, int stageIndex, Action<StoryRun> finished, Action<StoryFlag> flagChosen, Action left)
+        // progress: the save as it stands (the answers so far). isReplay: the stage was cleared
+        // before, so its choices are not asked again. finished: the stage reached its end (the
+        // caller records it). left: the player left early (nothing recorded).
+        public void Play(StoryBook book, int stageIndex, StoryProgress progress, bool isReplay, Action<StoryRun> finished, Action left)
         {
-            book = storyBook;
-            run = new StoryRun(book.stages[stageIndex], stageIndex);
+            run = new StoryRun(book.stages[stageIndex], stageIndex, progress, isReplay);
             onFinished = finished;
-            onFlagChosen = flagChosen;
             onLeft = left;
+            lastLine = null;
             root.SetActive(true);
             Show();
         }
@@ -101,103 +120,190 @@ namespace Game.Client.Story
 
             StoryStage stage = run.Stage;
             StoryStep step = run.Current;
+            headText.text = $"{stage.id} {stage.name}, {run.EntryNumber}/{run.EntryTotal}";
             switch (step.Kind)
             {
-                case StoryStepKind.Cut:
-                    SetHead($"{run.CutNumber}/{run.CutTotal}컷");
-                    ShowCut(step.Cut);
+                case StoryStepKind.Line:
+                    lastLine = step.Entry;
+                    ShowLine(stage, step.Entry);
+                    break;
+                case StoryStepKind.Blackout:
+                    ShowBlackout(step.Entry);
+                    break;
+                case StoryStepKind.Tutorial:
+                    SplitDirective(step.Entry.text, out string tutorialTitle, out string tutorialBody);
+                    ShowPanel(tutorialTitle, tutorialBody, ("계속", () => { run.Next(); Show(); }));
                     break;
                 case StoryStepKind.Battle:
-                    SetHead("전투");
-                    ShowPanel(stage.enemy, BattleGuide(stage), "전투 시작", StartBattle, null, null);
+                    ShowPanel(BattleTitle(), BattleGuide(stage), ("전투 시작", StartBattle));
                     break;
                 case StoryStepKind.Lost:
-                    SetHead("패배");
-                    ShowPanel("패배", "이 스테이지는 이겨야 다음으로 넘어간다.",
-                        "다시 싸우기", () => { run.Retry(); Show(); }, "지도로", Leave);
+                    ShowPanel("패배", run.BattleCount > 1
+                            ? $"{run.BattleCount}판을 모두 이겨야 다음으로 넘어간다. 다시 도전하면 첫 판부터 시작한다."
+                            : "이 스테이지는 이겨야 다음으로 넘어간다.",
+                        ("다시 싸우기", () => { run.Retry(); Show(); }), ("지도로", Leave));
                     break;
                 case StoryStepKind.Choice:
-                    SetHead("마지막 선택");
-                    StoryChoiceText choice = stage.choiceText;
-                    ShowPanel(choice.title, choice.body,
-                        choice.spare, () => Choose(StoryFlag.Jeong), choice.kill, () => Choose(StoryFlag.Sa));
+                    ShowChoice("선택", StoryChoiceRules.Options, answer => run.Choose(answer));
                     break;
-                case StoryStepKind.End:
-                    SetHead(book.partEnd.title);
-                    string body = (book.partEnd.body ?? string.Empty).Replace("{flag}", StoryMapController.FlagName(run.ChosenFlag));
-                    ShowPanel(book.partEnd.title, body, "지도로", () => { run.Next(); Show(); }, null, null);
+                case StoryStepKind.FinalChoice:
+                    ShowChoice("마지막 선택", run.FinalOptions, answer => run.ChooseFinal(answer));
                     break;
             }
         }
 
-        // The battle panel's body: the stage's system note, then the recommended combat power next
-        // to the player's own. A forced loss has no recommendation, so only the player's is shown.
-        private static string BattleGuide(StoryStage stage)
+        // "튜토리얼: 한 획 긋기" -> "튜토리얼", "한 획 긋기"; "암전, 둔탁한 소리" -> "암전", "둔탁한 소리".
+        private static void SplitDirective(string text, out string head, out string rest)
+        {
+            int at = text.IndexOf(": ", StringComparison.Ordinal);
+            int width = 2;
+            if (at < 0)
+            {
+                at = text.IndexOf(", ", StringComparison.Ordinal);
+            }
+            if (at < 0)
+            {
+                at = text.IndexOf(' ');
+                width = 1;
+            }
+            head = at < 0 ? text : text.Substring(0, at);
+            rest = at < 0 ? string.Empty : text.Substring(at + width);
+        }
+
+        // The opponent's name, with the round of a series ("구호 (2/3)").
+        private string BattleTitle()
+            => run.BattleCount > 1 ? $"{run.CurrentBattle.enemy} ({RoundLabel()})" : run.CurrentBattle.enemy;
+
+        private string RoundLabel() => $"{run.BattleRound + 1}/{run.BattleCount}";
+
+        // The battle panel's body: the recommended combat power next to the player's own. A forced
+        // loss has no recommendation, so only the player's is shown.
+        private string BattleGuide(StoryStage stage)
         {
             string own = $"내 전투력 {CombatPowerText.Format(BattleMatchups.PlayerStats(CultivationStore.Load()))}";
             string power = stage.recommendedPowerPermille > 0
                 ? $"권장 전투력 {CombatPowerText.Format(stage.recommendedPowerPermille)} · {own}"
                 : own;
-            return string.IsNullOrEmpty(stage.system) ? power : $"시스템: {stage.system}\n{power}";
+            return run.BattleCount > 1
+                ? $"연전 {RoundLabel()} · {run.BattleCount}판을 모두 이겨야 한다. 첫 판에 고른 무공으로 끝까지 싸운다. 판마다 체력은 새로 채운다.\n{power}"
+                : power;
         }
 
-        private void SetHead(string extra) => headText.text = $"{run.Stage.id} {run.Stage.name}, {extra}";
+        private void ShowLine(StoryStage stage, StoryEntry entry)
+        {
+            string cut = stage.cuts[entry.cut];
+            bool black = cut == BlackoutWord;
+            ShowArt(black, black ? $"<b>{BlackoutWord}</b>" : $"<b>일러스트 자리 {entry.cut + 1}/{stage.cuts.Length}</b>\n{cut}");
 
-        private void ShowCut(StoryCut cut)
+            bool spoken = entry.Kind == StoryEntryKind.Line;
+            speakerText.gameObject.SetActive(spoken);
+            speakerText.text = spoken ? entry.speaker : string.Empty;
+            speakerText.color = spoken && entry.hero ? StoryMapPalette.Jade : StoryMapPalette.Ink;
+            lineText.text = entry.text;
+        }
+
+        private void ShowBlackout(StoryEntry entry)
+        {
+            SplitDirective(entry.text, out string head, out string rest);
+            ShowArt(true, string.IsNullOrEmpty(rest) ? $"<b>{head}</b>" : $"<b>{head}</b>\n{rest}");
+            speakerText.gameObject.SetActive(false);
+            speakerText.text = string.Empty;
+            lineText.text = string.Empty;
+        }
+
+        // No illustration exists yet: every cut is a placeholder naming the picture to come.
+        private void ShowArt(bool black, string caption)
         {
             cutView.SetActive(true);
             panelView.SetActive(false);
-
-            Texture2D image = cut.black ? null : art != null ? art.Find(cut.image) : null;
-            artImage.texture = image;
-            artImage.enabled = image != null;
-            artBackground.color = cut.black ? BlackoutColor : PlaceholderColor;
-            if (image != null)
-                artCaption.text = string.Empty;
-            else if (cut.black)
-                artCaption.text = $"<b>암전</b>\n{cut.art}";
-            else if (cut.Type == StoryCutType.Close)
-                artCaption.text = $"<b>클로즈업 대화 자리</b>\n{cut.speaker}의 얼굴";
-            else
-                artCaption.text = $"<b>일러스트 자리</b>\n{cut.art}";
-            artCaption.color = cut.black ? new Color(0.79f, 0.8f, 0.81f) : StoryMapPalette.InkSoft;
-
-            bool close = cut.Type == StoryCutType.Close;
-            speakerText.gameObject.SetActive(close);
-            speakerText.text = close ? cut.speaker : string.Empty;
-            speakerText.color = close && cut.speaker == book.protagonist ? StoryMapPalette.Jade : StoryMapPalette.Ink;
-            lineText.text = cut.line;
+            artImage.texture = null;
+            artImage.enabled = false;
+            artBackground.color = black ? BlackoutColor : PlaceholderColor;
+            artCaption.text = caption;
+            artCaption.color = black ? BlackoutCaptionColor : StoryMapPalette.InkSoft;
         }
 
-        private void ShowPanel(string title, string body, string primary, Action onPrimary, string secondary, Action onSecondary)
+        private void ShowChoice(string title, IReadOnlyList<StoryAnswer> options, Action<StoryAnswer> choose)
         {
+            var buttons = new (string, Action)[options.Count];
+            for (int i = 0; i < options.Count; i++)
+            {
+                StoryAnswer answer = options[i];
+                buttons[i] = (StoryChoiceRules.Name(answer), () => { choose(answer); Show(); });
+            }
+            string question = lastLine == null ? string.Empty
+                : lastLine.Kind == StoryEntryKind.Line ? $"{lastLine.speaker}: {lastLine.text}"
+                : lastLine.text;
+            ShowPanel(title, question, buttons);
+        }
+
+        private void ShowPanel(string title, string body, params (string label, Action action)[] buttons)
+        {
+            EnsurePanelButtons();
             cutView.SetActive(false);
             panelView.SetActive(true);
             panelTitle.text = title;
             panelBody.text = body;
-            primaryLabel.text = primary;
-            primaryAction = onPrimary;
-            secondaryButton.gameObject.SetActive(onSecondary != null);
-            secondaryLabel.text = secondary ?? string.Empty;
-            secondaryAction = onSecondary;
+            bool stacked = buttons.Length > 2;
+            for (int i = 0; i < PanelButtonCount; i++)
+            {
+                bool used = i < buttons.Length;
+                panelButtons[i].gameObject.SetActive(used);
+                panelLabels[i].text = used ? buttons[i].label : string.Empty;
+                panelActions[i] = used ? buttons[i].action : null;
+
+                var rt = (RectTransform)panelButtons[i].transform;
+                if (stacked)
+                {
+                    rt.anchorMin = new Vector2(0f, 0.5f);
+                    rt.anchorMax = new Vector2(1f, 0.5f);
+                    rt.anchoredPosition = new Vector2(0f, StackTop - StackStep * i);
+                    rt.sizeDelta = new Vector2(-2f * StackMargin, StackHeight);
+                }
+                else
+                {
+                    ButtonPlace place = sidePlaces[i];
+                    rt.anchorMin = place.AnchorMin;
+                    rt.anchorMax = place.AnchorMax;
+                    rt.anchoredPosition = place.Position;
+                    rt.sizeDelta = place.Size;
+                }
+            }
+        }
+
+        private void EnsurePanelButtons()
+        {
+            if (panelButtons.Count > 0)
+                return;
+
+            Button third = Instantiate(secondaryButton, secondaryButton.transform.parent);
+            third.name = "TertiaryButton";
+            third.transform.SetSiblingIndex(secondaryButton.transform.GetSiblingIndex() + 1);
+
+            panelButtons.Add(primaryButton);
+            panelButtons.Add(secondaryButton);
+            panelButtons.Add(third);
+            panelLabels.Add(primaryLabel);
+            panelLabels.Add(secondaryLabel);
+            panelLabels.Add(third.GetComponentInChildren<Text>(true));
+            for (int i = 0; i < PanelButtonCount; i++)
+            {
+                int slot = i;
+                panelButtons[i].onClick.AddListener(() => panelActions[slot]?.Invoke());
+                // Where the scene puts the buttons (the third is only ever shown stacked).
+                var rt = (RectTransform)panelButtons[i].transform;
+                sidePlaces.Add(new ButtonPlace { AnchorMin = rt.anchorMin, AnchorMax = rt.anchorMax, Position = rt.anchoredPosition, Size = rt.sizeDelta });
+            }
         }
 
         private void OnNext()
         {
-            if (run == null || run.IsFinished || run.Current.Kind != StoryStepKind.Cut)
+            if (run == null || run.IsFinished)
+                return;
+            StoryStepKind kind = run.Current.Kind;
+            if (kind != StoryStepKind.Line && kind != StoryStepKind.Blackout)
                 return;
             run.Next();
-            Show();
-        }
-
-        private void OnPrimary() => primaryAction?.Invoke();
-
-        private void OnSecondary() => secondaryAction?.Invoke();
-
-        private void Choose(StoryFlag flag)
-        {
-            run.Choose(flag);
-            onFlagChosen?.Invoke(flag);
             Show();
         }
 
@@ -205,22 +311,29 @@ namespace Game.Client.Story
         {
             StoryRun battleRun = run;
             StoryStage stage = battleRun.Stage;
+            StoryBattle battle = battleRun.CurrentBattle;
+            int round = battleRun.BattleRound;
             string outcomeLabel = string.IsNullOrEmpty(stage.outcomeLabel) ? null : stage.outcomeLabel;
-            battles.PlayStoryBattle(stage.aiStage, stage.EnemyStats, stage.Theme, stage.Look,
+            string roundLabel = battleRun.BattleCount > 1 ? RoundLabel() : null;
+            battles.PlayStoryBattle(battle.aiStage, stage.EnemyStats(round), stage.Theme, stage.Look,
                 stage.starter ? StarterTechnique.Create() : null,
+                battleRun.SeriesTechnique,
+                steps => { if (run == battleRun && !run.IsFinished && run.Current.Kind == StoryStepKind.Battle) run.HoldTechnique(steps); },
                 outcome => new BattleReplayController.ReplayExit
                 {
                     OutcomeLabel = outcomeLabel,
+                    OpponentName = battle.enemy,
+                    RoundLabel = roundLabel,
                     ContinueLabel = "계속",
-                    OnContinue = () => flow.GoTo(GameScreen.Story, () => OnBattleReturned(battleRun, outcome)),
+                    OnContinue = () => flow.GoTo(GameScreen.Story, () => OnBattleReturned(battleRun, round, outcome)),
                     CloseLabel = "지도로",
                     OnClose = () => flow.GoTo(GameScreen.Story, () => { if (run == battleRun) Leave(); }),
                 });
         }
 
-        private void OnBattleReturned(StoryRun battleRun, BattleOutcome outcome)
+        private void OnBattleReturned(StoryRun battleRun, int round, BattleOutcome outcome)
         {
-            if (run != battleRun || run.IsFinished || run.Current.Kind != StoryStepKind.Battle)
+            if (run != battleRun || run.IsFinished || run.Current.Kind != StoryStepKind.Battle || run.BattleRound != round)
                 return;
             run.ReportBattle(outcome);
             Show();
@@ -238,8 +351,8 @@ namespace Game.Client.Story
         private void End()
         {
             run = null;
-            primaryAction = null;
-            secondaryAction = null;
+            for (int i = 0; i < PanelButtonCount; i++)
+                panelActions[i] = null;
             root.SetActive(false);
         }
     }

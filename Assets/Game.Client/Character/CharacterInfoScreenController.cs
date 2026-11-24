@@ -313,8 +313,8 @@ namespace Game.Client.Character
 
             try
             {
-                int stageCount = StoryBook.Parse(storyData != null ? storyData.text : null).StageCount;
-                return appearances.IndexFor(StoryProgressStore.Load(stageCount).Cleared);
+                StoryBook book = StoryBook.Parse(storyData != null ? storyData.text : null);
+                return appearances.IndexFor(StoryProgressStore.Load(book).Cleared);
             }
             catch (System.Exception e) when (e is AppearanceTableException || e is StoryDataException)
             {
