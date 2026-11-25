@@ -152,7 +152,7 @@ namespace Game.Client.Field
                     actorFacing = instantly ? want : Mathf.MoveTowardsAngle(actorFacing, want, 200f * deltaTime);
                 }
             }
-            actor.Place(new Vector3(at.x, FieldRules.HeightAt(fieldMap, at.x, at.y), at.y), actorFacing, 0f, deltaTime);
+            actor.Place(new Vector3(at.x, FieldRules.GroundAt(fieldMap, at.x, at.y), at.y), actorFacing, 0f, deltaTime);
         }
 
         private void OnWorldDisposing()
@@ -199,7 +199,9 @@ namespace Game.Client.Field
                 opened |= zone.OpenAfter > clearedBefore && zone.OpenAfter <= cleared;
             hud.Toast(opened ? $"{run.Stage.id} 클리어 · 길이 열렸다" : $"{run.Stage.id} 클리어");
 
-            if (FieldRules.AllCleared(fieldMap, cleared))
+            // The final choice leads straight into its ending (the story player plays it next);
+            // there is no next chapter to offer.
+            if (FieldRules.AllCleared(fieldMap, cleared) && !run.Stage.HasFinalChoice)
                 ShowChapterEnd();
         }
 
@@ -262,7 +264,7 @@ namespace Game.Client.Field
             if (current != null)
             {
                 Vector2 stand = current.ActorPosition;
-                var head = new Vector3(stand.x, FieldRules.HeightAt(fieldMap, stand.x, stand.y) + 2.5f * current.Scale, stand.y);
+                var head = new Vector3(stand.x, FieldRules.GroundAt(fieldMap, stand.x, stand.y) + 2.5f * current.Scale, stand.y);
                 Vector3 screen = cameraRig.Camera.WorldToScreenPoint(world.Transform.TransformPoint(head));
                 if (screen.z > 0f)
                 {

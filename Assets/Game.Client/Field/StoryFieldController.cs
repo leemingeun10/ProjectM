@@ -202,6 +202,14 @@ namespace Game.Client.Field
 
         private void OnStageFinished(StoryRun run, bool firstClear)
         {
+            // An ending plays straight after the final choice, over the last chapter's map; once
+            // it is over the story goes on where the endings are listed, as on the node map.
+            if (run.Stage.IsEnding)
+            {
+                LeaveField();
+                map.ShowChapter(run.Stage.ch);
+                return;
+            }
             if (!fieldMode)
             {
                 // Finishing the prologue (or a chapter on the node map) leads into the next
