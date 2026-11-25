@@ -43,10 +43,28 @@ namespace Game.Client.Field
                 houses[i] = new List<Matrix4x4>();
             }
             var t = new FieldMeshBuilder();
-            DistantTree(t);
+            bool valley = map.Setting == FieldSetting.Valley;
+            if (valley)
+                DistantPine(t);
+            else
+                DistantTree(t);
             treeMesh = Own(t.ToMesh("BackdropTree"));
 
-            Scatter(map, root.localToWorldMatrix);
+            var m = new FieldMeshBuilder();
+            if (valley)
+            {
+                // Cliffs on both sides and across the head, pines along their tops, the jail's
+                // block of rock cut open.
+                Cliffs(m, map, root.localToWorldMatrix);
+                Add("Cliffs", root, m, lit, true);
+                m.Clear();
+                Cutaway(m, map);
+                Add("JailRock", root, m, lit, true);
+            }
+            else
+            {
+                Scatter(map, root.localToWorldMatrix);
+            }
             houseBatches = new Matrix4x4[HouseKinds][];
             for (int i = 0; i < HouseKinds; i++)
             {
@@ -58,9 +76,12 @@ namespace Game.Client.Field
             TriangleCount += trees.Count * treeMesh.triangles.Length / 3;
 
             // Fields and field walls in front and around, merged into one mesh.
-            var m = new FieldMeshBuilder();
-            Fields(m, map);
-            Add("Fields", root, m, lit);
+            if (!valley)
+            {
+                m.Clear();
+                Fields(m, map);
+                Add("Fields", root, m, lit);
+            }
 
             // Mountains and mist: unlit, with colours already washed toward the sky, so the
             // scene's fog does not swallow them whole.
@@ -71,7 +92,7 @@ namespace Game.Client.Field
             Add("Mountains", root, m, far);
         }
 
-        private void Add(string name, Transform root, FieldMeshBuilder m, Material material)
+        private void Add(string name, Transform root, FieldMeshBuilder m, Material material, bool castShadows = false)
         {
             if (m.IsEmpty)
                 return;
@@ -80,7 +101,7 @@ namespace Game.Client.Field
             go.AddComponent<MeshFilter>().sharedMesh = Own(m.ToMesh(name));
             var renderer = go.AddComponent<MeshRenderer>();
             renderer.sharedMaterial = material;
-            renderer.shadowCastingMode = ShadowCastingMode.Off;
+            renderer.shadowCastingMode = castShadows ? ShadowCastingMode.On : ShadowCastingMode.Off;
             TriangleCount += m.TriangleCount;
         }
 
@@ -201,6 +222,133 @@ namespace Game.Client.Field
             {
                 // A second, lower roof line marks the upper storey.
                 m.Box(new Vector3(0f, wall * 0.55f, d * 0.5f + 0.5f), new Vector3(w + 0.6f, 0.1f, 1.1f), Quaternion.Euler(18f, 0f, 0f), FieldPalette.Roof);
+            }
+        }
+
+        // A pine clinging to a cliff top: a bare trunk and three flat tiers.
+        private static void DistantPine(FieldMeshBuilder m)
+        {
+            m.Cylinder(Vector3.zero, 0.2f, 3.4f, 5, FieldPalette.Timber, 0.1f, false);
+            m.Cylinder(new Vector3(0.2f, 2.2f, 0f), 1.5f, 0.7f, 7, FieldPalette.Foliage, 0.5f);
+            m.Cylinder(new Vector3(-0.2f, 2.9f, 0.1f), 1.15f, 0.6f, 7, FieldPalette.FoliageLight, 0.35f);
+            m.Cylinder(new Vector3(0.1f, 3.5f, -0.1f), 0.8f, 0.55f, 7, FieldPalette.Foliage, 0.2f);
+        }
+
+        // Cliff walls along a polyline of faces (x, z): from each face the rock leans back as it
+        // rises, its top is ragged, and a flat top runs away from the valley. outwardSign: -1
+        // for the west side (rock lies toward -x), +1 for the east side.
+        private void CliffSide(FieldMeshBuilder m, Vector2[] face, float outwardSign, int seed, Matrix4x4 toWorld, bool alongX)
+        {
+            m.Frame = Matrix4x4.identity;
+            var samples = new List<Vector2>();
+            for (int i = 0; i + 1 < face.Length; i++)
+            {
+                float length = Vector2.Distance(face[i], face[i + 1]);
+                int steps = Mathf.Max(1, Mathf.RoundToInt(length / 2.2f));
+                for (int k = 0; k < steps; k++)
+                    samples.Add(Vector2.Lerp(face[i], face[i + 1], k / (float)steps));
+            }
+            samples.Add(face[face.Length - 1]);
+
+            Vector3 Out(Vector2 p, float o, float y)
+                => alongX ? new Vector3(p.x, y, p.y + o * outwardSign) : new Vector3(p.x + o * outwardSign, y, p.y);
+
+            Color rock = FieldPalette.Stone, dark = FieldPalette.StoneDark;
+            Vector3 prevBase = default, prevLedge = default, prevTop = default, prevBack = default;
+            for (int i = 0; i < samples.Count; i++)
+            {
+                Vector2 p = samples[i];
+                float h = 13f + 6f * FieldMeshBuilder.Hash(seed, i) + 3f * Mathf.Sin(i * 0.7f + seed);
+                float ledge = h * (0.35f + 0.2f * FieldMeshBuilder.Hash(seed, i + 50));
+                float lean = 0.6f + 1.4f * FieldMeshBuilder.Hash(seed, i + 100);
+                Vector3 b = Out(p, -0.2f + 0.4f * FieldMeshBuilder.Hash(seed, i + 150), -0.5f);
+                Vector3 l = Out(p, lean * 0.6f, ledge);
+                Vector3 t = Out(p, lean, h);
+                Vector3 back = Out(p, 26f, h + 1.5f * FieldMeshBuilder.Hash(seed, i + 200));
+                if (i > 0)
+                {
+                    // Faces wind so they look toward the valley.
+                    if (outwardSign > 0f && !alongX)
+                    {
+                        m.GradientQuad(b, l, prevLedge, prevBase, dark, rock);
+                        m.GradientQuad(l, t, prevTop, prevLedge, rock, FieldMeshBuilder.Vary(rock, seed + i, 0.07f));
+                        m.Quad(t, back, prevBack, prevTop, FieldPalette.EarthDark);
+                    }
+                    else
+                    {
+                        m.GradientQuad(prevBase, prevLedge, l, b, dark, rock);
+                        m.GradientQuad(prevLedge, prevTop, t, l, rock, FieldMeshBuilder.Vary(rock, seed + i, 0.07f));
+                        m.Quad(prevTop, prevBack, back, t, FieldPalette.EarthDark);
+                    }
+                    // Pines along the top, set back from the edge.
+                    if (FieldMeshBuilder.Hash(seed, i + 300) < 0.7f)
+                    {
+                        Vector3 at = Vector3.Lerp(t, back, 0.08f + 0.5f * FieldMeshBuilder.Hash(seed, i + 400));
+                        float scale = 0.8f + 0.6f * FieldMeshBuilder.Hash(seed, i + 500);
+                        trees.Add(toWorld * Matrix4x4.TRS(at, Quaternion.Euler(0f, FieldMeshBuilder.Hash(seed, i + 600) * 360f, 0f), Vector3.one * scale));
+                    }
+                }
+                prevBase = b; prevLedge = l; prevTop = t; prevBack = back;
+            }
+        }
+
+        private void Cliffs(FieldMeshBuilder m, FieldMap map, Matrix4x4 toWorld)
+        {
+            if (map.WestCliff.Length > 1)
+                CliffSide(m, map.WestCliff, -1f, 11, toWorld, false);
+            if (map.EastCliff.Length > 1)
+                CliffSide(m, map.EastCliff, 1f, 23, toWorld, false);
+            // Across the head of the valley, between the two sides' last points.
+            if (map.WestCliff.Length > 0 && map.EastCliff.Length > 0)
+            {
+                Vector2 w = map.WestCliff[map.WestCliff.Length - 1], e = map.EastCliff[map.EastCliff.Length - 1];
+                CliffSide(m, new[] { w + new Vector2(-2f, 0f), e + new Vector2(2f, 0f) }, 1f, 37, toWorld, true);
+            }
+        }
+
+        // The jail's rock: blocks around the room left open on top (a cutaway), the room's floor
+        // and back wall in shadow. The low edge on the south side lets the camera look in.
+        private static void Cutaway(FieldMeshBuilder m, FieldMap map)
+        {
+            Rect r = map.Cutaway;
+            if (r.width <= 0f)
+                return;
+            // The room: the jail zone's floor, widened north over the cells.
+            float roomXMin = float.MaxValue, roomXMax = float.MinValue, roomZMin = float.MaxValue, roomZMax = float.MinValue;
+            foreach (FieldZone zone in map.Zones)
+            {
+                foreach (FieldRect f in zone.Rects)
+                {
+                    if (!r.Contains(new Vector2(f.Center.x, f.Center.y)))
+                        continue;
+                    roomXMin = Mathf.Min(roomXMin, f.XMin); roomXMax = Mathf.Max(roomXMax, f.XMax);
+                    roomZMin = Mathf.Min(roomZMin, f.ZMin); roomZMax = Mathf.Max(roomZMax, f.ZMax);
+                }
+            }
+            if (roomXMin > roomXMax)
+                return;
+            float cellsTo = roomZMax + 3.8f;
+            m.Frame = Matrix4x4.identity;
+
+            void Block(float x0, float x1, float z0, float z1, float height, int seed)
+            {
+                var c = new Vector3((x0 + x1) * 0.5f, height * 0.5f - 0.6f, (z0 + z1) * 0.5f);
+                m.Box(c, new Vector3(x1 - x0, height + 1.2f, z1 - z0), FieldMeshBuilder.Vary(FieldPalette.StoneDark, seed, 0.05f));
+                // The cut top: the ground above the jail.
+                m.Quad(new Vector3(x0, height + 0.62f, z0), new Vector3(x0, height + 0.62f, z1), new Vector3(x1, height + 0.62f, z1), new Vector3(x1, height + 0.62f, z0), FieldPalette.EarthDark);
+            }
+            Block(r.xMin, r.xMax, cellsTo, r.yMax, 12.5f, 1);                   // behind the cells
+            Block(r.xMin, roomXMin, r.yMin, cellsTo, 5.5f, 2);                  // west
+            Block(roomXMax, r.xMax, r.yMin, cellsTo, 5.5f, 3);                  // east
+            Block(roomXMin, roomXMax, r.yMin, roomZMin, 0.0f, 4);               // the low south edge
+            // The cells' floor, darker than the corridor.
+            m.Quad(new Vector3(roomXMin, 0.012f, roomZMax), new Vector3(roomXMin, 0.012f, cellsTo), new Vector3(roomXMax, 0.012f, cellsTo), new Vector3(roomXMax, 0.012f, roomZMax), FieldPalette.Shadow);
+            // Damp streaks on the back wall.
+            for (int i = 0; i < 12; i++)
+            {
+                float x = Mathf.Lerp(roomXMin + 0.5f, roomXMax - 0.5f, FieldMeshBuilder.Hash(77, i));
+                float h = 1.5f + 3f * FieldMeshBuilder.Hash(78, i);
+                m.Box(new Vector3(x, h * 0.5f, cellsTo - 0.01f), new Vector3(0.18f + 0.3f * FieldMeshBuilder.Hash(79, i), h, 0.02f), FieldPalette.Shadow);
             }
         }
 

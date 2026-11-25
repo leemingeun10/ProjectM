@@ -141,10 +141,14 @@ namespace Game.Client.Field
         public static void Terrain(FieldMeshBuilder m, FieldMeshBuilder overlay, FieldMap map)
         {
             m.Frame = Matrix4x4.identity;
-            const float side = 110f, south = -60f, cell = 11f;
+            const float side = 110f, cell = 11f;
+            float south = Mathf.Min(-60f, map.Bounds(0f).yMin - 30f);
             bool river = !float.IsPositiveInfinity(map.WaterFromZ);
             float north = river ? map.WaterFromZ - 0.5f : 150f;
-            Land(m, -side, side, south, north, cell, 5);
+            if (map.Setting == FieldSetting.Valley)
+                Land(m, -side, side, south, north, cell, 5, FieldPalette.EarthDark, FieldPalette.StoneDark);
+            else
+                Land(m, -side, side, south, north, cell, 5, FieldPalette.Grass, FieldPalette.GrassDark);
             if (!river)
                 return;
 
@@ -157,7 +161,7 @@ namespace Game.Client.Field
             Color[] tones = { FieldPalette.WaterDeep, FieldPalette.Water, Color.Lerp(FieldPalette.Water, FieldPalette.Cloth, 0.3f) };
             for (int i = 0; i < 3; i++)
                 m.Quad(new Vector3(-side, -0.5f, zs[i]), new Vector3(-side, -0.5f, zs[i + 1]), new Vector3(side, -0.5f, zs[i + 1]), new Vector3(side, -0.5f, zs[i]), tones[i]);
-            Land(m, -side, side, far + 0.5f, far + 90f, cell, 9);
+            Land(m, -side, side, far + 0.5f, far + 90f, cell, 9, FieldPalette.Grass, FieldPalette.GrassDark);
 
             // Pale strokes on the water, like a dry brush dragged along the current.
             for (int i = 0; i < 46; i++)
@@ -170,7 +174,7 @@ namespace Game.Client.Field
             }
         }
 
-        private static void Land(FieldMeshBuilder m, float xMin, float xMax, float zMin, float zMax, float cell, int seed)
+        private static void Land(FieldMeshBuilder m, float xMin, float xMax, float zMin, float zMax, float cell, int seed, Color light, Color dark)
         {
             int columns = Mathf.CeilToInt((xMax - xMin) / cell), rows = Mathf.CeilToInt((zMax - zMin) / cell);
             for (int row = 0; row < rows; row++)
@@ -179,7 +183,7 @@ namespace Game.Client.Field
                 {
                     float x0 = xMin + column * cell, x1 = Mathf.Min(xMax, x0 + cell);
                     float z0 = zMin + row * cell, z1 = Mathf.Min(zMax, z0 + cell);
-                    Color c = V(H(seed, row * 31 + column) > 0.6f ? FieldPalette.GrassDark : FieldPalette.Grass, seed * 97 + row * 31 + column, 0.05f);
+                    Color c = V(H(seed, row * 31 + column) > 0.6f ? dark : light, seed * 97 + row * 31 + column, 0.05f);
                     m.Quad(new Vector3(x0, -0.03f, z0), new Vector3(x0, -0.03f, z1), new Vector3(x1, -0.03f, z1), new Vector3(x1, -0.03f, z0), c);
                 }
             }
@@ -259,6 +263,8 @@ namespace Game.Client.Field
                 case FieldBuildingKind.Inn: Inn(m, w, d, b); break;
                 case FieldBuildingKind.BunShop: BunShop(m, overlay, w, d, b); break;
                 case FieldBuildingKind.Shed: Shed(m, w, d, b); break;
+                case FieldBuildingKind.Barracks: Barracks(m, w, d, b); break;
+                case FieldBuildingKind.Hall: Hall(m, overlay, w, d, b); break;
                 default: House(m, w, d, b); break;
             }
         }
@@ -397,6 +403,65 @@ namespace Game.Client.Field
                 m.Cylinder(new Vector3(side * (w * 0.5f + 0.05f), 0f, front + reach - 0.06f), 0.05f, top - drop, 6, FieldPalette.Timber);
             Sign(m, new Vector3(0f, wall + 0.42f, front + 0.2f), 2.3f, 0.52f, 4);
 
+            TiledRoof(m, w, d, wall, b.RoofHeight, seed);
+        }
+
+        // 야곡's barracks: long and low, dark plank walls between posts, a row of doors and small
+        // barred windows, a plain tiled roof.
+        private static void Barracks(FieldMeshBuilder m, float w, float d, FieldBuilding b)
+        {
+            int seed = b.Seed;
+            float wall = b.WallHeight, front = d * 0.5f;
+            Plinth(m, w, d);
+            m.Box(new Vector3(0f, 0.3f + (wall - 0.3f) * 0.5f, 0f), new Vector3(w, wall - 0.3f, d), V(FieldPalette.Timber, seed, 0.04f));
+            // Vertical planks on the front.
+            for (float x = -w * 0.5f + 0.18f; x < w * 0.5f; x += 0.36f)
+                m.Box(new Vector3(x, 0.3f + (wall - 0.3f) * 0.5f, front + 0.02f), new Vector3(0.3f, wall - 0.36f, 0.03f), V(FieldPalette.Wood, seed + (int)(x * 10f), 0.08f));
+            TimberFrame(m, w, d, 0.3f, wall, 6);
+            int doors = 3;
+            for (int i = 0; i < doors; i++)
+            {
+                float x = -w * 0.5f + w * (i + 0.5f) / doors;
+                Door(m, new Vector3(x, 0.3f, front + 0.03f), 0f, 0.9f, 1.75f, seed + i);
+                // A barred slit window either side of each door.
+                foreach (float dx in new[] { -1.05f, 1.05f })
+                {
+                    var c = new Vector3(x + dx, 1.55f, front + 0.04f);
+                    m.Box(c, new Vector3(0.62f, 0.34f, 0.04f), FieldPalette.Shadow);
+                    for (int k = 0; k < 4; k++)
+                        m.Box(c + new Vector3(-0.22f + k * 0.147f, 0f, 0.03f), new Vector3(0.04f, 0.36f, 0.03f), FieldPalette.Timber);
+                }
+            }
+            // A plank walk along the doors.
+            m.Box(new Vector3(0f, 0.34f, front + 0.4f), new Vector3(w - 0.2f, 0.08f, 0.7f), FieldPalette.Planks);
+            TiledRoof(m, w, d, wall, b.RoofHeight, seed);
+        }
+
+        // The instructor's hall: a stone base with steps, dark columns before plaster walls, a
+        // double door, lattice windows, a signboard and a tall tiled roof.
+        private static void Hall(FieldMeshBuilder m, FieldMeshBuilder overlay, float w, float d, FieldBuilding b)
+        {
+            int seed = b.Seed;
+            float baseH = 0.8f, wall = b.WallHeight, front = d * 0.5f;
+            m.Box(new Vector3(0f, baseH * 0.5f, 0f), new Vector3(w + 1.2f, baseH, d + 1.2f), FieldPalette.StoneDark);
+            m.Box(new Vector3(0f, baseH + 0.04f, 0f), new Vector3(w + 1.3f, 0.08f, d + 1.3f), FieldPalette.Stone);
+            for (int i = 0; i < 3; i++)
+                m.Box(new Vector3(0f, baseH * (i + 0.5f) / 3f, front + 0.6f + 0.35f * (3 - i)), new Vector3(3.2f, baseH * (i + 1) / 3f, 0.35f), V(FieldPalette.Stone, i, 0.04f));
+            float y0 = baseH, h = wall - baseH;
+            m.Box(new Vector3(0f, y0 + h * 0.5f, -0.3f), new Vector3(w - 0.6f, h, d - 0.8f), V(FieldPalette.Plaster, seed, 0.03f));
+            for (int i = 0; i <= 5; i++)
+            {
+                float x = -w * 0.5f + 0.3f + (w - 0.6f) * i / 5f;
+                m.Cylinder(new Vector3(x, y0, front - 0.2f), 0.16f, h, 8, FieldPalette.Shadow);
+            }
+            m.Box(new Vector3(0f, wall - 0.12f, front - 0.2f), new Vector3(w, 0.24f, 0.24f), FieldPalette.Timber);
+            Door(m, new Vector3(-0.55f, y0, d * 0.5f - 0.68f), 0f, 1.0f, 2.0f, seed);
+            Door(m, new Vector3(0.55f, y0, d * 0.5f - 0.68f), 0f, 1.0f, 2.0f, seed + 1);
+            foreach (float x in new[] { -3.2f, 3.2f })
+                Window(m, new Vector3(x, y0 + h * 0.55f, d * 0.5f - 0.68f), 0f, 1.3f, 1.0f);
+            Sign(m, new Vector3(0f, wall + 0.25f, front + 0.05f), 2.2f, 0.55f, 3);
+            foreach (float x in new[] { -1.6f, 1.6f })
+                Lantern(m, new Vector3(x, wall - 0.65f, front + 0.05f));
             TiledRoof(m, w, d, wall, b.RoofHeight, seed);
         }
 
@@ -629,6 +694,27 @@ namespace Game.Client.Field
                 case FieldPropKind.Campfire: Campfire(m, seed); break;
                 case FieldPropKind.DryingRack: DryingRack(m, seed); break;
                 case FieldPropKind.Person: Person(m, p.Tone); break;
+                case FieldPropKind.Kneeler: Kneeler(m, p.Tone); break;
+                case FieldPropKind.WeaponRack: WeaponRack(m, seed); break;
+                case FieldPropKind.Dummy: Dummy(m, seed); break;
+                case FieldPropKind.Brazier: Brazier(m, overlay, seed); break;
+                case FieldPropKind.PlaqueBoard: PlaqueBoard(m, p.Size, seed); break;
+                case FieldPropKind.Platform: Platform(m); break;
+                case FieldPropKind.Bars: Bars(m, p.Size); break;
+                case FieldPropKind.CellWall:
+                    m.Box(new Vector3(0f, 1.2f, 0f), new Vector3(p.Size, 2.4f, 0.36f), V(FieldPalette.StoneDark, seed, 0.06f));
+                    break;
+                case FieldPropKind.Bucket:
+                    m.Cylinder(Vector3.zero, 0.2f, 0.42f, 8, V(FieldPalette.Wood, seed), 0.25f, false);
+                    m.Disc(new Vector3(0f, 0.36f, 0f), 0.23f, 8, FieldPalette.WaterDeep);
+                    m.Cylinder(new Vector3(0f, 0.08f, 0f), 0.21f, 0.04f, 8, FieldPalette.Shadow, 0.215f, false);
+                    break;
+                case FieldPropKind.StrawBed:
+                    m.Box(new Vector3(0f, 0.06f, 0f), new Vector3(0.9f, 0.12f, 1.9f), V(FieldPalette.Thatch, seed, 0.06f));
+                    m.Blob(new Vector3(0.1f, 0.14f, 0.5f), new Vector3(0.4f, 0.1f, 0.3f), 6, FieldPalette.Thatch, seed);
+                    break;
+                case FieldPropKind.Stairs: Stairs(m); break;
+                case FieldPropKind.JailDoor: JailDoor(m); break;
             }
         }
 
@@ -977,6 +1063,130 @@ namespace Game.Client.Field
                 for (float z = 0.5f; z < length + 0.01f; z += 1.6f)
                     m.Cylinder(new Vector3(x * 1.08f, -1.3f, z), 0.09f, 1.75f, 6, FieldPalette.Timber, 0.08f);
             }
+        }
+
+        // ------------------------------------------------------------------ 야곡
+
+        // A black-clad figure kneeling, hands on thighs, head bowed. Faces local +z.
+        public static void Kneeler(FieldMeshBuilder m, int tone)
+        {
+            Color robe = V(FieldPalette.Hex(0x2C2D31), tone * 11, 0.06f);
+            Color skin = FieldPalette.Hex(0xC2A786);
+            m.Box(new Vector3(0f, 0.17f, -0.12f), new Vector3(0.5f, 0.34f, 0.62f), robe);
+            m.Box(new Vector3(0f, 0.08f, -0.42f), new Vector3(0.44f, 0.16f, 0.18f), V(robe, 3, 0.05f));
+            m.Cylinder(new Vector3(0f, 0.32f, -0.08f), 0.21f, 0.48f, 8, robe, 0.17f);
+            m.Cylinder(new Vector3(0f, 0.32f, -0.08f), 0.215f, 0.06f, 8, FieldPalette.Timber, 0.21f, false);
+            foreach (float x in new[] { -0.22f, 0.22f })
+                m.Box(new Vector3(x, 0.55f, 0.04f), new Vector3(0.1f, 0.42f, 0.12f), Quaternion.Euler(-24f, 0f, 0f), robe);
+            m.Blob(new Vector3(0f, 0.92f, 0.06f), new Vector3(0.14f, 0.15f, 0.14f), 8, skin, tone);
+            m.Blob(new Vector3(0f, 1.0f, 0.0f), new Vector3(0.145f, 0.1f, 0.15f), 8, FieldPalette.Ink, tone + 4);
+        }
+
+        // Wooden swords and staves in a two-post rack. Faces local +z.
+        private static void WeaponRack(FieldMeshBuilder m, int seed)
+        {
+            foreach (float x in new[] { -0.85f, 0.85f })
+                m.Box(new Vector3(x, 0.9f, 0f), new Vector3(0.12f, 1.8f, 0.12f), FieldPalette.Timber);
+            m.Box(new Vector3(0f, 1.55f, 0f), new Vector3(1.9f, 0.1f, 0.12f), FieldPalette.Timber);
+            m.Box(new Vector3(0f, 0.35f, 0.05f), new Vector3(1.9f, 0.08f, 0.22f), FieldPalette.Timber);
+            for (int i = 0; i < 6; i++)
+            {
+                float x = -0.65f + i * 0.26f;
+                bool staff = i % 3 == 2;
+                float length = staff ? 1.75f : 1.15f;
+                m.Box(new Vector3(x, 0.38f + length * 0.5f, 0.1f), new Vector3(staff ? 0.05f : 0.06f, length, staff ? 0.05f : 0.025f), Quaternion.Euler(-8f, 0f, 0f), V(FieldPalette.WoodPale, seed + i, 0.08f));
+                if (!staff)
+                    m.Box(new Vector3(x, 0.62f, 0.08f), new Vector3(0.16f, 0.03f, 0.05f), FieldPalette.Timber);
+            }
+        }
+
+        // A post with three arms, a practice dummy (목인).
+        private static void Dummy(FieldMeshBuilder m, int seed)
+        {
+            m.Box(new Vector3(0f, 0.1f, 0f), new Vector3(0.7f, 0.2f, 0.7f), FieldPalette.StoneDark);
+            m.Cylinder(new Vector3(0f, 0.2f, 0f), 0.2f, 1.55f, 8, V(FieldPalette.Wood, seed, 0.06f), 0.18f);
+            m.Rod(new Vector3(-0.1f, 1.25f, 0.1f), new Vector3(-0.42f, 1.32f, 0.5f), 0.045f, 5, FieldPalette.WoodPale, FieldPalette.WoodPale);
+            m.Rod(new Vector3(0.1f, 1.25f, 0.1f), new Vector3(0.42f, 1.32f, 0.5f), 0.045f, 5, FieldPalette.WoodPale, FieldPalette.WoodPale);
+            m.Rod(new Vector3(0f, 0.85f, 0.12f), new Vector3(0f, 0.75f, 0.55f), 0.05f, 5, FieldPalette.WoodPale, FieldPalette.WoodPale);
+            m.Cylinder(new Vector3(0f, 1.0f, 0f), 0.205f, 0.05f, 8, FieldPalette.Timber, -1f, false);
+        }
+
+        // A fire bowl on three legs, its flames in the see-through overlay.
+        private static void Brazier(FieldMeshBuilder m, FieldMeshBuilder overlay, int seed)
+        {
+            for (int i = 0; i < 3; i++)
+            {
+                float a = i * 2.094f;
+                m.Rod(new Vector3(Mathf.Sin(a) * 0.3f, 0f, Mathf.Cos(a) * 0.3f), new Vector3(Mathf.Sin(a) * 0.14f, 0.95f, Mathf.Cos(a) * 0.14f), 0.03f, 4, FieldPalette.Shadow, FieldPalette.Shadow);
+            }
+            m.Cylinder(new Vector3(0f, 0.95f, 0f), 0.18f, 0.24f, 10, FieldPalette.StoneDark, 0.32f, false);
+            m.Disc(new Vector3(0f, 1.15f, 0f), 0.29f, 10, FieldPalette.Shadow);
+            for (int i = 0; i < 4; i++)
+                m.Rod(new Vector3((i - 1.5f) * 0.1f, 1.17f, -0.15f), new Vector3((i - 1.5f) * 0.08f, 1.22f, 0.15f), 0.035f, 4, FieldPalette.Timber, FieldPalette.Ochre);
+            overlay.Blob(new Vector3(0f, 1.4f, 0f), new Vector3(0.22f, 0.3f, 0.22f), 7, new Color(0.95f, 0.62f, 0.3f, 0.55f), seed);
+            overlay.Blob(new Vector3(0.03f, 1.62f, 0.02f), new Vector3(0.12f, 0.22f, 0.12f), 6, new Color(1f, 0.82f, 0.5f, 0.45f), seed + 1);
+        }
+
+        // The board of ranked plaques on two posts under a small roof; length metres along x.
+        private static void PlaqueBoard(FieldMeshBuilder m, float length, int seed)
+        {
+            foreach (float x in new[] { -length * 0.5f, length * 0.5f })
+                m.Box(new Vector3(x, 1.2f, 0f), new Vector3(0.16f, 2.4f, 0.16f), FieldPalette.Timber);
+            m.Box(new Vector3(0f, 1.55f, 0f), new Vector3(length, 1.3f, 0.1f), V(FieldPalette.Timber, seed, 0.04f));
+            m.Gable(new Vector3(0f, 2.3f, 0f), length + 0.5f, 0.6f, 0.22f, FieldPalette.Roof, FieldPalette.Roof);
+            // Thirteen plaques in two rows, each with an ink number.
+            for (int i = 0; i < 13; i++)
+            {
+                int row = i < 7 ? 0 : 1;
+                int col = row == 0 ? i : i - 7;
+                int count = row == 0 ? 7 : 6;
+                float x = -length * 0.5f + 0.35f + (length - 0.7f) * (col + 0.5f) / count;
+                float y = row == 0 ? 1.85f : 1.25f;
+                m.Box(new Vector3(x, y, 0.07f), new Vector3(0.36f, 0.48f, 0.04f), V(FieldPalette.Paper, seed + i, 0.05f));
+                m.Box(new Vector3(x, y + 0.05f, 0.095f), new Vector3(0.12f, 0.24f, 0.01f), FieldPalette.Ink);
+            }
+        }
+
+        // The instructor's stone platform, a step on its front.
+        private static void Platform(FieldMeshBuilder m)
+        {
+            m.Box(new Vector3(0f, 0.3f, 0f), new Vector3(5.2f, 0.6f, 2.6f), FieldPalette.StoneDark);
+            m.Box(new Vector3(0f, 0.62f, 0f), new Vector3(5.3f, 0.06f, 2.7f), FieldPalette.Stone);
+            m.Box(new Vector3(0f, 0.15f, -1.45f), new Vector3(2f, 0.3f, 0.3f), FieldPalette.Stone);
+            m.Box(new Vector3(0f, 0.66f, 0.5f), new Vector3(1.2f, 0.05f, 0.9f), FieldPalette.Thatch);
+        }
+
+        // Iron bars between two rails, length metres along x.
+        private static void Bars(FieldMeshBuilder m, float length)
+        {
+            m.Box(new Vector3(0f, 0.08f, 0f), new Vector3(length, 0.16f, 0.16f), FieldPalette.StoneDark);
+            m.Box(new Vector3(0f, 2.3f, 0f), new Vector3(length, 0.14f, 0.14f), FieldPalette.Shadow);
+            m.Box(new Vector3(0f, 1.2f, 0f), new Vector3(length, 0.06f, 0.08f), FieldPalette.Shadow);
+            int count = Mathf.RoundToInt(length / 0.16f);
+            for (int i = 0; i <= count; i++)
+                m.Box(new Vector3(-length * 0.5f + length * i / count, 1.2f, 0f), new Vector3(0.035f, 2.2f, 0.035f), FieldPalette.Shadow);
+        }
+
+        // Stone steps rising toward local +z into a dark opening.
+        private static void Stairs(FieldMeshBuilder m)
+        {
+            for (int i = 0; i < 6; i++)
+                m.Box(new Vector3(0f, 0.12f + i * 0.24f, 0.5f + i * 0.32f), new Vector3(1.7f, 0.24f + i * 0.48f, 0.32f), V(FieldPalette.Stone, i, 0.05f));
+            m.Box(new Vector3(0f, 2.1f, 2.5f), new Vector3(1.6f, 2.6f, 0.1f), FieldPalette.Shadow);
+            foreach (float x in new[] { -0.95f, 0.95f })
+                m.Box(new Vector3(x, 1.5f, 1.4f), new Vector3(0.2f, 3f, 2.4f), FieldPalette.StoneDark);
+        }
+
+        // The jail's door in a cliff face: a stone frame, a dark mouth, steps going down. Faces local +z.
+        private static void JailDoor(FieldMeshBuilder m)
+        {
+            m.Box(new Vector3(0f, 1.2f, -0.35f), new Vector3(2.2f, 2.4f, 0.6f), FieldPalette.Shadow);
+            foreach (float x in new[] { -1.25f, 1.25f })
+                m.Box(new Vector3(x, 1.25f, 0f), new Vector3(0.4f, 2.5f, 0.5f), FieldPalette.StoneDark);
+            m.Box(new Vector3(0f, 2.65f, 0f), new Vector3(3f, 0.4f, 0.6f), FieldPalette.StoneDark);
+            Sign(m, new Vector3(0f, 2.65f, 0.32f), 1.2f, 0.3f, 2);
+            for (int i = 0; i < 3; i++)
+                m.Box(new Vector3(0f, 0.02f - i * 0.18f, -0.1f - i * 0.28f), new Vector3(2f, 0.08f, 0.28f), V(FieldPalette.Stone, i, 0.05f));
         }
 
         // ------------------------------------------------------------------ people
