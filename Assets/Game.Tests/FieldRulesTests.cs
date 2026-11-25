@@ -230,7 +230,8 @@ namespace Game.Tests
                 Assert.IsEmpty(problems, string.Join("\n", problems));
                 Assert.AreSame(map, FieldMaps.ForChapter(map.ChapterLabel));
             }
-            Assert.IsNull(FieldMaps.ForChapter("3장"));
+            Assert.IsNotNull(FieldMaps.ForChapter("3장"));
+            Assert.IsNull(FieldMaps.ForChapter("종장"));
             Assert.IsNull(FieldMaps.ForChapter("서장"));
         }
 

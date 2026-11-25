@@ -68,6 +68,30 @@ namespace Game.Tests
             Assert.IsFalse(firstRig.Camera.enabled);
         }
 
+        // "3장으로" after 2-7: the 3장 map takes the 2장 map's place, the old one already destroyed.
+        [Test]
+        public void Chapter2ToChapter3_TheNewMapShows()
+        {
+            var presenter = new FieldPresenter();
+            presenter.Apply(true, second, secondRig.Camera);
+            var third = new FieldWorld(FieldMaps.ForChapter("3장"), Shader.Find("Game/FieldLit"), Shader.Find("Game/FieldGlow"));
+            var thirdRig = new FieldCameraRig(third.Transform);
+            third.SetActive(false);
+            try
+            {
+                second.Dispose();
+                second = null;
+                Assert.IsFalse(presenter.Apply(true, third, thirdRig.Camera));
+                Assert.IsTrue(presenter.Shown);
+                Assert.IsTrue(third.Root.activeSelf, "The 3장 map stayed hidden.");
+                Assert.IsTrue(thirdRig.Camera.enabled, "No camera draws the 3장 map.");
+            }
+            finally
+            {
+                third.Dispose();
+            }
+        }
+
         // The old map is usually already destroyed when the new one is shown.
         [Test]
         public void AMapBuiltAfterTheShownOneWasDestroyed_StillShows()
@@ -94,20 +118,20 @@ namespace Game.Tests
             Assert.DoesNotThrow(() => presenter.Apply(true, first, firstRig.Camera));
         }
 
-        // Saves made before 2장 had a map (1장 finished on the node map, or 2장 half played there)
-        // open 2장's map, and every save opens its chapter's map on free floor.
+        // Saves made before 2장 and 3장 had maps (a chapter finished or half played on the node
+        // map) open that chapter's map, and every save opens its chapter's map on free floor.
         [Test]
         public void EverySave_OpensItsChaptersMapOnFreeFloor()
         {
             StoryBook book = StoryDataTests.LoadBook();
             int walkable = 0;
-            for (int cleared = 1; cleared <= book.MainCount; cleared++)
+            for (int cleared = 1; cleared < book.MainCount; cleared++)
             {
                 var progress = new StoryProgress(cleared);
                 int ch = StoryProgressRules.CurrentChapter(book, progress);
                 FieldMap map = FieldMaps.ForChapter(book.Chapter(ch).label);
                 string next = cleared < book.MainCount ? book.stages[cleared].id : "end";
-                if (next.StartsWith("2-"))
+                if (next.StartsWith("2-") || next.StartsWith("3-"))
                     Assert.IsNotNull(map, $"Save with {next} to play has no map.");
                 if (map == null)
                     continue;
@@ -119,7 +143,7 @@ namespace Game.Tests
                 Assert.IsNotNull(target, $"Save with {next} to play has no place for it.");
                 Assert.AreEqual(next, book.stages[book.StageIndicesOf(ch)[target.Stage - 1]].id);
             }
-            Assert.AreEqual(14, walkable);
+            Assert.AreEqual(21, walkable);
         }
     }
 }

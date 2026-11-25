@@ -59,6 +59,10 @@ namespace Game.Client.Field
         // Seconds the screen takes to go dark, and to come back, on the way through.
         public const float PortalFadeSeconds = 0.3f;
 
+        // --- 화산 (3장): the hillside around the path ---
+        // How far either side of the middle the hillside runs before the rock flanks rise.
+        public const float HillsideHalfWidth = 14f;
+
         // --- start button (canvas units on the 1080 x 1920 canvas, from the bottom centre) ---
         public static readonly Vector2 ActionButtonPosition = new Vector2(0f, 300f);
         public static readonly Vector2 ActionButtonSize = new Vector2(520f, 150f);
@@ -242,6 +246,48 @@ namespace Game.Client.Field
                 }
             }
             return found ? height : nearestHeight;
+        }
+
+        // Mountain maps: the hillside's height at a distance north (z), the height of the path's
+        // floor there; it never stands higher than the floor one walks on at the same z, so the
+        // ground south of the protagonist never rises into the camera's view of them.
+        public static float HillsideHeight(FieldMap map, float z)
+        {
+            float best = float.MinValue;
+            float nearest = float.MaxValue, nearestHeight = 0f;
+            foreach (FieldZone zone in map.Zones)
+            {
+                foreach (FieldRect r in zone.Rects)
+                {
+                    if (z >= r.ZMin && z <= r.ZMax)
+                        best = Mathf.Max(best, r.HeightAt(z));
+                    float d = z < r.ZMin ? r.ZMin - z : z > r.ZMax ? z - r.ZMax : 0f;
+                    if (d < nearest)
+                    {
+                        nearest = d;
+                        nearestHeight = r.HeightAt(Mathf.Clamp(z, r.ZMin, r.ZMax));
+                    }
+                }
+            }
+            return best > float.MinValue ? best : nearestHeight;
+        }
+
+        // The ground under a point: a floor's height on a floor; off the floors, the hillside on a
+        // mountain map, else the nearest floor's height. Things that stand on the ground (props,
+        // buildings, a person off their mark) are put at this height.
+        public static float GroundAt(FieldMap map, float x, float z)
+        {
+            if (map.Setting != FieldSetting.Mountain)
+                return HeightAt(map, x, z);
+            foreach (FieldZone zone in map.Zones)
+            {
+                foreach (FieldRect r in zone.Rects)
+                {
+                    if (r.Contains(x, z))
+                        return HeightAt(map, x, z);
+                }
+            }
+            return HillsideHeight(map, z);
         }
 
         // The open zone holding a point (with the body's radius to spare); null if none does.

@@ -17,8 +17,11 @@ namespace Game.Client.Field
         private static readonly Color RivalBlack = new Color(0.27f, 0.27f, 0.3f);
         private static readonly Color IronMask = new Color(0.42f, 0.43f, 0.46f);
         private static readonly Color CadetBlack = new Color(0.24f, 0.25f, 0.28f);
+        private static readonly Color PlumWhite = new Color(0.86f, 0.85f, 0.82f);
+        private static readonly Color MasterWhite = new Color(0.93f, 0.92f, 0.9f);
+        private static readonly Color GirlPale = new Color(0.78f, 0.74f, 0.7f);
 
-        public static IReadOnlyList<FieldMap> All { get; } = new[] { Chapter1(), Chapter2() };
+        public static IReadOnlyList<FieldMap> All { get; } = new[] { Chapter1(), Chapter2(), Chapter3() };
 
         // The map of a chapter, by its label ("1장"); null if it has none.
         public static FieldMap ForChapter(string chapterLabel)
@@ -425,6 +428,173 @@ namespace Game.Client.Field
             Add(FieldPropKind.Brazier, 7.4f, -39.4f);
             Add(FieldPropKind.Puddle, -2.8f, -39.2f, 20f, 0.6f);
             Add(FieldPropKind.Jar, -4.8f, -36.2f, 0f, 0.8f);
+            map.Props = p.ToArray();
+            return map;
+        }
+
+        // 3장, 화산. A path climbing north: the stone steps above the mountain gate (3-1), the
+        // broad rock halfway up (3-2), the pine ridge along the back-yard wall (3-3 to 3-6) and the
+        // back yard with its plum tree (3-7). Every floor is higher than or level with the one
+        // south of it, so nothing walked on is ever below the camera's view of another; the gate
+        // stands well south of where one starts, and the wall's gateway has no lintel.
+        //
+        //        hall
+        //   ┌───────────┐
+        //   │ D 뒤뜰  매화│  3-7            (z 53-64, height 7)
+        //   └──┐ ┌──────┘
+        //   ═══╛ ╘═══ wall                 (z 49.6, posts either side of the way through)
+        //   ┌───────────┐
+        //   │ C 솔숲 능선 │ 3-3, 3-4, 3-5, 3-6 (z 37-49, height 7)
+        //   └──────┐ ┌──┘ path up (4 -> 7)
+        //   ┌──────┘ └──┐
+        //   │ B 너른 바위 │ 3-2            (z 17-30, height 4)
+        //   └───┐ ┌─────┘ steps (2.2 -> 4)
+        //      landing    3-1             (height 2.2)
+        //       steps     (0 -> 2.2)
+        //     ┌───────┐
+        //     │ A 산문 앞 │ start          (height 0)
+        //       산문
+        public static FieldMap Chapter3()
+        {
+            var map = new FieldMap
+            {
+                ChapterLabel = "3장",
+                PlaceName = "화산",
+                Setting = FieldSetting.Mountain,
+                Start = new Vector2(0f, 1.6f),
+                Look = new FieldLook
+                {
+                    SkyTop = new Color(0.6f, 0.66f, 0.72f),
+                    SkyHorizon = new Color(0.87f, 0.87f, 0.85f),
+                    Fog = new Color(0.82f, 0.83f, 0.83f),
+                    FogStart = 26f,
+                    FogEnd = 115f,
+                },
+                WestCliff = new[] { new Vector2(-FieldTuning.HillsideHalfWidth, -24f), new Vector2(-FieldTuning.HillsideHalfWidth, 80f) },
+                EastCliff = new[] { new Vector2(FieldTuning.HillsideHalfWidth, -24f), new Vector2(FieldTuning.HillsideHalfWidth, 80f) },
+            };
+
+            map.Zones = new[]
+            {
+                new FieldZone("A", "산문과 돌계단", 0,
+                    new FieldRect(-5f, 5f, 0f, 5f, FieldGround.Paving),
+                    new FieldRect(-2f, 2f, 5f, 10f, FieldGround.Steps, 0f, 2.2f),
+                    new FieldRect(-3.5f, 3.5f, 10f, 13f, FieldGround.Paving, 2.2f, 2.2f),
+                    new FieldRect(-2f, 2f, 13f, 17f, FieldGround.Steps, 2.2f, 4f)),
+                new FieldZone("B", "중턱 너른 바위", 1,
+                    new FieldRect(-8f, 8f, 17f, 30f, FieldGround.Rock, 4f, 4f)),
+                new FieldZone("C", "솔숲 능선과 뒤뜰 담", 2,
+                    new FieldRect(3f, 6.5f, 30f, 37f, FieldGround.Earth, 4f, 7f),
+                    new FieldRect(-9f, 9f, 37f, 49f, FieldGround.Earth, 7f, 7f)),
+                new FieldZone("D", "뒤뜰 매화나무", 6,
+                    new FieldRect(-1.3f, 1.3f, 49f, 53f, FieldGround.Paving, 7f, 7f),
+                    new FieldRect(-8f, 8f, 53f, 64f, FieldGround.Paving, 7f, 7f)),
+            };
+
+            map.Gates = new[]
+            {
+                new FieldGate(1, -2f, 17f, 2f, 17f),
+                new FieldGate(2, 3f, 30f, 6.5f, 30f),
+                new FieldGate(6, -1.3f, 49.6f, 1.3f, 49.6f),
+            };
+
+            map.Targets = new[]
+            {
+                // 3-1 화산 잠입: the two swordsmen coming down the steps, on the landing.
+                new FieldTarget(1, 0f, 11.8f, FieldActorModel.PlumSwordsman, PlumWhite),
+                // 3-2 매화검진: the three on the broad rock.
+                new FieldTarget(2, 0f, 25f, FieldActorModel.PlumSwordsman, PlumWhite),
+                // 3-3 임무서: 칠호 among the pines, where the master's house can be seen.
+                new FieldTarget(3, -6f, 42f, FieldActorModel.BlackSwordsman, RivalBlack),
+                // 3-4 한 입의 음식: 설아 behind a gap in the wall; the mark is on the ridge side.
+                new FieldTarget(4, -5f, 47.6f, FieldActorModel.Ronin, GirlPale, 0.72f).Behind(0f, 2.7f),
+                // 3-5 아이를 지키는 자들: the five with their backs to the wall.
+                new FieldTarget(5, 5f, 46.8f, FieldActorModel.PlumSwordsman, PlumWhite),
+                // 3-6 칠호: before the back-yard gate.
+                new FieldTarget(6, 0f, 47.4f, FieldActorModel.BlackSwordsman, RivalBlack),
+                // 3-7 낙매검: 육소 under the plum tree.
+                new FieldTarget(7, 0f, 62.4f, FieldActorModel.PlumSwordsman, MasterWhite, 1.1f),
+            };
+
+            map.Buildings = new[]
+            {
+                // The mountain gate, well south of where one starts: behind the camera from the plaza on.
+                new FieldBuilding(FieldBuildingKind.MountainGate, 0f, -11.5f, 7f, 2f, 4.2f, 1.4f, FieldSide.South, 31),
+                // The master's house at the head of the back yard.
+                new FieldBuilding(FieldBuildingKind.Hall, 0f, 70f, 11f, 5.5f, 3.4f, 1.8f, FieldSide.South, 32),
+                // A small house beside the yard, east (설아's).
+                new FieldBuilding(FieldBuildingKind.House, 11f, 59f, 4f, 6f, 2.6f, 1.2f, FieldSide.West, 33),
+            };
+
+            var p = new List<FieldProp>();
+            void Add(FieldPropKind kind, float x, float z, float yaw = 0f, float size = 1f, int tone = 0)
+                => p.Add(new FieldProp(kind, x, z, yaw, size, tone));
+
+            // --- A: plum trees on both sides of the steps, lanterns at the foot. ---
+            foreach (float x in new[] { -3.3f, 3.3f })
+            {
+                Add(FieldPropKind.Plum, x, 6.4f, x * 30f, 1f, 0);
+                Add(FieldPropKind.Plum, x * 1.05f, 8.9f, x * 50f, 0.9f, 1);
+                Add(FieldPropKind.Plum, x * 1.45f, 11.4f, x * 20f, 1.05f, 0);
+                // Higher up they stand back: the broad rock is just above.
+                Add(FieldPropKind.Plum, x * 2.75f, 14.6f, x * 40f, 1f, 1);
+                Add(FieldPropKind.StoneLantern, x * 1.7f, 4.4f);
+                Add(FieldPropKind.Bush, x * 0.9f, 14.8f, 0f, 0.7f);
+            }
+            Add(FieldPropKind.Rock, -6.5f, 2.2f, 30f, 1.2f);
+            Add(FieldPropKind.Rock, 6.8f, 3.4f, 120f, 1f);
+            Add(FieldPropKind.Stele, 6.2f, 0.9f, -10f);
+            Add(FieldPropKind.Pine, -8.6f, 0.4f, 0f, 1.1f);
+            Add(FieldPropKind.Pine, 9.2f, 1.8f, 0f, 1f);
+
+            // --- B: the broad rock, open in the middle; boulders and pines at its rim. ---
+            Add(FieldPropKind.Rock, -7.2f, 18.4f, 0f, 1.3f);
+            Add(FieldPropKind.Rock, 7.1f, 19.2f, 70f, 1.1f);
+            Add(FieldPropKind.Rock, -7.3f, 27.6f, 150f, 1.4f);
+            Add(FieldPropKind.Rock, -3.6f, 29.4f, 40f, 0.9f);
+            Add(FieldPropKind.StoneLantern, -8.6f, 18.2f);
+            Add(FieldPropKind.StoneLantern, 8.6f, 18.2f);
+            Add(FieldPropKind.Stele, -8.8f, 23.4f, 90f);
+            Add(FieldPropKind.Pine, -9.4f, 20.6f, 0f, 1.1f);
+            Add(FieldPropKind.Pine, 9.5f, 24.6f, 0f, 1.2f);
+            Add(FieldPropKind.Pine, -9.6f, 29.6f, 0f, 1f);
+            Add(FieldPropKind.Plum, 9.4f, 28.4f, 30f, 0.9f, 1);
+
+            // --- C: the pine ridge, its pines at the sides; the wall along its north edge. ---
+            foreach (float z in new[] { 37.8f, 41.4f, 44.9f, 48.2f })
+            {
+                Add(FieldPropKind.Pine, -10.3f, z, 0f, 1f + 0.1f * (z % 3f));
+                Add(FieldPropKind.Pine, 10.3f, z + 1.6f, 0f, 1.05f);
+            }
+            // The hillside below the ridge keeps to rock and brush: anything tall there would stand
+            // between the camera and the ridge.
+            Add(FieldPropKind.Rock, 0.6f, 34.4f, 20f, 1.2f);
+            Add(FieldPropKind.Bush, -2.6f, 32.2f, 0f, 1.1f);
+            Add(FieldPropKind.Bush, -6.4f, 34.6f, 0f, 0.9f);
+            Add(FieldPropKind.Rock, -7.6f, 39.4f, 60f, 0.8f);
+            Add(FieldPropKind.Rock, 7.6f, 38.6f, 10f, 0.7f);
+            Add(FieldPropKind.Wall, -5.15f, 49.6f, 0f, 7.7f);
+            Add(FieldPropKind.Wall, 5.15f, 49.6f, 0f, 7.7f);
+            Add(FieldPropKind.GatePost, -1.6f, 49.6f);
+            Add(FieldPropKind.GatePost, 1.6f, 49.6f);
+            // A plum behind the wall's west end reaches over it (3-4).
+            Add(FieldPropKind.Plum, -8.7f, 51.4f, 20f, 1.15f, 0);
+
+            // --- D: the back yard. ---
+            // The plum tree at the head of the yard, north of every floor.
+            Add(FieldPropKind.Plum, 0f, 65.2f, 0f, 1.5f, 0);
+            Add(FieldPropKind.StoneLantern, -8.6f, 61.6f);
+            Add(FieldPropKind.StoneLantern, 8.6f, 61.6f);
+            Add(FieldPropKind.Bench, -5.2f, 56.4f, 90f);
+            Add(FieldPropKind.Jar, 6.8f, 54.2f, 0f, 0.9f);
+            Add(FieldPropKind.Jar, 7f, 55.1f, 0f, 0.75f);
+            Add(FieldPropKind.Well, -9.4f, 57.6f);
+            Add(FieldPropKind.Bush, 6.8f, 62.8f);
+            Add(FieldPropKind.Bush, -7.1f, 54.2f, 0f, 0.8f);
+            // Garden beds either side of the way in, behind the wall (not walked).
+            Add(FieldPropKind.Bush, -4.4f, 51.8f, 0f, 1.1f);
+            Add(FieldPropKind.Bush, 4.2f, 51.6f, 0f, 1f);
+            Add(FieldPropKind.Plum, 8.8f, 51.2f, 60f, 0.9f, 1);
             map.Props = p.ToArray();
             return map;
         }

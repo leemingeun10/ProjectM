@@ -20,6 +20,9 @@ namespace Game.Client.Field
         Paving,
         Sand,
         Planks,
+        // Bare rock (화산's ledges) and stone steps (drawn step by step on a sloped floor).
+        Rock,
+        Steps,
     }
 
     // A rectangle of floor. The floor may slope along z: y0 at zMin, y1 at zMax (a ramp).
@@ -136,6 +139,8 @@ namespace Game.Client.Field
         Barracks,
         // A hall on a raised base with a hipped roof: the instructor's hall at the head of the yard.
         Hall,
+        // A gate of two posts under a tiled roof standing on its own (화산's 산문).
+        MountainGate,
         // Two storeys with a balcony rail: the 객점.
         Inn,
         // Low and open-fronted, with a counter: 왕가포자.
@@ -219,6 +224,14 @@ namespace Game.Client.Field
         // The jail's door in the cliff face, seen from the valley (nothing to bump into: the
         // cliff already ends the floor there).
         JailDoor,
+        // 화산: a plum tree in blossom, a pine, a stone lantern, a stone tablet; a plastered wall
+        // with a tiled cap and a stone gate post (Size = length for the wall).
+        Plum,
+        Pine,
+        StoneLantern,
+        Stele,
+        Wall,
+        GatePost,
         // A simple figure standing about (merchants, passers-by).
         Person,
     }
@@ -281,6 +294,9 @@ namespace Game.Client.Field
     // (and its navigation built) without building any object.
     public static class FieldPropShapes
     {
+        // How tall the 화산 back-yard wall stands.
+        public const float WallHeight = 2.2f;
+
         public static FieldShape Of(FieldProp p)
         {
             float s = p.Size;
@@ -313,6 +329,12 @@ namespace Game.Client.Field
                 case FieldPropKind.Bars: return FieldShape.Box(p.X, p.Z, s * 0.5f, 0.1f, p.Yaw, 2.4f);
                 case FieldPropKind.CellWall: return FieldShape.Box(p.X, p.Z, s * 0.5f, 0.18f, p.Yaw, 2.4f);
                 case FieldPropKind.Bucket: return FieldShape.Circle(p.X, p.Z, 0.25f * s, 0.45f * s);
+                case FieldPropKind.Plum: return FieldShape.Circle(p.X, p.Z, 0.32f * s, 3.4f * s);
+                case FieldPropKind.Pine: return FieldShape.Circle(p.X, p.Z, 0.34f * s, 5.2f * s);
+                case FieldPropKind.StoneLantern: return FieldShape.Circle(p.X, p.Z, 0.32f * s, 1.7f * s);
+                case FieldPropKind.Stele: return FieldShape.Box(p.X, p.Z, 0.55f * s, 0.35f * s, p.Yaw, 2.1f * s);
+                case FieldPropKind.Wall: return FieldShape.Box(p.X, p.Z, s * 0.5f, 0.25f, p.Yaw, WallHeight);
+                case FieldPropKind.GatePost: return FieldShape.Circle(p.X, p.Z, 0.3f, 2.6f);
                 case FieldPropKind.LanternPost: return FieldShape.Circle(p.X, p.Z, 0.18f * s, 2.6f * s);
                 case FieldPropKind.SignPost: return FieldShape.Circle(p.X, p.Z, 0.16f * s, 2.2f * s);
                 case FieldPropKind.Bollard: return FieldShape.Circle(p.X, p.Z, 0.2f * s, 0.8f * s);
@@ -356,6 +378,8 @@ namespace Game.Client.Field
     {
         RiverTown,
         Valley,
+        // A path climbing north up a mountainside, the hillside rising with it between rock flanks.
+        Mountain,
     }
 
     // Sky and fog of a map.

@@ -23,7 +23,7 @@ namespace Game.Client.Field
             for (int i = 0; i < map.Buildings.Length; i++)
             {
                 FieldBuilding b = map.Buildings[i];
-                float ground = FieldRules.HeightAt(map, b.X, b.Z);
+                float ground = FieldRules.GroundAt(map, b.X, b.Z);
                 if (Hides(b, ground, camera, chest) || Hides(b, ground, camera, feet))
                     hiding.Add(i);
             }
