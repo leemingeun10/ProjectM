@@ -283,8 +283,10 @@ namespace Game.Client.Field
                     FogStart = 22f,
                     FogEnd = 100f,
                 },
-                WestCliff = new[] { new Vector2(-8.6f, -9f), new Vector2(-8.6f, 10.4f), new Vector2(-12f, 11.6f), new Vector2(-12f, 52f) },
-                EastCliff = new[] { new Vector2(8.6f, -9f), new Vector2(8.6f, 10.4f), new Vector2(12f, 11.6f), new Vector2(12f, 52f) },
+                // Straight faces: a shoulder narrowing the mouth would stand between the camera and
+                // anyone by the jail's door.
+                WestCliff = new[] { new Vector2(-12f, -9f), new Vector2(-12f, 52f) },
+                EastCliff = new[] { new Vector2(12f, -9f), new Vector2(12f, 52f) },
                 Cutaway = Rect.MinMaxRect(-14f, -44f, 14f, -27f),
             };
 
@@ -361,6 +363,13 @@ namespace Game.Client.Field
             Add(FieldPropKind.Rock, 6.9f, 3.4f, 80f, 0.7f);
             Add(FieldPropKind.SignPost, 5.2f, 0.6f);
             Add(FieldPropKind.Bush, -6.6f, 0.8f, 0f, 0.8f);
+            // The mouth is narrower than the valley: rock and brush either side of it.
+            Add(FieldPropKind.Rock, -9.6f, 2.4f, 10f, 1.4f);
+            Add(FieldPropKind.Rock, 9.8f, 5.6f, 150f, 1.5f);
+            Add(FieldPropKind.Bush, -9.4f, 7.2f, 0f, 1.1f);
+            Add(FieldPropKind.Bush, 9.2f, 1.4f, 0f, 1f);
+            Add(FieldPropKind.Rock, -10.4f, 9.6f, 70f, 1.2f);
+            Add(FieldPropKind.Bush, 10.1f, 9.4f, 0f, 0.9f);
             Add(FieldPropKind.Puddle, 1.6f, 1.8f, 40f, 0.8f);
             Add(FieldPropKind.Basket, -5.2f, 9.9f);
 

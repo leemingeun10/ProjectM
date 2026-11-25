@@ -174,6 +174,45 @@ namespace Game.Tests
             }
         }
 
+        // The cliff faces' x at a given z (they run south to north).
+        private static float CliffX(Vector2[] face, float z)
+        {
+            for (int i = 0; i + 1 < face.Length; i++)
+            {
+                if (z >= face[i].y && z <= face[i + 1].y)
+                    return Mathf.Lerp(face[i].x, face[i + 1].x, Mathf.InverseLerp(face[i].y, face[i + 1].y, z));
+            }
+            return z < face[0].y ? face[0].x : face[face.Length - 1].x;
+        }
+
+        // The cliffs never stand between the camera and anyone on the valley's floors.
+        [Test]
+        public void Occlusion_TheCliffsNeverHideAWay()
+        {
+            FieldMap map = Map();
+            foreach (FieldZone zone in map.Zones)
+            {
+                if (zone.Id == "D")
+                    continue;
+                foreach (FieldRect r in zone.Rects)
+                {
+                    for (float x = r.XMin + 0.4f; x <= r.XMax - 0.4f; x += 0.5f)
+                    {
+                        for (float z = r.ZMin + 0.4f; z <= r.ZMax - 0.4f; z += 0.5f)
+                        {
+                            Vector3 cam = FieldOcclusion.CameraPosition(new Vector3(x, 0f, z));
+                            for (float t = 0f; t <= 1f; t += 0.05f)
+                            {
+                                float lx = Mathf.Lerp(cam.x, x, t), lz = Mathf.Lerp(cam.z, z, t);
+                                Assert.Greater(lx, CliffX(map.WestCliff, lz) + 0.5f, $"The west cliff hides ({x}, {z}).");
+                                Assert.Less(lx, CliffX(map.EastCliff, lz) - 0.5f, $"The east cliff hides ({x}, {z}).");
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
         // --- navigation ---
 
         private static void Run(FieldWalker walker, float seconds, Vector2 input)
