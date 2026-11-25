@@ -13,6 +13,7 @@ namespace Game.Client.Field
     //    at the stick's radius.
     //  - A short press that does not move is a tap: Tapped gives its screen position.
     // In the editor (or with a keyboard attached) WASD and the arrow keys walk too.
+    [RequireComponent(typeof(CanvasRenderer))]
     public sealed class FieldTouchInput : Graphic, IPointerDownHandler, IDragHandler, IPointerUpHandler
     {
         // The canvas is laid out for a screen this wide; pixel figures scale with the real one.

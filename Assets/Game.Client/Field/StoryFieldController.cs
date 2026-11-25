@@ -371,7 +371,7 @@ namespace Game.Client.Field
             hudRoot.SetSiblingIndex(background != null ? background.transform.GetSiblingIndex() + 1 : 0);
             Stretch(hudRoot);
 
-            var touch = new GameObject("Touch", typeof(RectTransform));
+            var touch = new GameObject("Touch", typeof(RectTransform), typeof(CanvasRenderer));
             touch.transform.SetParent(hudRoot, false);
             Stretch((RectTransform)touch.transform);
             input = touch.AddComponent<FieldTouchInput>();

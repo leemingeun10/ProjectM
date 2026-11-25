@@ -18,8 +18,11 @@ namespace Game.Client.Field
         // --- stage targets ---
         // The start button shows within this distance of a target.
         public const float Reach = 2.4f;
-        // A tap this close to a target walks up to it ...
+        // A tap this close to the stage to play walks up to it ...
         public const float TapSnap = 1.8f;
+        // ... and one this close to a played stage's mark does (a wider ring would pull every
+        // tap near the mark onto it).
+        public const float TapSnapCleared = 0.9f;
         // ... and stops this far in front of it.
         public const float StopDistance = 1.5f;
         // How much room a standing target takes.
@@ -130,10 +133,24 @@ namespace Game.Client.Field
 
         // Where a tap sends the protagonist: a tap on (or near) a shown target walks up to it and
         // stops in front, on the side the protagonist comes from; any other tap goes where it
-        // points. snapped: the target walked up to, if any.
+        // points. The stage to play catches taps from farther off than a played stage's mark.
+        // snapped: the target walked up to, if any.
         public static Vector2 TapDestination(FieldMap map, Vector2 tap, Vector2 from, int cleared, out FieldTarget snapped)
         {
-            snapped = InReach(map, tap, cleared, FieldTuning.TapSnap);
+            snapped = null;
+            float nearest = float.MaxValue;
+            foreach (FieldTarget t in map.Targets)
+            {
+                FieldTargetState state = StateOf(t, cleared);
+                if (state == FieldTargetState.Hidden)
+                    continue;
+                float d = Vector2.Distance(tap, t.Position);
+                if (d <= (state == FieldTargetState.Current ? FieldTuning.TapSnap : FieldTuning.TapSnapCleared) && d < nearest)
+                {
+                    snapped = t;
+                    nearest = d;
+                }
+            }
             if (snapped == null)
                 return tap;
             Vector2 away = from - snapped.Position;

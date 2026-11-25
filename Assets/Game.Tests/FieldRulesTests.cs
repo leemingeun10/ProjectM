@@ -107,6 +107,24 @@ namespace Game.Tests
             Assert.IsNull(snapped);
         }
 
+        // A played stage's mark only catches taps right on it, so the ground around it can be walked to.
+        [Test]
+        public void Tap_NearAClearedMarkGoesWhereItPoints()
+        {
+            FieldMap map = Small();
+            var tap = new Vector2(1.5f, 6f);
+            // Stage 1 is the one to play: a tap 1.5 m off walks up to it.
+            FieldRules.TapDestination(map, tap, new Vector2(0f, 1f), 0, out FieldTarget snapped);
+            Assert.AreSame(map.Targets[0], snapped);
+            // Cleared, the same tap is just a place to go ...
+            Assert.AreEqual(tap, FieldRules.TapDestination(map, tap, new Vector2(0f, 1f), 1, out snapped));
+            Assert.IsNull(snapped);
+            // ... and a tap on the mark itself still walks up to it.
+            Vector2 d = FieldRules.TapDestination(map, new Vector2(0.3f, 6.2f), new Vector2(0f, 1f), 1, out snapped);
+            Assert.AreSame(map.Targets[0], snapped);
+            Assert.AreEqual(6f - FieldTuning.StopDistance, d.y, 1e-4f);
+        }
+
         [Test]
         public void Spawn_IsWorkedOutFromProgress()
         {
