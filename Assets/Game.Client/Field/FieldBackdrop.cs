@@ -47,7 +47,7 @@ namespace Game.Client.Field
                 houses[i] = new List<Matrix4x4>();
             }
             var t = new FieldMeshBuilder();
-            bool valley = map.Setting == FieldSetting.Valley;
+            bool valley = map.Setting == FieldSetting.Valley || map.Setting == FieldSetting.Mountain;
             if (valley)
                 DistantPine(t);
             else
@@ -277,17 +277,22 @@ namespace Game.Client.Field
                 => alongX ? new Vector3(p.x, y, p.y + o * outwardSign) : new Vector3(p.x + o * outwardSign, y, p.y);
 
             Color rock = FieldPalette.Stone, dark = FieldPalette.StoneDark;
+            bool mountain = map.Setting == FieldSetting.Mountain;
             Vector3 prevBase = default, prevLedge = default, prevTop = default, prevBack = default;
             for (int i = 0; i < samples.Count; i++)
             {
                 Vector2 p = samples[i];
                 float h = 13f + 6f * FieldMeshBuilder.Hash(seed, i) + 3f * Mathf.Sin(i * 0.7f + seed);
+                // On a mountain the flanks stand on the hillside and are lower above it.
+                float baseY = mountain ? FieldRules.HillsideHeight(map, alongX ? p.y : p.y) : 0f;
+                if (mountain)
+                    h = 6f + 5f * FieldMeshBuilder.Hash(seed, i) + 2f * Mathf.Sin(i * 0.9f + seed);
                 float ledge = h * (0.35f + 0.2f * FieldMeshBuilder.Hash(seed, i + 50));
                 float lean = 0.6f + 1.4f * FieldMeshBuilder.Hash(seed, i + 100);
-                Vector3 b = Out(p, -0.2f + 0.4f * FieldMeshBuilder.Hash(seed, i + 150), -0.5f);
-                Vector3 l = Out(p, lean * 0.6f, ledge);
-                Vector3 t = Out(p, lean, h);
-                Vector3 back = Out(p, 26f, h + 1.5f * FieldMeshBuilder.Hash(seed, i + 200));
+                Vector3 b = Out(p, -0.2f + 0.4f * FieldMeshBuilder.Hash(seed, i + 150), baseY - 0.5f);
+                Vector3 l = Out(p, lean * 0.6f, baseY + ledge);
+                Vector3 t = Out(p, lean, baseY + h);
+                Vector3 back = Out(p, 26f, baseY + h + 1.5f * FieldMeshBuilder.Hash(seed, i + 200));
                 if (i > 0)
                 {
                     // Faces wind so they look toward the valley.
@@ -315,7 +320,7 @@ namespace Game.Client.Field
                     // Fallen rock at the foot, never on a floor one walks.
                     if (FieldMeshBuilder.Hash(seed, i + 700) < 0.8f)
                     {
-                        Vector3 foot = Out(p, -0.9f - 0.9f * FieldMeshBuilder.Hash(seed, i + 800), 0f);
+                        Vector3 foot = Out(p, -0.9f - 0.9f * FieldMeshBuilder.Hash(seed, i + 800), baseY);
                         if (!OnAFloor(map, foot.x, foot.z, 1.3f))
                             boulders.Add(toWorld * Matrix4x4.TRS(foot, Quaternion.Euler(0f, FieldMeshBuilder.Hash(seed, i + 900) * 360f, 0f), Vector3.one * (0.6f + 0.8f * FieldMeshBuilder.Hash(seed, i + 950))));
                     }
@@ -437,9 +442,10 @@ namespace Game.Client.Field
             float start = river ? map.WaterFromZ + map.RiverWidth : 60f;
             Color mist = new Color(map.Look.Fog.r, map.Look.Fog.g, map.Look.Fog.b, 0f);
 
-            Range(m, start + 150f, 46f, 0.55f, Color.Lerp(new Color(0.5f, 0.56f, 0.62f), map.Look.SkyHorizon, 0.62f), mist, 31);
-            Range(m, start + 100f, 28f, 0.6f, Color.Lerp(new Color(0.47f, 0.53f, 0.59f), map.Look.SkyHorizon, 0.4f), mist, 17);
-            Range(m, start + 58f, 15f, 0.7f, Color.Lerp(new Color(0.42f, 0.48f, 0.53f), map.Look.SkyHorizon, 0.2f), mist, 5);
+            float tall = map.Setting == FieldSetting.Mountain ? 1.7f : 1f;
+            Range(m, start + 150f, 46f * tall, 0.55f, Color.Lerp(new Color(0.5f, 0.56f, 0.62f), map.Look.SkyHorizon, 0.62f), mist, 31);
+            Range(m, start + 100f, 28f * tall, 0.6f, Color.Lerp(new Color(0.47f, 0.53f, 0.59f), map.Look.SkyHorizon, 0.4f), mist, 17);
+            Range(m, start + 58f, 15f * tall, 0.7f, Color.Lerp(new Color(0.42f, 0.48f, 0.53f), map.Look.SkyHorizon, 0.2f), mist, 5);
 
             if (river)
             {

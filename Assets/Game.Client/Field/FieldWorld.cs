@@ -87,6 +87,8 @@ namespace Game.Client.Field
             var overlay = new FieldMeshBuilder();
 
             FieldKit.Terrain(m, overlay, Map);
+            if (Map.Setting == FieldSetting.Mountain)
+                FieldKit.Hillside(m, Map);
             AddMesh("Terrain", m, lit, castShadows: false);
 
             // Floors zone by zone; a zone with a ramp up to a raised deck gets its bridge.
@@ -105,7 +107,8 @@ namespace Game.Client.Field
                         deck = r;
                 }
                 AddMesh($"Floor {zone.Id}", m, lit, castShadows: false);
-                if (ramp != null && deck != null)
+                // Only a river town's raised deck is a bridge (a mountain path also climbs to raised floors).
+                if (ramp != null && deck != null && !float.IsPositiveInfinity(Map.WaterFromZ))
                 {
                     m.Clear();
                     FieldKit.Bridge(m, ramp, deck, Map.WaterFromZ + Map.RiverWidth + 1.5f, WaterLevel);
@@ -120,7 +123,7 @@ namespace Game.Client.Field
                 perZone[i] = new FieldMeshBuilder();
             foreach (FieldProp p in Map.Props)
             {
-                float y = p.Kind == FieldPropKind.Boat && p.Z > Map.WaterFromZ + 0.5f ? WaterLevel - 0.1f : FieldRules.HeightAt(Map, p.X, p.Z);
+                float y = p.Kind == FieldPropKind.Boat && p.Z > Map.WaterFromZ + 0.5f ? WaterLevel - 0.1f : FieldRules.GroundAt(Map, p.X, p.Z);
                 if (p.Kind == FieldPropKind.Person)
                     AddPerson(p, y);
                 else
@@ -132,7 +135,7 @@ namespace Game.Client.Field
             foreach (FieldBuilding b in Map.Buildings)
             {
                 m.Clear();
-                FieldKit.Building(m, overlay, b, FieldRules.HeightAt(Map, b.X, b.Z));
+                FieldKit.Building(m, overlay, b, FieldRules.GroundAt(Map, b.X, b.Z));
                 var view = new BuildingView { Material = Own(new Material(lit) { name = $"FieldLit {b.Kind}" }) };
                 AddMesh($"Building {b.Kind} {b.Seed}", m, view.Material, castShadows: true);
                 buildings.Add(view);
