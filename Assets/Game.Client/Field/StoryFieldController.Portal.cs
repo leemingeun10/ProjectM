@@ -64,7 +64,8 @@ namespace Game.Client.Field
                 StopCoroutine(passing);
             passing = null;
             portalArmed = false;
-            hud?.SetFade(0f);
+            if (hudRoot != null)
+                hud?.SetFade(0f);
         }
     }
 }

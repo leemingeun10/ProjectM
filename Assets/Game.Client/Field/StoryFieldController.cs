@@ -55,6 +55,7 @@ namespace Game.Client.Field
         private int cleared;
         // The map is on screen right now (field mode, and no stage playing over it).
         private bool shown;
+        private readonly FieldPresenter presenter = new FieldPresenter();
 
         private Camera battleCamera;
         private Material skyMaterial;
@@ -266,17 +267,17 @@ namespace Game.Client.Field
             return new Vector3(p.x, FieldRules.HeightAt(fieldMap, p.x, p.y), p.y);
         }
 
+        // Puts the map on screen or takes it off. Also called every frame, so a map built while
+        // another was showing (a chapter changed on the map) takes its place on screen.
         private void Show(bool visible)
         {
-            if (visible == shown)
+            bool changed = presenter.Apply(visible, world, cameraRig?.Camera);
+            shown = presenter.Shown;
+            if (!changed)
                 return;
-            shown = visible;
-            if (world != null)
-            {
-                world.SetActive(visible);
-                cameraRig.Camera.enabled = visible;
-            }
-            if (hudRoot != null)
+            // Leaving Play mode or unloading the scene destroys the HUD before this runs.
+            bool hudAlive = hudRoot != null;
+            if (hudAlive)
                 hudRoot.gameObject.SetActive(visible);
             SetActive(background, !visible);
 
@@ -295,7 +296,8 @@ namespace Game.Client.Field
                 battleCamera = null;
                 ReleaseLook();
             }
-            OnShownChanged(visible);
+            if (hudAlive)
+                OnShownChanged(visible);
         }
 
         // The sky and the fog are global: while the map shows they are held at the map's values.
