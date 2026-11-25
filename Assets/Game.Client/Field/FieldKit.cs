@@ -146,7 +146,7 @@ namespace Game.Client.Field
             bool river = !float.IsPositiveInfinity(map.WaterFromZ);
             float north = river ? map.WaterFromZ - 0.5f : 150f;
             if (map.Setting == FieldSetting.Valley)
-                Land(m, -side, side, south, north, cell, 5, FieldPalette.EarthDark, FieldPalette.StoneDark);
+                Land(m, -side, side, south, north, cell, 5, FieldPalette.EarthDark, Color.Lerp(FieldPalette.EarthDark, FieldPalette.StoneDark, 0.3f));
             else
                 Land(m, -side, side, south, north, cell, 5, FieldPalette.Grass, FieldPalette.GrassDark);
             if (!river)
@@ -719,7 +719,9 @@ namespace Game.Client.Field
         }
 
         // Kinds whose Size is a length, not a scale.
-        private static bool IsSized(FieldPropKind kind) => kind == FieldPropKind.LowWall || kind == FieldPropKind.Fence || kind == FieldPropKind.Pier;
+        private static bool IsSized(FieldPropKind kind)
+            => kind == FieldPropKind.LowWall || kind == FieldPropKind.Fence || kind == FieldPropKind.Pier
+            || kind == FieldPropKind.PlaqueBoard || kind == FieldPropKind.Bars || kind == FieldPropKind.CellWall;
 
         private static void Crate(FieldMeshBuilder m, Vector3 at, float size, int seed)
         {

@@ -20,6 +20,10 @@ namespace Game.Client.Field
         private readonly List<Matrix4x4>[] houses = new List<Matrix4x4>[HouseKinds];
         private Matrix4x4[][] houseBatches;
         private readonly Mesh treeMesh;
+        // Valley maps: fallen rock along the foot of the cliffs.
+        private Mesh boulderMesh;
+        private readonly List<Matrix4x4> boulders = new List<Matrix4x4>();
+        private Matrix4x4[] boulderBatch = new Matrix4x4[0];
         private readonly List<Matrix4x4> trees = new List<Matrix4x4>();
         private Matrix4x4[] treeBatch;
         private readonly Material lit;
@@ -53,6 +57,10 @@ namespace Game.Client.Field
             var m = new FieldMeshBuilder();
             if (valley)
             {
+                var r = new FieldMeshBuilder();
+                r.Blob(new Vector3(0f, 0.35f, 0f), new Vector3(1f, 0.7f, 0.85f), 7, FieldPalette.Stone, 5, false);
+                r.Blob(new Vector3(0.7f, 0.2f, 0.4f), new Vector3(0.55f, 0.4f, 0.5f), 6, FieldPalette.StoneDark, 9, false);
+                boulderMesh = Own(r.ToMesh("BackdropBoulder"));
                 // Cliffs on both sides and across the head, pines along their tops, the jail's
                 // block of rock cut open.
                 Cliffs(m, map, root.localToWorldMatrix);
@@ -74,6 +82,9 @@ namespace Game.Client.Field
             }
             treeBatch = trees.ToArray();
             TriangleCount += trees.Count * treeMesh.triangles.Length / 3;
+            boulderBatch = boulders.ToArray();
+            if (boulderMesh != null)
+                TriangleCount += boulders.Count * boulderMesh.triangles.Length / 3;
 
             // Fields and field walls in front and around, merged into one mesh.
             if (!valley)
@@ -122,6 +133,8 @@ namespace Game.Client.Field
             }
             if (treeBatch.Length > 0)
                 Graphics.RenderMeshInstanced(parameters, treeMesh, 0, treeBatch);
+            if (boulderBatch.Length > 0)
+                Graphics.RenderMeshInstanced(parameters, boulderMesh, 0, boulderBatch);
         }
 
         // Rows of houses with trees between them: west and east of the map, and along the far
@@ -237,7 +250,17 @@ namespace Game.Client.Field
         // Cliff walls along a polyline of faces (x, z): from each face the rock leans back as it
         // rises, its top is ragged, and a flat top runs away from the valley. outwardSign: -1
         // for the west side (rock lies toward -x), +1 for the east side.
-        private void CliffSide(FieldMeshBuilder m, Vector2[] face, float outwardSign, int seed, Matrix4x4 toWorld, bool alongX)
+        private static bool OnAFloor(FieldMap map, float x, float z, float margin)
+        {
+            foreach (FieldZone zone in map.Zones)
+            {
+                if (zone.Contains(x, z, -margin))
+                    return true;
+            }
+            return false;
+        }
+
+        private void CliffSide(FieldMeshBuilder m, FieldMap map, Vector2[] face, float outwardSign, int seed, Matrix4x4 toWorld, bool alongX)
         {
             m.Frame = Matrix4x4.identity;
             var samples = new List<Vector2>();
@@ -280,12 +303,21 @@ namespace Game.Client.Field
                         m.GradientQuad(prevLedge, prevTop, t, l, rock, FieldMeshBuilder.Vary(rock, seed + i, 0.07f));
                         m.Quad(prevTop, prevBack, back, t, FieldPalette.EarthDark);
                     }
-                    // Pines along the top, set back from the edge.
-                    if (FieldMeshBuilder.Hash(seed, i + 300) < 0.7f)
+                    // Pines along the top, set back from the edge, in two loose rows.
+                    for (int row = 0; row < 2; row++)
                     {
-                        Vector3 at = Vector3.Lerp(t, back, 0.08f + 0.5f * FieldMeshBuilder.Hash(seed, i + 400));
-                        float scale = 0.8f + 0.6f * FieldMeshBuilder.Hash(seed, i + 500);
-                        trees.Add(toWorld * Matrix4x4.TRS(at, Quaternion.Euler(0f, FieldMeshBuilder.Hash(seed, i + 600) * 360f, 0f), Vector3.one * scale));
+                        if (FieldMeshBuilder.Hash(seed + row * 7, i + 300) > 0.75f)
+                            continue;
+                        Vector3 at = Vector3.Lerp(t, back, 0.06f + row * 0.3f + 0.25f * FieldMeshBuilder.Hash(seed + row, i + 400));
+                        float scale = 0.8f + 0.7f * FieldMeshBuilder.Hash(seed + row, i + 500);
+                        trees.Add(toWorld * Matrix4x4.TRS(at, Quaternion.Euler(0f, FieldMeshBuilder.Hash(seed + row, i + 600) * 360f, 0f), Vector3.one * scale));
+                    }
+                    // Fallen rock at the foot, never on a floor one walks.
+                    if (FieldMeshBuilder.Hash(seed, i + 700) < 0.8f)
+                    {
+                        Vector3 foot = Out(p, -0.9f - 0.9f * FieldMeshBuilder.Hash(seed, i + 800), 0f);
+                        if (!OnAFloor(map, foot.x, foot.z, 1.3f))
+                            boulders.Add(toWorld * Matrix4x4.TRS(foot, Quaternion.Euler(0f, FieldMeshBuilder.Hash(seed, i + 900) * 360f, 0f), Vector3.one * (0.6f + 0.8f * FieldMeshBuilder.Hash(seed, i + 950))));
                     }
                 }
                 prevBase = b; prevLedge = l; prevTop = t; prevBack = back;
@@ -295,14 +327,14 @@ namespace Game.Client.Field
         private void Cliffs(FieldMeshBuilder m, FieldMap map, Matrix4x4 toWorld)
         {
             if (map.WestCliff.Length > 1)
-                CliffSide(m, map.WestCliff, -1f, 11, toWorld, false);
+                CliffSide(m, map, map.WestCliff, -1f, 11, toWorld, false);
             if (map.EastCliff.Length > 1)
-                CliffSide(m, map.EastCliff, 1f, 23, toWorld, false);
+                CliffSide(m, map, map.EastCliff, 1f, 23, toWorld, false);
             // Across the head of the valley, between the two sides' last points.
             if (map.WestCliff.Length > 0 && map.EastCliff.Length > 0)
             {
                 Vector2 w = map.WestCliff[map.WestCliff.Length - 1], e = map.EastCliff[map.EastCliff.Length - 1];
-                CliffSide(m, new[] { w + new Vector2(-2f, 0f), e + new Vector2(2f, 0f) }, 1f, 37, toWorld, true);
+                CliffSide(m, map, new[] { w + new Vector2(-2f, 0f), e + new Vector2(2f, 0f) }, 1f, 37, toWorld, true);
             }
         }
 
@@ -333,7 +365,7 @@ namespace Game.Client.Field
             void Block(float x0, float x1, float z0, float z1, float height, int seed)
             {
                 var c = new Vector3((x0 + x1) * 0.5f, height * 0.5f - 0.6f, (z0 + z1) * 0.5f);
-                m.Box(c, new Vector3(x1 - x0, height + 1.2f, z1 - z0), FieldMeshBuilder.Vary(FieldPalette.StoneDark, seed, 0.05f));
+                m.Box(c, new Vector3(x1 - x0, height + 1.2f, z1 - z0), FieldMeshBuilder.Vary(Color.Lerp(FieldPalette.StoneDark, FieldPalette.Shadow, 0.7f), seed, 0.05f));
                 // The cut top: the ground above the jail.
                 m.Quad(new Vector3(x0, height + 0.62f, z0), new Vector3(x0, height + 0.62f, z1), new Vector3(x1, height + 0.62f, z1), new Vector3(x1, height + 0.62f, z0), FieldPalette.EarthDark);
             }
@@ -343,12 +375,12 @@ namespace Game.Client.Field
             Block(roomXMin, roomXMax, r.yMin, roomZMin, 0.0f, 4);               // the low south edge
             // The cells' floor, darker than the corridor.
             m.Quad(new Vector3(roomXMin, 0.012f, roomZMax), new Vector3(roomXMin, 0.012f, cellsTo), new Vector3(roomXMax, 0.012f, cellsTo), new Vector3(roomXMax, 0.012f, roomZMax), FieldPalette.Shadow);
-            // Damp streaks on the back wall.
-            for (int i = 0; i < 12; i++)
+            // Bands of rock across the back wall, darker toward the floor.
+            for (int i = 0; i < 6; i++)
             {
-                float x = Mathf.Lerp(roomXMin + 0.5f, roomXMax - 0.5f, FieldMeshBuilder.Hash(77, i));
-                float h = 1.5f + 3f * FieldMeshBuilder.Hash(78, i);
-                m.Box(new Vector3(x, h * 0.5f, cellsTo - 0.01f), new Vector3(0.18f + 0.3f * FieldMeshBuilder.Hash(79, i), h, 0.02f), FieldPalette.Shadow);
+                float y = 0.6f + i * 1.9f + 0.4f * FieldMeshBuilder.Hash(77, i);
+                Color band = Color.Lerp(FieldPalette.Shadow, FieldPalette.StoneDark, i / 6f);
+                m.Box(new Vector3((roomXMin + roomXMax) * 0.5f, y, cellsTo - 0.03f), new Vector3(roomXMax - roomXMin + 6f, 0.5f + 0.5f * FieldMeshBuilder.Hash(78, i), 0.06f), band);
             }
         }
 
