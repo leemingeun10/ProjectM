@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Game.Client.Character;
 using Game.Client.Flow;
 using Game.Client.Story;
 using UnityEngine;
@@ -13,8 +14,18 @@ namespace Game.Client.Field
     {
         private FieldHud hud;
         private FieldMarkers markers;
-        private Transform figure;
+        // The protagonist, in the appearance their progress gives them, and whoever waits at the
+        // stage to play.
+        private FieldFigure hero;
+        private int heroAppearance = -1;
+        private GameObject headband;
+        private FieldFigure actor;
+        private FieldTarget actorTarget;
+        private float actorFacing;
         private FieldTarget inReach;
+
+        public FieldFigure Hero => hero;
+        public FieldFigure Actor => actor;
 
         public FieldHud Hud => hud;
         public FieldMarkers Markers => markers;
@@ -36,22 +47,125 @@ namespace Game.Client.Field
         private void OnWorldBuilt()
         {
             markers = new FieldMarkers(world, glowShader);
+        }
 
-            // A stand-in until the protagonist's model walks here.
-            GameObject capsule = GameObject.CreatePrimitive(PrimitiveType.Capsule);
-            capsule.name = "Protagonist";
-            Destroy(capsule.GetComponent<Collider>());
-            capsule.transform.SetParent(world.Transform, false);
-            capsule.transform.localScale = new Vector3(0.7f, 0.85f, 0.7f);
-            capsule.GetComponent<Renderer>().sharedMaterial = world.LitMaterial;
-            figure = capsule.transform;
+        // The protagonist's model in the appearance of their progress (the character screen's
+        // table), with a jade headband. Rebuilt only when the appearance changes.
+        private void EnsureHero()
+        {
+            if (appearances == null || appearances.Count == 0)
+            {
+                Debug.LogError("[StoryField] 주인공 외형 표가 지정되지 않았습니다.", this);
+                return;
+            }
+            int index = 0;
+            try
+            {
+                index = appearances.IndexFor(map.Book, map.Progress.Cleared);
+            }
+            catch (AppearanceTableException e)
+            {
+                Debug.LogError($"[StoryField] 외형 표를 읽을 수 없어 첫 외형을 씁니다: {e.Message}", this);
+            }
+            if (hero != null && index == heroAppearance)
+                return;
+
+            hero?.Dispose();
+            hero = null;
+            CharacterAppearanceTable.Row row = appearances[index];
+            if (row.prefab == null)
+            {
+                Debug.LogError("[StoryField] 외형에 모델이 지정되지 않았습니다.", this);
+                return;
+            }
+            heroAppearance = index;
+            hero = new FieldFigure("Protagonist", world.Transform, row.prefab, row.tint, 1f, 0f,
+                breathingIdleClip != null ? breathingIdleClip : idleClip, walkClip, jogClip);
+            AttachHeadband();
+        }
+
+        // A jade band around the forehead, its ends hanging behind: tied to the head bone while
+        // the model still stands in its bind pose.
+        private void AttachHeadband()
+        {
+            Transform head = hero.Bone(HumanBodyBones.Head);
+            if (head == null)
+                return;
+            var m = new FieldMeshBuilder();
+            Color jade = FieldPalette.Jade;
+            m.Cylinder(Vector3.zero, 0.108f, 0.04f, 12, jade, 0.106f, false);
+            m.Box(new Vector3(0f, 0.02f, -0.115f), new Vector3(0.05f, 0.05f, 0.03f), jade);
+            m.Box(new Vector3(-0.03f, -0.08f, -0.125f), new Vector3(0.03f, 0.2f, 0.012f), Quaternion.Euler(8f, 0f, 8f), jade);
+            m.Box(new Vector3(0.035f, -0.06f, -0.125f), new Vector3(0.03f, 0.16f, 0.012f), Quaternion.Euler(10f, 0f, -10f), jade);
+
+            headband = new GameObject("Headband");
+            Transform body = hero.Transform;
+            headband.transform.SetPositionAndRotation(head.position + body.up * 0.105f + body.forward * 0.012f, body.rotation);
+            headband.transform.SetParent(head, true);
+            headband.AddComponent<MeshFilter>().sharedMesh = m.ToMesh("Headband");
+            headband.AddComponent<MeshRenderer>().sharedMaterial = world.LitMaterial;
+        }
+
+        // Whoever waits at the stage to play: one of the existing models, recoloured.
+        private void RefreshActor()
+        {
+            FieldTarget target = fieldMap.TargetOf(cleared + 1);
+            if (target == actorTarget && (actor != null || target == null))
+                return;
+            actor?.Dispose();
+            actor = null;
+            actorTarget = target;
+            if (target == null)
+                return;
+
+            GameObject prefab;
+            float lift;
+            switch (target.Model)
+            {
+                case FieldActorModel.BlackSwordsman: prefab = blackSwordsmanPrefab; lift = 0.024f; break;
+                case FieldActorModel.PlumSwordsman: prefab = plumSwordsmanPrefab; lift = 0.023f; break;
+                default: prefab = roninPrefab; lift = 0.029f; break;
+            }
+            if (prefab == null)
+            {
+                Debug.LogError($"[StoryField] {target.Model} 모델이 지정되지 않았습니다.", this);
+                return;
+            }
+            actor = new FieldFigure($"Target {target.Stage}", world.Transform, prefab, target.Tint, target.Scale, lift * target.Scale,
+                actorIdleClip != null ? actorIdleClip : idleClip);
+            actorFacing = 180f;
+            PlaceActor(0f, true);
+        }
+
+        // The person at the stage to play turns to face the protagonist.
+        private void PlaceActor(float deltaTime, bool instantly)
+        {
+            if (actor == null || actorTarget == null)
+                return;
+            Vector2 at = actorTarget.Position;
+            if (walker != null)
+            {
+                Vector2 to = walker.Position - at;
+                if (to.sqrMagnitude > 0.04f)
+                {
+                    float want = Mathf.Atan2(to.x, to.y) * Mathf.Rad2Deg;
+                    actorFacing = instantly ? want : Mathf.MoveTowardsAngle(actorFacing, want, 200f * deltaTime);
+                }
+            }
+            actor.Place(new Vector3(at.x, FieldRules.HeightAt(fieldMap, at.x, at.y), at.y), actorFacing, 0f, deltaTime);
         }
 
         private void OnWorldDisposing()
         {
             markers?.Dispose();
             markers = null;
-            figure = null;
+            hero?.Dispose();
+            hero = null;
+            heroAppearance = -1;
+            headband = null;
+            actor?.Dispose();
+            actor = null;
+            actorTarget = null;
             inReach = null;
         }
 
@@ -59,13 +173,16 @@ namespace Game.Client.Field
         {
             hud.HideChapters();
             hud.HideNotice();
-            PlaceFigure(ProtagonistLocal());
+            EnsureHero();
+            hero?.Place(ProtagonistLocal(), walker.Facing, 0f, 0f);
+            PlaceActor(0f, true);
             RefreshHeader();
         }
 
         private void OnProgressSynced(bool instantly)
         {
             markers.SetCleared(cleared);
+            RefreshActor();
             RefreshHeader();
         }
 
@@ -119,7 +236,8 @@ namespace Game.Client.Field
 
         private void OnFieldUpdate(float deltaTime, Vector3 protagonist)
         {
-            PlaceFigure(protagonist);
+            hero?.Place(protagonist, walker.Facing, walker.Pace, deltaTime);
+            PlaceActor(deltaTime, false);
             markers.Tick(Time.time);
             hud.Tick(deltaTime);
             hud.SetStick(input.IsDragging, input.StickOrigin, input.StickOffset, FieldTouchInput.StickRadiusPixels);
@@ -208,14 +326,6 @@ namespace Game.Client.Field
                 ? $"다음  {StageOf(current).id} {StageOf(current).name}"
                 : "이 장을 마쳤다 · 장 바꾸기로 다음 장에";
             hud.SetHeader(ChapterTitle(chapter), goal, $"<b>{cleared}</b> / {fieldMap.StageCount} 클리어");
-        }
-
-        private void PlaceFigure(Vector3 protagonist)
-        {
-            if (figure == null)
-                return;
-            figure.localPosition = protagonist + Vector3.up * 0.85f;
-            figure.localRotation = Quaternion.Euler(0f, walker.Facing, 0f);
         }
     }
 }
