@@ -10551,6 +10551,7 @@ GameObject:
   - component: {fileID: 655757819}
   - component: {fileID: 655757821}
   - component: {fileID: 655757820}
+  - component: {fileID: 655757822}
   m_Layer: 5
   m_Name: StoryScreen
   m_TagString: Untagged
@@ -10647,6 +10648,31 @@ MonoBehaviour:
   sheetCloseButton: {fileID: 781588332}
   sheetPlayButton: {fileID: 1571031080}
   sheetPlayLabel: {fileID: 412795879}
+--- !u!114 &655757822
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 655757818}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3f8b8b396dfa5fb408ccd2e36571608d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Game.Client::Game.Client.Field.StoryFieldController
+  flow: {fileID: 1382461945}
+  litShader: {fileID: 4800000, guid: 2c932127d592d2742a0c61db27bf2c58, type: 3}
+  glowShader: {fileID: 4800000, guid: 31725f2ea7cfe15449a39202c7897ae0, type: 3}
+  skyShader: {fileID: 4800000, guid: ab57d8a5df3fe9248a789abdedda35c1, type: 3}
+  appearances: {fileID: 11400000, guid: 319702e69fc1f1c42932cf56113fb24a, type: 2}
+  idleClip: {fileID: -203655887218126122, guid: 64ca026c08b580e4cb0a2c8d2d7e0d5b, type: 3}
+  breathingIdleClip: {fileID: 0}
+  walkClip: {fileID: 0}
+  jogClip: {fileID: 0}
+  roninPrefab: {fileID: 8690366471562343090, guid: 654c50f71258ea544b9d537cbe5bff41, type: 3}
+  blackSwordsmanPrefab: {fileID: 655802920708700374, guid: a667fe91344905946a0d81fcb5721f52, type: 3}
+  plumSwordsmanPrefab: {fileID: 4364788607745936191, guid: 9d336fc58dca5754b975f1df16c792df, type: 3}
+  actorIdleClip: {fileID: -203655887218126122, guid: 64ca026c08b580e4cb0a2c8d2d7e0d5b, type: 3}
 --- !u!1 &658182838
 GameObject:
   m_ObjectHideFlags: 0

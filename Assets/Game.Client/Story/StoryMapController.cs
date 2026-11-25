@@ -1,3 +1,4 @@
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Text;
@@ -15,8 +16,9 @@ namespace Game.Client.Story
     // handed to StoryStagePlayer; this owns the story save (storymap.json) and records a stage
     // when the player finishes it. All story text comes from the story JSON; only UI words
     // (buttons, field names) are written here.
-    // A stopgap: the walkable map replaces this screen, so it only has to list the stages in
-    // order and start them.
+    // A stopgap: the walkable map (StoryFieldController) replaces this screen chapter by chapter,
+    // so it only has to list the stages in order and start them. A chapter that has a walkable
+    // map is shown by that instead; the save, starting a stage and recording its clear stay here.
     public class StoryMapController : MonoBehaviour
     {
         // The prototype's SVG viewBox the node coordinates are given in.
@@ -70,6 +72,15 @@ namespace Game.Client.Story
 
         public StoryBook Book => book;
         public StoryProgress Progress => progress;
+        public int CurrentChapter => currentChapter;
+
+        // Asked before a chapter's node map is shown; returning true means something else (the
+        // walkable map) shows that chapter and the node map stays as it is.
+        public Func<int, bool> ChapterOpening;
+        // The map was redrawn: progress or the chapter shown may have changed.
+        public event Action Refreshed;
+        // A stage reached its end. firstClear: its clear was just recorded (false for a replay).
+        public event Action<StoryRun, bool> StageFinished;
 
         private void Awake()
         {
@@ -145,8 +156,10 @@ namespace Game.Client.Story
                 RenderMap();
         }
 
-        private void ShowChapter(int ch)
+        public void ShowChapter(int ch)
         {
+            if (ChapterOpening != null && ChapterOpening(ch))
+                return;
             currentChapter = ch;
             Refresh();
         }
@@ -174,6 +187,7 @@ namespace Game.Client.Story
             }
 
             RenderMap();
+            Refreshed?.Invoke();
         }
 
         private void RenderMap()
@@ -313,7 +327,7 @@ namespace Game.Client.Story
             PlayStage(stageIndex);
         }
 
-        private void PlayStage(int stageIndex)
+        public void PlayStage(int stageIndex)
         {
             if (stageIndex < 0 || !StoryProgressRules.CanPlay(book, progress, stageIndex))
                 return;
@@ -326,12 +340,14 @@ namespace Game.Client.Story
         // stage early keeps nothing, and seeing a cleared stage again changes nothing.
         private void OnStageFinished(StoryRun run)
         {
-            if (StoryProgressRules.IsFirstClear(book, progress, run.StageIndex))
+            bool firstClear = StoryProgressRules.IsFirstClear(book, progress, run.StageIndex);
+            if (firstClear)
             {
                 progress = StoryProgressRules.RecordFinished(book, progress, run.Result);
                 StoryProgressStore.Save(progress);
                 currentChapter = StoryProgressRules.CurrentChapter(book, progress);
                 ShowToast($"{run.Stage.id} 클리어");
+                StageFinished?.Invoke(run, true);
 
                 // The final choice leads straight into its ending.
                 if (run.Stage.HasFinalChoice)
@@ -344,6 +360,10 @@ namespace Game.Client.Story
                         return;
                     }
                 }
+            }
+            else
+            {
+                StageFinished?.Invoke(run, false);
             }
             Refresh();
         }
