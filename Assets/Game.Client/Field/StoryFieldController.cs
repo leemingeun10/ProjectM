@@ -102,6 +102,7 @@ namespace Game.Client.Field
             map.Refreshed -= OnRefreshed;
             map.StageFinished -= OnStageFinished;
             input.Tapped -= OnTapped;
+            CancelPassing();
             Show(false);
         }
 
@@ -159,6 +160,7 @@ namespace Game.Client.Field
                 OnWorldBuilt();
             }
 
+            CancelPassing();
             fieldMode = true;
             fieldChapter = ch;
             cleared = -1;
@@ -228,7 +230,7 @@ namespace Game.Client.Field
 
         private void OnTapped(Vector2 screen)
         {
-            if (!shown || walker == null)
+            if (!shown || walker == null || IsBlocked)
                 return;
             if (!cameraRig.ScreenToFloor(screen, fieldMap, out Vector2 point))
                 return;
@@ -254,6 +256,7 @@ namespace Game.Client.Field
             world.Render(cameraRig.Camera);
             HoldLook();
             OnFieldUpdate(dt, protagonist);
+            CheckPortal();
         }
 
         // The protagonist's place in the map's frame.

@@ -31,7 +31,7 @@ namespace Game.Client.Field
         public FieldMarkers Markers => markers;
         public FieldTarget InReach => inReach;
 
-        private bool IsBlocked => hud != null && hud.IsModalOpen;
+        private bool IsBlocked => (hud != null && hud.IsModalOpen) || passing != null;
 
         private void OnHudBuilt()
         {
@@ -142,7 +142,7 @@ namespace Game.Client.Field
         {
             if (actor == null || actorTarget == null)
                 return;
-            Vector2 at = actorTarget.Position;
+            Vector2 at = actorTarget.ActorPosition;
             if (walker != null)
             {
                 Vector2 to = walker.Position - at;
@@ -182,6 +182,8 @@ namespace Game.Client.Field
         private void OnProgressSynced(bool instantly)
         {
             markers.SetCleared(cleared);
+            // The appearance follows the story (2-1 puts on the chapter-2 look).
+            EnsureHero();
             RefreshActor();
             RefreshHeader();
         }
@@ -259,7 +261,8 @@ namespace Game.Client.Field
             bool tagged = false;
             if (current != null)
             {
-                var head = new Vector3(current.Position.x, FieldRules.HeightAt(fieldMap, current.Position.x, current.Position.y) + 2.5f * current.Scale, current.Position.y);
+                Vector2 stand = current.ActorPosition;
+                var head = new Vector3(stand.x, FieldRules.HeightAt(fieldMap, stand.x, stand.y) + 2.5f * current.Scale, stand.y);
                 Vector3 screen = cameraRig.Camera.WorldToScreenPoint(world.Transform.TransformPoint(head));
                 if (screen.z > 0f)
                 {

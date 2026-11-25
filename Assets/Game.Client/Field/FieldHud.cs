@@ -31,6 +31,8 @@ namespace Game.Client.Field
         private Action noticePrimary;
         private readonly RectTransform stickRing, stickKnob;
         private readonly RectTransform tag;
+        // Black over everything, for the way through a door.
+        private readonly CanvasGroup fade;
         private readonly Text tagText;
 
         public event Action ExitClicked;
@@ -153,6 +155,20 @@ namespace Game.Client.Field
             ((RectTransform)secondary.transform).pivot = new Vector2(0.5f, 0f);
             secondary.onClick.AddListener(HideNotice);
             notice.SetActive(false);
+
+            RectTransform black = Panel("Fade", root, Color.black, true);
+            Stretch(black, 0f, 0f);
+            fade = black.gameObject.AddComponent<CanvasGroup>();
+            SetFade(0f);
+        }
+
+        // 0 clear .. 1 black. While any black shows it also takes every touch.
+        public void SetFade(float alpha)
+        {
+            fade.alpha = alpha;
+            fade.blocksRaycasts = alpha > 0f;
+            if (fade.gameObject.activeSelf != alpha > 0f)
+                fade.gameObject.SetActive(alpha > 0f);
         }
 
         public void SetHeader(string title, string goal, string count)
