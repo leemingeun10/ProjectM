@@ -106,6 +106,9 @@ namespace Game.Client.Field
         public Vector2? After;
         // The stage's mood ("밤", "눈" ...). Written down for later; the map does not show it yet.
         public string Mood = string.Empty;
+        // Where the person stands, from the place's mark, when it is not on the mark itself (노팔
+        // behind his cell's bars while the mark is on the corridor side).
+        public Vector2 ActorOffset;
 
         public FieldTarget(int stage, float x, float z, FieldActorModel model, Color tint, float scale = 1f)
         {
@@ -114,6 +117,8 @@ namespace Game.Client.Field
 
         public FieldTarget MovesTo(float x, float z) { After = new Vector2(x, z); return this; }
         public FieldTarget WithMood(string mood) { Mood = mood; return this; }
+        public FieldTarget Behind(float dx, float dz) { ActorOffset = new Vector2(dx, dz); return this; }
+        public Vector2 ActorPosition => Position + ActorOffset;
     }
 
     public enum FieldSide
@@ -127,6 +132,10 @@ namespace Game.Client.Field
     public enum FieldBuildingKind
     {
         House,
+        // Long and low, plank walls, a row of doors: the 야곡 barracks.
+        Barracks,
+        // A hall on a raised base with a hipped roof: the instructor's hall at the head of the yard.
+        Hall,
         // Two storeys with a balcony rail: the 객점.
         Inn,
         // Low and open-fronted, with a counter: 왕가포자.
@@ -191,6 +200,25 @@ namespace Game.Client.Field
         Campfire,
         // Fish hung to dry on a pole.
         DryingRack,
+        // 야곡: a black-clad figure kneeling; a rack of practice weapons; a wooden practice dummy;
+        // a torch brazier on a stand; the board of thirteen ranked plaques (Size = length);
+        // the instructor's low stone platform.
+        Kneeler,
+        WeaponRack,
+        Dummy,
+        Brazier,
+        PlaqueBoard,
+        Platform,
+        // The jail: a row of iron bars and a partition between cells (Size = length), a
+        // bucket, a straw bed (flat), steps leading up out of it (walked onto).
+        Bars,
+        CellWall,
+        Bucket,
+        StrawBed,
+        Stairs,
+        // The jail's door in the cliff face, seen from the valley (nothing to bump into: the
+        // cliff already ends the floor there).
+        JailDoor,
         // A simple figure standing about (merchants, passers-by).
         Person,
     }
@@ -276,6 +304,15 @@ namespace Game.Client.Field
                 case FieldPropKind.NetRack: return FieldShape.Box(p.X, p.Z, 1.2f * s, 0.18f * s, p.Yaw, 1.7f * s);
                 case FieldPropKind.Laundry: return FieldShape.Box(p.X, p.Z, 1.5f * s, 0.12f * s, p.Yaw, 1.8f * s);
                 case FieldPropKind.DryingRack: return FieldShape.Box(p.X, p.Z, 1.1f * s, 0.15f * s, p.Yaw, 1.7f * s);
+                case FieldPropKind.Kneeler: return FieldShape.Circle(p.X, p.Z, 0.36f * s, 1.0f * s);
+                case FieldPropKind.WeaponRack: return FieldShape.Box(p.X, p.Z, 0.9f * s, 0.25f * s, p.Yaw, 1.8f * s);
+                case FieldPropKind.Dummy: return FieldShape.Circle(p.X, p.Z, 0.3f * s, 1.7f * s);
+                case FieldPropKind.Brazier: return FieldShape.Circle(p.X, p.Z, 0.32f * s, 1.5f * s);
+                case FieldPropKind.PlaqueBoard: return FieldShape.Box(p.X, p.Z, s * 0.5f, 0.22f, p.Yaw, 2.4f);
+                case FieldPropKind.Platform: return FieldShape.Box(p.X, p.Z, 2.6f * s, 1.3f * s, p.Yaw, 0.6f * s);
+                case FieldPropKind.Bars: return FieldShape.Box(p.X, p.Z, s * 0.5f, 0.1f, p.Yaw, 2.4f);
+                case FieldPropKind.CellWall: return FieldShape.Box(p.X, p.Z, s * 0.5f, 0.18f, p.Yaw, 2.4f);
+                case FieldPropKind.Bucket: return FieldShape.Circle(p.X, p.Z, 0.25f * s, 0.45f * s);
                 case FieldPropKind.LanternPost: return FieldShape.Circle(p.X, p.Z, 0.18f * s, 2.6f * s);
                 case FieldPropKind.SignPost: return FieldShape.Circle(p.X, p.Z, 0.16f * s, 2.2f * s);
                 case FieldPropKind.Bollard: return FieldShape.Circle(p.X, p.Z, 0.2f * s, 0.8f * s);
@@ -289,6 +326,36 @@ namespace Game.Client.Field
                 default: return FieldShape.Circle(p.X, p.Z, 0f, 0f);
             }
         }
+    }
+
+    // A way between two floors that do not touch (the valley and the jail under it): walking
+    // onto one end puts the protagonist at the other, behind a fade to black.
+    public sealed class FieldPortal
+    {
+        public readonly string Name;
+        // Usable once this many of the chapter's stages are cleared.
+        public readonly int OpenAfter;
+        // Outside: the spot that takes one in, and where one comes out.
+        public readonly Vector2 OutsideTrigger, OutsideArrival;
+        // Inside: the spot that takes one out, and where one comes in.
+        public readonly Vector2 InsideTrigger, InsideArrival;
+        // Degrees the protagonist faces on arriving inside and outside (0 = north).
+        public readonly float InsideFacing, OutsideFacing;
+
+        public FieldPortal(string name, int openAfter, Vector2 outsideTrigger, Vector2 outsideArrival, float outsideFacing,
+            Vector2 insideTrigger, Vector2 insideArrival, float insideFacing)
+        {
+            Name = name; OpenAfter = openAfter;
+            OutsideTrigger = outsideTrigger; OutsideArrival = outsideArrival; OutsideFacing = outsideFacing;
+            InsideTrigger = insideTrigger; InsideArrival = insideArrival; InsideFacing = insideFacing;
+        }
+    }
+
+    // What lies around a map: a river town on a bank (1장), or a valley between cliffs (2장).
+    public enum FieldSetting
+    {
+        RiverTown,
+        Valley,
     }
 
     // Sky and fog of a map.
@@ -308,6 +375,13 @@ namespace Game.Client.Field
         public FieldTarget[] Targets = Array.Empty<FieldTarget>();
         public FieldBuilding[] Buildings = Array.Empty<FieldBuilding>();
         public FieldProp[] Props = Array.Empty<FieldProp>();
+        public FieldPortal[] Portals = Array.Empty<FieldPortal>();
+        public FieldSetting Setting = FieldSetting.RiverTown;
+        // Valley maps: the cliff faces, as points (x, z) from south to north, west side and east side.
+        public Vector2[] WestCliff = Array.Empty<Vector2>();
+        public Vector2[] EastCliff = Array.Empty<Vector2>();
+        // Valley maps: a room cut out of the rock (the jail), drawn as a cutaway; the rect of rock it is in.
+        public Rect Cutaway;
         // Where the protagonist stands with nothing cleared.
         public Vector2 Start;
         public FieldLook Look;

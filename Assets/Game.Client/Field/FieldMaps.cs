@@ -13,8 +13,12 @@ namespace Game.Client.Field
         private static readonly Color GangDark = new Color(0.3f, 0.31f, 0.34f);
         private static readonly Color BossSlate = new Color(0.4f, 0.36f, 0.34f);
         private static readonly Color BlackCloth = new Color(0.2f, 0.2f, 0.22f);
+        private static readonly Color PhysicianGrey = new Color(0.64f, 0.66f, 0.64f);
+        private static readonly Color RivalBlack = new Color(0.27f, 0.27f, 0.3f);
+        private static readonly Color IronMask = new Color(0.42f, 0.43f, 0.46f);
+        private static readonly Color CadetBlack = new Color(0.24f, 0.25f, 0.28f);
 
-        public static IReadOnlyList<FieldMap> All { get; } = new[] { Chapter1() };
+        public static IReadOnlyList<FieldMap> All { get; } = new[] { Chapter1(), Chapter2() };
 
         // The map of a chapter, by its label ("1장"); null if it has none.
         public static FieldMap ForChapter(string chapterLabel)
@@ -244,6 +248,174 @@ namespace Game.Client.Field
             Add(FieldPropKind.LowWall, -5.15f, 12.2f, 90f, 3.4f);
             Add(FieldPropKind.Tree, -15.4f, 16.9f);
             Add(FieldPropKind.LowWall, -11.75f, -0.35f, 0f, 4.5f);
+            map.Props = p.ToArray();
+            return map;
+        }
+
+        // 2장, 야곡. A valley between cliffs where no sun reaches the floor. From the mouth in the
+        // south: the kneeling rows of the mouth (2-1), the barracks yard (2-3, and the jail's door
+        // in the west cliff), the training yard at the head (2-2, 2-5, 2-6, 2-7) under the
+        // instructor's hall. The jail (2-4) is a room in the rock, kept apart from the valley
+        // floor so nothing walks over anything: its door in the cliff takes one there.
+        //
+        //                 hall
+        //   ┌──────────────────────┐
+        //   │ C 연무장   plaques 단 │ 2-5, 2-7, 2-2, 2-6
+        //   │       ┌──────────────┘
+        //   │ B 숙소 │ barracks        2-3; jail door (west cliff)
+        //   └─┐   ┌─┘
+        //     │ A │ 어귀               2-1, start
+        //     └───┘
+        //   (south, apart)  D 뇌옥     2-4
+        public static FieldMap Chapter2()
+        {
+            var map = new FieldMap
+            {
+                ChapterLabel = "2장",
+                PlaceName = "야곡",
+                Setting = FieldSetting.Valley,
+                Start = new Vector2(0f, 1.2f),
+                Look = new FieldLook
+                {
+                    SkyTop = new Color(0.5f, 0.55f, 0.6f),
+                    SkyHorizon = new Color(0.76f, 0.78f, 0.78f),
+                    Fog = new Color(0.66f, 0.69f, 0.7f),
+                    FogStart = 22f,
+                    FogEnd = 100f,
+                },
+                WestCliff = new[] { new Vector2(-8.6f, -9f), new Vector2(-8.6f, 10.4f), new Vector2(-12f, 11.6f), new Vector2(-12f, 52f) },
+                EastCliff = new[] { new Vector2(8.6f, -9f), new Vector2(8.6f, 10.4f), new Vector2(12f, 11.6f), new Vector2(12f, 52f) },
+                Cutaway = Rect.MinMaxRect(-14f, -44f, 14f, -27f),
+            };
+
+            map.Zones = new[]
+            {
+                new FieldZone("A", "골짜기 어귀", 0,
+                    new FieldRect(-7.5f, 7.5f, 0f, 11f, FieldGround.Earth)),
+                new FieldZone("B", "숙소 마당", 1,
+                    new FieldRect(-11f, 6.5f, 11f, 23f, FieldGround.Earth)),
+                new FieldZone("C", "연무장", 1,
+                    new FieldRect(-11f, 6.5f, 23f, 28f, FieldGround.Paving),
+                    new FieldRect(-11f, 11f, 28f, 42f, FieldGround.Paving)),
+                new FieldZone("D", "지하 뇌옥", 3,
+                    new FieldRect(-8f, 8f, -40f, -37.4f, FieldGround.Paving)),
+            };
+
+            map.Gates = new[]
+            {
+                new FieldGate(1, -7.5f, 11f, 7.5f, 11f),
+                // The jail's barred door in the west cliff.
+                new FieldGate(3, -11f, 14.9f, -11f, 16.7f),
+            };
+
+            map.Portals = new[]
+            {
+                new FieldPortal("뇌옥", 3,
+                    new Vector2(-10.6f, 15.8f), new Vector2(-8.7f, 15.8f), 90f,
+                    new Vector2(-7.5f, -38.7f), new Vector2(-5.6f, -38.7f), 90f),
+            };
+
+            map.Targets = new[]
+            {
+                // 2-1 번호가 붙다: 묵야, at the end of the two kneeling rows.
+                new FieldTarget(1, 0f, 9.4f, FieldActorModel.Ronin, PhysicianGrey),
+                // 2-2 꼴찌: 칠호 in the yard, at night by the script.
+                new FieldTarget(2, -2.5f, 31f, FieldActorModel.BlackSwordsman, RivalBlack).WithMood("밤"),
+                // 2-3 지급복과 청록 천: the iron-masked instructor at the barracks.
+                new FieldTarget(3, 4.8f, 16.5f, FieldActorModel.BlackSwordsman, IronMask, 1.08f),
+                // 2-4 지하 뇌옥: 노팔 behind his cell's bars; the mark is on the corridor side. The stage
+                // leaves the protagonist in the corridor, by the bars.
+                new FieldTarget(4, 3f, -38.3f, FieldActorModel.Ronin, BeggarBrown, 0.96f).Behind(0f, 1.7f).MovesTo(1.4f, -38.6f),
+                // 2-5 번호로 불리는 아이들: 십이호 under the board of thirteen plaques.
+                new FieldTarget(5, -7.2f, 39.4f, FieldActorModel.BlackSwordsman, CadetBlack),
+                // 2-6 졸업 비무: 칠호, in snow by the script.
+                new FieldTarget(6, 3.2f, 33.2f, FieldActorModel.BlackSwordsman, RivalBlack).WithMood("눈"),
+                // 2-7 버릴 패: the instructor before his platform, in snow.
+                new FieldTarget(7, 0f, 37.6f, FieldActorModel.BlackSwordsman, IronMask, 1.12f).WithMood("눈"),
+            };
+
+            map.Buildings = new[]
+            {
+                // The barracks along the east cliff, its doors on the yard.
+                new FieldBuilding(FieldBuildingKind.Barracks, 9.5f, 16f, 4f, 9f, 2.4f, 1.1f, FieldSide.West, 21),
+                // The instructor's hall at the head of the yard: north of everything.
+                new FieldBuilding(FieldBuildingKind.Hall, 0f, 46.6f, 10f, 5f, 3.2f, 1.7f, FieldSide.South, 22),
+            };
+
+            var p = new List<FieldProp>();
+            void Add(FieldPropKind kind, float x, float z, float yaw = 0f, float size = 1f, int tone = 0)
+                => p.Add(new FieldProp(kind, x, z, yaw, size, tone));
+
+            // --- A: the mouth. Two rows of black-clad men kneeling, facing the aisle. ---
+            for (int i = 0; i < 4; i++)
+            {
+                float z = 3.6f + i * 1.4f;
+                Add(FieldPropKind.Kneeler, -2.4f, z, 90f, 1f, i);
+                Add(FieldPropKind.Kneeler, 2.4f, z, 270f, 1f, i + 2);
+            }
+            Add(FieldPropKind.Brazier, -5.6f, 2.2f);
+            Add(FieldPropKind.Brazier, 5.6f, 2.2f);
+            Add(FieldPropKind.Rock, -6.9f, 5.2f, 30f, 1.1f);
+            Add(FieldPropKind.Rock, 6.8f, 7.6f, 200f, 1.2f);
+            Add(FieldPropKind.Rock, -6.8f, 9.6f, 120f, 0.8f);
+            Add(FieldPropKind.Rock, 6.9f, 3.4f, 80f, 0.7f);
+            Add(FieldPropKind.SignPost, 5.2f, 0.6f);
+            Add(FieldPropKind.Bush, -6.6f, 0.8f, 0f, 0.8f);
+            Add(FieldPropKind.Puddle, 1.6f, 1.8f, 40f, 0.8f);
+            Add(FieldPropKind.Basket, -5.2f, 9.9f);
+
+            // --- B: the barracks yard; the jail's door in the west cliff between two braziers. ---
+            Add(FieldPropKind.JailDoor, -11.4f, 15.8f, 90f);
+            Add(FieldPropKind.Brazier, -10.1f, 13.5f);
+            Add(FieldPropKind.Brazier, -10.1f, 18.1f);
+            Add(FieldPropKind.Well, -3.4f, 19f);
+            Add(FieldPropKind.Bucket, -2f, 17.6f);
+            Add(FieldPropKind.Laundry, -0.8f, 22.2f, 0f, 1f, 4);
+            Add(FieldPropKind.Laundry, 3.6f, 22.2f, 0f, 1f, 1);
+            Add(FieldPropKind.Bench, 2.2f, 12.8f);
+            Add(FieldPropKind.Barrel, 6.0f, 12.0f);
+            Add(FieldPropKind.Barrel, 6.05f, 20.6f, 0f, 0.9f);
+            Add(FieldPropKind.Jar, 5.95f, 21.5f, 0f, 0.85f);
+            Add(FieldPropKind.Crate, -10.2f, 21.9f, 8f);
+            Add(FieldPropKind.Sacks, -8.6f, 22.1f);
+            Add(FieldPropKind.Woodpile, -6.2f, 12.1f);
+            Add(FieldPropKind.ChoppingBlock, -4.2f, 12.5f);
+            // Between the barracks and the yard, not walked.
+            Add(FieldPropKind.Woodpile, 9.4f, 23.4f, 0f, 0.9f);
+            Add(FieldPropKind.CrateStack, 8.2f, 25.8f, 10f);
+            Add(FieldPropKind.Barrel, 10.6f, 26.2f);
+            Add(FieldPropKind.Rock, 10.8f, 21.2f, 0f, 0.8f);
+
+            // --- C: the training yard. ---
+            Add(FieldPropKind.PlaqueBoard, -7.2f, 41.4f, 0f, 4.2f);
+            Add(FieldPropKind.Platform, 0f, 40.2f);
+            Add(FieldPropKind.Brazier, -3.6f, 40.5f);
+            Add(FieldPropKind.Brazier, 3.6f, 40.5f);
+            Add(FieldPropKind.Brazier, -10.2f, 28.8f);
+            Add(FieldPropKind.Brazier, 10.3f, 41.1f);
+            Add(FieldPropKind.WeaponRack, 10.4f, 31.2f, 270f);
+            Add(FieldPropKind.WeaponRack, 10.4f, 35.4f, 270f);
+            Add(FieldPropKind.WeaponRack, -10.4f, 33.4f, 90f);
+            Add(FieldPropKind.Dummy, 7.4f, 29.6f);
+            Add(FieldPropKind.Dummy, 8.2f, 38.2f, 20f);
+            Add(FieldPropKind.Dummy, -6.6f, 35.2f, -15f);
+            Add(FieldPropKind.Bench, -4.4f, 24.2f);
+            Add(FieldPropKind.Barrel, 5.95f, 24.1f, 0f, 0.9f);
+            Add(FieldPropKind.Bucket, 5.3f, 24.6f);
+
+            // --- D: the jail. A corridor along a row of barred cells; steps up at the west end. ---
+            Add(FieldPropKind.Stairs, -7.3f, -38.7f, 270f);
+            Add(FieldPropKind.Bars, 0.8f, -37.2f, 0f, 14.4f);
+            Add(FieldPropKind.CellWall, -2.4f, -35.6f, 90f, 3f);
+            Add(FieldPropKind.CellWall, 1.0f, -35.6f, 90f, 3f);
+            Add(FieldPropKind.CellWall, 5.0f, -35.6f, 90f, 3f);
+            Add(FieldPropKind.StrawBed, 3.6f, -35.2f, 90f);
+            Add(FieldPropKind.StrawBed, -0.6f, -35.1f, 90f);
+            Add(FieldPropKind.Bucket, -1.6f, -36.4f, 0f, 0.9f);
+            Add(FieldPropKind.Bucket, 4.4f, -36.5f, 0f, 0.9f);
+            Add(FieldPropKind.Brazier, 7.4f, -39.4f);
+            Add(FieldPropKind.Puddle, -2.8f, -39.2f, 20f, 0.6f);
+            Add(FieldPropKind.Jar, -4.8f, -36.2f, 0f, 0.8f);
             map.Props = p.ToArray();
             return map;
         }

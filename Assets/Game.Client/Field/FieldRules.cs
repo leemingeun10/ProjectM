@@ -53,6 +53,12 @@ namespace Game.Client.Field
         public const float FadedOpacity = 0.22f;
         public const float FadeRate = 4f;
 
+        // --- ways between floors that do not touch (2장: the jail) ---
+        // Coming this close to a way's end takes one through it.
+        public const float PortalRadius = 0.8f;
+        // Seconds the screen takes to go dark, and to come back, on the way through.
+        public const float PortalFadeSeconds = 0.3f;
+
         // --- start button (canvas units on the 1080 x 1920 canvas, from the bottom centre) ---
         public static readonly Vector2 ActionButtonPosition = new Vector2(0f, 300f);
         public static readonly Vector2 ActionButtonSize = new Vector2(520f, 150f);
@@ -97,6 +103,38 @@ namespace Game.Client.Field
         public static bool IsOpen(FieldZone zone, int cleared) => cleared >= zone.OpenAfter;
 
         public static bool IsOpen(FieldGate gate, int cleared) => cleared >= gate.OpenAfter;
+
+        public static bool IsOpen(FieldPortal portal, int cleared) => cleared >= portal.OpenAfter;
+
+        // The way through whose end the protagonist stands on, if any. inward: the end is the
+        // outside one (it takes them in). Shut ways take no one anywhere.
+        public static FieldPortal PortalAt(FieldMap map, Vector2 position, int cleared, out bool inward)
+        {
+            foreach (FieldPortal p in map.Portals)
+            {
+                if (!IsOpen(p, cleared))
+                    continue;
+                if (Vector2.Distance(position, p.OutsideTrigger) <= FieldTuning.PortalRadius)
+                {
+                    inward = true;
+                    return p;
+                }
+                if (Vector2.Distance(position, p.InsideTrigger) <= FieldTuning.PortalRadius)
+                {
+                    inward = false;
+                    return p;
+                }
+            }
+            inward = false;
+            return null;
+        }
+
+        // Where a way through leaves the protagonist, and which way they face.
+        public static Vector2 ArrivalOf(FieldPortal portal, bool inward, out float facing)
+        {
+            facing = inward ? portal.InsideFacing : portal.OutsideFacing;
+            return inward ? portal.InsideArrival : portal.OutsideArrival;
+        }
 
         public static FieldTargetState StateOf(FieldTarget target, int cleared)
             => target.Stage <= cleared ? FieldTargetState.Cleared
@@ -285,6 +323,19 @@ namespace Game.Client.Field
             if (!IsFree(map, map.Start, 0, FieldTuning.BodyRadius))
                 problems.Add("The start is not on open, free floor.");
 
+            foreach (FieldPortal p in map.Portals)
+            {
+                int open = p.OpenAfter;
+                if (!IsFree(map, p.OutsideArrival, open, FieldTuning.BodyRadius) || !IsFree(map, p.InsideArrival, open, FieldTuning.BodyRadius))
+                    problems.Add($"Way {p.Name}: one of its arrivals is not free floor.");
+                if (OpenZoneAt(map, p.OutsideTrigger, open) == null || OpenZoneAt(map, p.InsideTrigger, open) == null)
+                    problems.Add($"Way {p.Name}: one of its ends is not on open floor.");
+                // Arriving must not take one straight back.
+                if (Vector2.Distance(p.OutsideArrival, p.OutsideTrigger) <= FieldTuning.PortalRadius + 0.3f
+                    || Vector2.Distance(p.InsideArrival, p.InsideTrigger) <= FieldTuning.PortalRadius + 0.3f)
+                    problems.Add($"Way {p.Name}: an arrival is too close to an end.");
+            }
+
             // Every stage of the chapter has exactly one place.
             if (map.StageCount != stageCount)
                 problems.Add($"The map has {map.StageCount} targets for {stageCount} stages.");
@@ -368,12 +419,27 @@ namespace Game.Client.Field
                     return true;
                 for (int k = 0; k < rects.Count; k++)
                 {
-                    if (!reached[k] && Touch(rects[i], rects[k]))
+                    if (!reached[k] && (Touch(rects[i], rects[k]) || Linked(map, cleared, rects[i], rects[k])))
                     {
                         reached[k] = true;
                         queue.Enqueue(k);
                     }
                 }
+            }
+            return false;
+        }
+
+        // An open way through has one end on each floor.
+        private static bool Linked(FieldMap map, int cleared, FieldRect a, FieldRect b)
+        {
+            foreach (FieldPortal p in map.Portals)
+            {
+                if (!IsOpen(p, cleared))
+                    continue;
+                bool outA = a.Contains(p.OutsideTrigger.x, p.OutsideTrigger.y), inA = a.Contains(p.InsideTrigger.x, p.InsideTrigger.y);
+                bool outB = b.Contains(p.OutsideTrigger.x, p.OutsideTrigger.y), inB = b.Contains(p.InsideTrigger.x, p.InsideTrigger.y);
+                if ((outA && inB) || (inA && outB))
+                    return true;
             }
             return false;
         }
