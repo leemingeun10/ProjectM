@@ -184,6 +184,13 @@ namespace Game.Client.Field
         // Lying flat: nobody bumps into these.
         StrawMat,
         Puddle,
+        // A landing stage over the water; Size is its length.
+        Pier,
+        // Reeds at the water's edge and the ashes of a fire: walked through.
+        Reeds,
+        Campfire,
+        // Fish hung to dry on a pole.
+        DryingRack,
         // A simple figure standing about (merchants, passers-by).
         Person,
     }
@@ -268,6 +275,7 @@ namespace Game.Client.Field
                 case FieldPropKind.Boat: return FieldShape.Box(p.X, p.Z, 0.7f * s, 2.1f * s, p.Yaw, 0.6f * s);
                 case FieldPropKind.NetRack: return FieldShape.Box(p.X, p.Z, 1.2f * s, 0.18f * s, p.Yaw, 1.7f * s);
                 case FieldPropKind.Laundry: return FieldShape.Box(p.X, p.Z, 1.5f * s, 0.12f * s, p.Yaw, 1.8f * s);
+                case FieldPropKind.DryingRack: return FieldShape.Box(p.X, p.Z, 1.1f * s, 0.15f * s, p.Yaw, 1.7f * s);
                 case FieldPropKind.LanternPost: return FieldShape.Circle(p.X, p.Z, 0.18f * s, 2.6f * s);
                 case FieldPropKind.SignPost: return FieldShape.Circle(p.X, p.Z, 0.16f * s, 2.2f * s);
                 case FieldPropKind.Bollard: return FieldShape.Circle(p.X, p.Z, 0.2f * s, 0.8f * s);
@@ -306,6 +314,8 @@ namespace Game.Client.Field
         // z from which the river runs north (the builder draws water there); maps without water
         // leave it at +infinity.
         public float WaterFromZ = float.PositiveInfinity;
+        // How wide the river is; a bridge lands on the far bank.
+        public float RiverWidth = 38f;
 
         public int StageCount => Targets.Length;
 

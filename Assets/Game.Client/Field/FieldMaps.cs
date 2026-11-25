@@ -152,6 +152,15 @@ namespace Game.Client.Field
             Add(FieldPropKind.Puddle, 4.2f, 4.2f, 80f, 0.8f);
             Add(FieldPropKind.Tree, 10.4f, 1.2f, 0f, 0.9f);
             Add(FieldPropKind.Bush, 9.9f, 4.6f);
+            Add(FieldPropKind.Jar, 3.6f, 5.15f, 0f, 0.8f);
+            Add(FieldPropKind.Basket, -4.25f, 0.5f, 0f, 1f, 1);
+            Add(FieldPropKind.Bench, 3.6f, -1.1f, 10f);
+            Add(FieldPropKind.Crate, 8f, 0.55f, 20f, 0.9f);
+            Add(FieldPropKind.Barrel, 7.1f, 0.5f, 0f, 0.95f);
+            Add(FieldPropKind.Sacks, 0.4f, -1.2f);
+            Add(FieldPropKind.Cart, 5.2f, -1.6f, 100f);
+            Add(FieldPropKind.Bush, -6.5f, -1.3f);
+            Add(FieldPropKind.Rock, -3.4f, -1.5f);
             // --- the way up from the street to the bank ---
             Add(FieldPropKind.Crate, 4.05f, 6.3f, 12f);
             Add(FieldPropKind.Jar, 2.95f, 6.5f);
@@ -174,7 +183,32 @@ namespace Game.Client.Field
             Add(FieldPropKind.Bollard, 12.4f, 19.15f);
             Add(FieldPropKind.Basket, 13.3f, 18.4f);
             Add(FieldPropKind.Willow, 15.1f, 19.3f);
-            Add(FieldPropKind.Tree, 15f, 8f, 0f, 0.85f);
+            // 나루: the landing stage and the boats moored at it.
+            Add(FieldPropKind.Pier, 11.5f, 19.4f, 0f, 5.6f);
+            Add(FieldPropKind.Boat, 9.7f, 22.6f, 12f);
+            Add(FieldPropKind.Boat, 13.3f, 22.9f, -8f);
+            Add(FieldPropKind.Boat, 6.6f, 26.5f, 78f);
+            Add(FieldPropKind.Boat, 17.5f, 25f, 100f);
+            Add(FieldPropKind.Tree, 16.8f, 6.4f, 0f, 0.8f);
+            Add(FieldPropKind.Campfire, 11.3f, 10.6f);
+            Add(FieldPropKind.Jar, 12.2f, 10.2f, 0f, 0.8f);
+            Add(FieldPropKind.DryingRack, 11.8f, 18.55f);
+            Add(FieldPropKind.Basket, 10.45f, 18.4f, 0f, 1f, 1);
+            Add(FieldPropKind.Crate, 5.1f, 18.9f, -6f, 0.85f);
+            Add(FieldPropKind.Sacks, 13.35f, 17.5f);
+            Add(FieldPropKind.Rock, 6.4f, 19.15f, 40f, 0.8f);
+            Add(FieldPropKind.Rock, 13.5f, 19.2f, 110f, 0.7f);
+            Add(FieldPropKind.Reeds, 5.6f, 20f);
+            Add(FieldPropKind.Reeds, 7.2f, 20.15f);
+            Add(FieldPropKind.Reeds, 8.9f, 20.05f);
+            Add(FieldPropKind.Reeds, 14.4f, 20f);
+            Add(FieldPropKind.Reeds, 16.2f, 20.2f);
+            Add(FieldPropKind.Reeds, 18.4f, 20.1f);
+            Add(FieldPropKind.Reeds, -5f, 20.1f);
+            Add(FieldPropKind.Reeds, -7.4f, 20.2f);
+            Add(FieldPropKind.Reeds, -10.2f, 20.05f);
+            Add(FieldPropKind.Boat, -8f, 22.6f, 95f);
+            Add(FieldPropKind.Barrel, 13.5f, 16.6f, 0f, 0.9f);
             // --- between the shops and the bridge (not walked) ---
             Add(FieldPropKind.Bush, -3.5f, 11f);
             Add(FieldPropKind.Bush, -1f, 10.6f, 0f, 0.8f);
@@ -197,6 +231,10 @@ namespace Game.Client.Field
             Add(FieldPropKind.Crate, -10f, 7.6f, 5f);
             Add(FieldPropKind.Jar, -10f, 8.6f);
             Add(FieldPropKind.Sacks, -13.3f, 1f);
+            Add(FieldPropKind.Crate, -13.45f, 8.9f, 10f, 0.9f);
+            Add(FieldPropKind.Basket, -10.05f, 2.4f);
+            Add(FieldPropKind.Jar, -13.5f, 3.2f, 0f, 0.9f);
+            Add(FieldPropKind.Bush, -9.2f, 14.6f, 0f, 0.8f);
             Add(FieldPropKind.Puddle, -11.6f, 4.4f, 60f);
             Add(FieldPropKind.Basket, -8.8f, 10.95f);
             Add(FieldPropKind.Laundry, -7.5f, 13.1f);

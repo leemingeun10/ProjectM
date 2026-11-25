@@ -254,7 +254,7 @@ namespace Game.Tests
                 (new Vector2(-8f, 2f), new Vector2(7.6f, 3.2f)),         // past the well
                 (new Vector2(7.5f, 4f), new Vector2(-2.2f, 3.4f)),       // in front of the bench
                 (new Vector2(6f, 4.5f), new Vector2(-6.5f, 4.9f)),       // the inn's door, between the stalls
-                (new Vector2(0f, 4f), new Vector2(-3.4f, 0.6f)),         // behind the cart
+                (new Vector2(-6f, 2.5f), new Vector2(0f, 0.6f)),         // between the cart and the crates
                 (new Vector2(-12f, 1f), new Vector2(-13.3f, 12.4f)),     // past the chopping block, by the woodpile
                 (new Vector2(-12f, 3f), new Vector2(-6.6f, 12.4f)),      // the yard behind the inn
                 (new Vector2(10f, 12f), new Vector2(0.9f, 28.9f)),       // the far end of the bridge

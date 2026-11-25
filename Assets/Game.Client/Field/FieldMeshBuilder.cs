@@ -125,20 +125,65 @@ namespace Game.Client.Field
             }
         }
 
-        // A flat disc facing up.
-        public void Disc(Vector3 center, float radius, int sides, Color color)
+        // A flat disc facing up (or down).
+        public void Disc(Vector3 center, float radius, int sides, Color color, bool down = false)
         {
             Color32 col = color;
-            int c = Vertex(center, Vector3.up, col);
+            Vector3 n = down ? Vector3.down : Vector3.up;
+            int c = Vertex(center, n, col);
             for (int i = 0; i <= sides; i++)
             {
                 float a = 2f * Mathf.PI * i / sides;
-                Vertex(center + new Vector3(Mathf.Sin(a), 0f, Mathf.Cos(a)) * radius, Vector3.up, col);
+                Vertex(center + new Vector3(Mathf.Sin(a), 0f, Mathf.Cos(a)) * radius, n, col);
             }
             for (int i = 0; i < sides; i++)
             {
-                triangles.Add(c); triangles.Add(c + 1 + i); triangles.Add(c + 2 + i);
+                triangles.Add(c);
+                triangles.Add(down ? c + 2 + i : c + 1 + i);
+                triangles.Add(down ? c + 1 + i : c + 2 + i);
             }
+        }
+
+        // A round bar from one point to another (a log, a pole, a rail), capped at both ends.
+        public void Rod(Vector3 from, Vector3 to, float radius, int sides, Color color, Color capColor)
+        {
+            Vector3 axis = to - from;
+            float length = axis.magnitude;
+            if (length < 1e-4f)
+                return;
+            Matrix4x4 outer = Frame;
+            Frame = outer * Matrix4x4.TRS(from, Quaternion.FromToRotation(Vector3.up, axis / length), Vector3.one);
+            Cylinder(Vector3.zero, radius, length, sides, color, -1f, false);
+            Disc(new Vector3(0f, length, 0f), radius, sides, capColor);
+            Disc(Vector3.zero, radius, sides, capColor, true);
+            Frame = outer;
+        }
+
+        // A quad whose colour runs from the edge a-b to the edge c-d (mist, a mountain's foot).
+        public void GradientQuad(Vector3 a, Vector3 b, Vector3 c, Vector3 d, Color ab, Color cd)
+        {
+            Vector3 n = Vector3.Cross(b - a, c - a).normalized;
+            int i = Vertex(a, n, ab);
+            Vertex(b, n, ab);
+            Vertex(c, n, cd);
+            Vertex(d, n, cd);
+            triangles.Add(i); triangles.Add(i + 1); triangles.Add(i + 2);
+            triangles.Add(i); triangles.Add(i + 2); triangles.Add(i + 3);
+        }
+
+        // Seen from both sides (cloth, a boat's planks).
+        public void QuadTwoSided(Vector3 a, Vector3 b, Vector3 c, Vector3 d, Color color)
+        {
+            Quad(a, b, c, d, color);
+            Quad(d, c, b, a, color);
+        }
+
+        // Moves into a frame placed inside the current one; returns the frame to put back after.
+        public Matrix4x4 Enter(Vector3 position, Quaternion rotation)
+        {
+            Matrix4x4 outer = Frame;
+            Frame = outer * Matrix4x4.TRS(position, rotation, Vector3.one);
+            return outer;
         }
 
         // A flat ring facing up; the outer edge can take another colour (alpha 0 for a soft edge).

@@ -9,7 +9,7 @@ namespace Game.Client.Field
     // (nothing here touches the battle's set, camera or fighters). The map's (x, z) are this
     // rig's local x and z.
     //
-    // Static pieces are merged into a few meshes that share one material. Each building keeps a
+    // Static pieces are merged into a few meshes per zone that share one material. Each building keeps a
     // mesh and a material of its own so it alone can be drawn see-through when it hides the
     // protagonist; each gate is its own object so it can sink away when its zone opens.
     public sealed class FieldWorld : IDisposable
@@ -17,12 +17,21 @@ namespace Game.Client.Field
         public static readonly Vector3 Origin = new Vector3(-700f, 0f, 500f);
         private const float GateSinkSeconds = 0.9f;
         private const float GateSinkDepth = 1.5f;
+        // The river's surface, below the banks.
+        public const float WaterLevel = -0.5f;
         private static readonly int FadeId = Shader.PropertyToID("_Fade");
 
         private sealed class BuildingView
         {
             public Material Material;
             public float Opacity = 1f;
+        }
+
+        private sealed class PersonView
+        {
+            public Transform Transform;
+            public float Yaw;
+            public float Phase;
         }
 
         private sealed class GateView
@@ -37,6 +46,12 @@ namespace Game.Client.Field
         public readonly FieldMap Map;
         public readonly GameObject Root;
         private readonly Material lit;
+        // See-through bits: steam, strokes on the water.
+        private readonly Material soft;
+        private readonly List<PersonView> people = new List<PersonView>();
+        private readonly Dictionary<int, Mesh> personMeshes = new Dictionary<int, Mesh>();
+        private readonly Dictionary<int, int> personTriangles = new Dictionary<int, int>();
+        private float time;
         private readonly List<BuildingView> buildings = new List<BuildingView>();
         private readonly List<GateView> gates = new List<GateView>();
         private readonly List<UnityEngine.Object> owned = new List<UnityEngine.Object>();
@@ -48,7 +63,7 @@ namespace Game.Client.Field
         public Material LitMaterial => lit;
         public int TriangleCount { get; private set; }
 
-        public FieldWorld(FieldMap map, Shader litShader)
+        public FieldWorld(FieldMap map, Shader litShader, Shader glowShader)
         {
             Map = map;
             Root = new GameObject($"FieldWorld {map.ChapterLabel}");
@@ -56,6 +71,7 @@ namespace Game.Client.Field
 
             lit = Own(new Material(litShader) { name = "FieldLit", enableInstancing = true });
             lit.SetTexture("_Detail", Own(DetailTexture()));
+            soft = Own(new Material(glowShader) { name = "FieldSoft" });
 
             Build();
         }
@@ -63,22 +79,55 @@ namespace Game.Client.Field
         private void Build()
         {
             var m = new FieldMeshBuilder();
-            foreach (FieldZone zone in Map.Zones)
-            {
-                foreach (FieldRect r in zone.Rects)
-                    FieldKit.Floor(m, r);
-            }
-            AddMesh("Ground", m, lit, castShadows: false);
+            var overlay = new FieldMeshBuilder();
 
-            m.Clear();
+            FieldKit.Terrain(m, overlay, Map);
+            AddMesh("Terrain", m, lit, castShadows: false);
+
+            // Floors zone by zone; a zone with a ramp up to a raised deck gets its bridge.
+            for (int i = 0; i < Map.Zones.Length; i++)
+            {
+                FieldZone zone = Map.Zones[i];
+                m.Clear();
+                FieldRect ramp = null, deck = null;
+                for (int k = 0; k < zone.Rects.Length; k++)
+                {
+                    FieldRect r = zone.Rects[k];
+                    FieldKit.Floor(m, r, i * 10 + k);
+                    if (r.IsSlope)
+                        ramp = r;
+                    else if (r.Y0 > 0.5f)
+                        deck = r;
+                }
+                AddMesh($"Floor {zone.Id}", m, lit, castShadows: false);
+                if (ramp != null && deck != null)
+                {
+                    m.Clear();
+                    FieldKit.Bridge(m, ramp, deck, Map.WaterFromZ + Map.RiverWidth + 1.5f, WaterLevel);
+                    AddMesh($"Bridge {zone.Id}", m, lit, castShadows: true);
+                }
+            }
+
+            // Props merged per zone (each goes with the zone it stands in or nearest to), so a
+            // zone off screen is one mesh to cull. People stand apart: they move a little.
+            var perZone = new FieldMeshBuilder[Map.Zones.Length];
+            for (int i = 0; i < perZone.Length; i++)
+                perZone[i] = new FieldMeshBuilder();
             foreach (FieldProp p in Map.Props)
-                FieldKit.Prop(m, p, FieldRules.HeightAt(Map, p.X, p.Z));
-            AddMesh("Props", m, lit, castShadows: true);
+            {
+                float y = p.Kind == FieldPropKind.Boat && p.Z > Map.WaterFromZ + 0.5f ? WaterLevel - 0.1f : FieldRules.HeightAt(Map, p.X, p.Z);
+                if (p.Kind == FieldPropKind.Person)
+                    AddPerson(p, y);
+                else
+                    FieldKit.Prop(perZone[NearestZone(p.X, p.Z)], overlay, p, y);
+            }
+            for (int i = 0; i < perZone.Length; i++)
+                AddMesh($"Props {Map.Zones[i].Id}", perZone[i], lit, castShadows: true);
 
             foreach (FieldBuilding b in Map.Buildings)
             {
                 m.Clear();
-                FieldKit.Building(m, b, FieldRules.HeightAt(Map, b.X, b.Z));
+                FieldKit.Building(m, overlay, b, FieldRules.HeightAt(Map, b.X, b.Z));
                 var view = new BuildingView { Material = Own(new Material(lit) { name = $"FieldLit {b.Kind}" }) };
                 AddMesh($"Building {b.Kind} {b.Seed}", m, view.Material, castShadows: true);
                 buildings.Add(view);
@@ -97,6 +146,50 @@ namespace Game.Client.Field
                 go.transform.localRotation = Quaternion.Euler(0f, Mathf.Atan2(span.x, span.y) * Mathf.Rad2Deg - 90f, 0f);
                 gates.Add(new GateView { Gate = gate, Object = go, Height = height });
             }
+
+            AddMesh("Overlay", overlay, soft, castShadows: false);
+        }
+
+        private int NearestZone(float x, float z)
+        {
+            int best = 0;
+            float bestDistance = float.MaxValue;
+            for (int i = 0; i < Map.Zones.Length; i++)
+            {
+                foreach (FieldRect r in Map.Zones[i].Rects)
+                {
+                    Vector2 c = r.Clamp(x, z);
+                    float d = (c.x - x) * (c.x - x) + (c.y - z) * (c.y - z);
+                    if (d < bestDistance)
+                    {
+                        bestDistance = d;
+                        best = i;
+                    }
+                }
+            }
+            return best;
+        }
+
+        // One mesh per look of person, shared by everyone who wears it.
+        private void AddPerson(FieldProp p, float y)
+        {
+            if (!personMeshes.TryGetValue(p.Tone, out Mesh mesh))
+            {
+                var builder = new FieldMeshBuilder();
+                FieldKit.Person(builder, p.Tone);
+                mesh = Own(builder.ToMesh($"Person {p.Tone}"));
+                personMeshes[p.Tone] = mesh;
+                personTriangles[p.Tone] = builder.TriangleCount;
+            }
+            var go = new GameObject($"Person {people.Count}");
+            go.transform.SetParent(Root.transform, false);
+            go.transform.localPosition = new Vector3(p.X, y, p.Z);
+            go.transform.localRotation = Quaternion.Euler(0f, p.Yaw, 0f);
+            go.transform.localScale = Vector3.one * p.Size;
+            go.AddComponent<MeshFilter>().sharedMesh = mesh;
+            go.AddComponent<MeshRenderer>().sharedMaterial = lit;
+            TriangleCount += personTriangles[p.Tone];
+            people.Add(new PersonView { Transform = go.transform, Yaw = p.Yaw, Phase = people.Count * 1.7f });
         }
 
         private GameObject AddMesh(string name, FieldMeshBuilder builder, Material material, bool castShadows)
@@ -151,6 +244,14 @@ namespace Game.Client.Field
                     gate.Sunk = Mathf.MoveTowards(gate.Sunk, 1f, deltaTime / GateSinkSeconds);
                     PlaceGate(gate);
                 }
+            }
+
+            // People standing about shift their weight and look around a little.
+            time += deltaTime;
+            foreach (PersonView person in people)
+            {
+                float sway = Mathf.Sin(time * 0.7f + person.Phase);
+                person.Transform.localRotation = Quaternion.Euler(Mathf.Sin(time * 1.3f + person.Phase) * 1.5f, person.Yaw + sway * 9f, 0f);
             }
 
             FieldOcclusion.Hiding(Map, cameraLocal, protagonistLocal, hiding);

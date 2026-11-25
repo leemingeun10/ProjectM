@@ -7,8 +7,8 @@ Shader "Game/FieldLit"
     Properties
     {
         _Detail ("Detail (grey, 0.5 = neutral)", 2D) = "gray" {}
-        _DetailScale ("Detail tiles per metre", Float) = 0.3
-        _DetailStrength ("Detail strength", Range(0, 1)) = 0.45
+        _DetailScale ("Detail tiles per metre", Float) = 0.22
+        _DetailStrength ("Detail strength", Range(0, 1)) = 0.24
         _Shade ("Shade colour", Color) = (0.56, 0.59, 0.64, 1)
         _Fade ("Opacity (dithered)", Range(0, 1)) = 1
     }

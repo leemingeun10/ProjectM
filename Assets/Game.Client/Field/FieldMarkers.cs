@@ -32,7 +32,7 @@ namespace Game.Client.Field
             m.Ring(new Vector3(0f, 0.04f, 0f), 0.78f, 0.98f, 32, jade, jade);
             m.Ring(new Vector3(0f, 0.035f, 0f), 0.98f, 1.5f, 32, Alpha(jade, 0.35f), Alpha(jade, 0f));
             m.Ring(new Vector3(0f, 0.035f, 0f), 0.4f, 0.78f, 32, Alpha(jade, 0f), Alpha(jade, 0.3f));
-            m.Tube(new Vector3(0f, 0.05f, 0f), 0.62f, 0.5f, 7f, 20, Alpha(jade, 0.34f), Alpha(jade, 0f));
+            m.Tube(new Vector3(0f, 0.05f, 0f), 0.62f, 0.5f, 7f, 20, Alpha(jade, 0.2f), Alpha(jade, 0f));
             Mesh currentMesh = Own(m.ToMesh("FieldMarkCurrent"));
 
             m.Clear();

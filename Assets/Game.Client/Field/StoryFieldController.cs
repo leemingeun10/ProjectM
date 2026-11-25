@@ -152,7 +152,7 @@ namespace Game.Client.Field
             {
                 DisposeWorld();
                 fieldMap = wanted;
-                world = new FieldWorld(wanted, litShader);
+                world = new FieldWorld(wanted, litShader, glowShader);
                 world.SetActive(false);
                 nav = new FieldNavigation(wanted, world.ToWorld);
                 cameraRig = new FieldCameraRig(world.Transform);
