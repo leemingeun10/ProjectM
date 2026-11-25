@@ -246,7 +246,8 @@ namespace Game.Client.Field
                 return;
 
             float dt = Time.deltaTime;
-            walker.Step(dt, input.Direction);
+            // A list or a card over the map: the walk waits.
+            walker.Step(dt, IsBlocked ? Vector2.zero : input.Direction);
             Vector3 protagonist = ProtagonistLocal();
             cameraRig.Follow(protagonist, dt);
             world.Tick(dt, cameraRig.Position, protagonist);
@@ -373,6 +374,7 @@ namespace Game.Client.Field
             touch.transform.SetParent(hudRoot, false);
             Stretch((RectTransform)touch.transform);
             input = touch.AddComponent<FieldTouchInput>();
+            OnHudBuilt();
             go.SetActive(false);
         }
 

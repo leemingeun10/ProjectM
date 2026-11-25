@@ -105,6 +105,26 @@ namespace Game.Client.Field
                 Disc(baseCenter + Vector3.up * height, topRadius, sides, color);
         }
 
+        // An open tube standing on baseCenter whose colour runs from the bottom to the top (a beam
+        // of light fading upward). Seen from both sides by shaders that do not cull.
+        public void Tube(Vector3 baseCenter, float radius, float topRadius, float height, int sides, Color bottom, Color top)
+        {
+            int first = vertices.Count;
+            for (int i = 0; i <= sides; i++)
+            {
+                float a = 2f * Mathf.PI * i / sides;
+                var dir = new Vector3(Mathf.Sin(a), 0f, Mathf.Cos(a));
+                Vertex(baseCenter + dir * radius, dir, bottom);
+                Vertex(baseCenter + dir * topRadius + Vector3.up * height, dir, top);
+            }
+            for (int i = 0; i < sides; i++)
+            {
+                int a = first + i * 2;
+                triangles.Add(a); triangles.Add(a + 3); triangles.Add(a + 1);
+                triangles.Add(a); triangles.Add(a + 2); triangles.Add(a + 3);
+            }
+        }
+
         // A flat disc facing up.
         public void Disc(Vector3 center, float radius, int sides, Color color)
         {
