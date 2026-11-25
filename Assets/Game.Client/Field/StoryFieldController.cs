@@ -251,6 +251,7 @@ namespace Game.Client.Field
             Vector3 protagonist = ProtagonistLocal();
             cameraRig.Follow(protagonist, dt);
             world.Tick(dt, cameraRig.Position, protagonist);
+            world.Render(cameraRig.Camera);
             HoldLook();
             OnFieldUpdate(dt, protagonist);
         }

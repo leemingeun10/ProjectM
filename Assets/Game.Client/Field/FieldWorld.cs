@@ -52,6 +52,10 @@ namespace Game.Client.Field
         private readonly Dictionary<int, Mesh> personMeshes = new Dictionary<int, Mesh>();
         private readonly Dictionary<int, int> personTriangles = new Dictionary<int, int>();
         private float time;
+        private readonly Shader glowShader;
+        private FieldBackdrop backdrop;
+
+        public FieldBackdrop Backdrop => backdrop;
         private readonly List<BuildingView> buildings = new List<BuildingView>();
         private readonly List<GateView> gates = new List<GateView>();
         private readonly List<UnityEngine.Object> owned = new List<UnityEngine.Object>();
@@ -72,6 +76,7 @@ namespace Game.Client.Field
             lit = Own(new Material(litShader) { name = "FieldLit", enableInstancing = true });
             lit.SetTexture("_Detail", Own(DetailTexture()));
             soft = Own(new Material(glowShader) { name = "FieldSoft" });
+            this.glowShader = glowShader;
 
             Build();
         }
@@ -148,7 +153,13 @@ namespace Game.Client.Field
             }
 
             AddMesh("Overlay", overlay, soft, castShadows: false);
+
+            backdrop = new FieldBackdrop(Map, Root.transform, lit, glowShader);
+            TriangleCount += backdrop.TriangleCount;
         }
+
+        // Draws what is instanced (the neighbouring houses and trees) for the map's camera.
+        public void Render(Camera camera) => backdrop.Render(camera);
 
         private int NearestZone(float x, float z)
         {
@@ -313,6 +324,7 @@ namespace Game.Client.Field
 
         public void Dispose()
         {
+            backdrop?.Dispose();
             if (Root != null)
                 Destroy(Root);
             foreach (UnityEngine.Object item in owned)
