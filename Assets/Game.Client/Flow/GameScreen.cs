@@ -11,11 +11,13 @@ namespace Game.Client.Flow
         Training,
         // 비무: PvP lobby.
         Sparring,
-        // Battle replay, entered from Training or Sparring.
+        // Battle replay, entered from Training, Sparring or the story.
         Battle,
         // 캐릭터: the character screen (stats, appearance and the once-a-day 외공/내공 training).
         Cultivation,
         // 스토리: the story map and its stages (new values go at the end only; buttons store the number).
         Story,
+        // 스토리 tab: the chapter list with progress; a chapter opens its map on the Story screen.
+        StoryChapters,
     }
 }
