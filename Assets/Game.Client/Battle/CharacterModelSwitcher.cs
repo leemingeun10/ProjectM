@@ -42,6 +42,8 @@ namespace Game.Client.Battle
         [Tooltip("The blade (with the trail tip) under the built-in model's right hand.")]
         [SerializeField] private Transform sword;
         [SerializeField] private List<LookModel> models = new List<LookModel>();
+        [Tooltip("Not drawn on the 무공 제작 screen (the opponent: the player draws alone there).")]
+        [SerializeField] private bool hiddenOnWorkshop;
 
         private CharacterMotionPlayer motionPlayer;
         private Animator builtInAnimator;
@@ -84,6 +86,15 @@ namespace Game.Client.Battle
         {
             if (screen != GameScreen.Battle)
                 Apply(EnemyLooks.Workshop);
+            SetHidden(hiddenOnWorkshop && screen == GameScreen.Workshop);
+        }
+
+        // Hides every renderer of the fighter (model, sword, trail) without touching which ones are
+        // enabled, so the built-in / prefab switch above is left as it is.
+        private void SetHidden(bool hidden)
+        {
+            foreach (Renderer renderer in GetComponentsInChildren<Renderer>(true))
+                renderer.forceRenderingOff = hidden;
         }
 
         public void Apply(EnemyLook look)

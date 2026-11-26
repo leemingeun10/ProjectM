@@ -3612,7 +3612,7 @@ RectTransform:
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 1, y: 1}
   m_AnchoredPosition: {x: 0, y: -12}
-  m_SizeDelta: {x: -40, y: 380}
+  m_SizeDelta: {x: -40, y: 348}
   m_Pivot: {x: 0.5, y: 1}
 --- !u!114 &289036721
 MonoBehaviour:
@@ -3629,10 +3629,10 @@ MonoBehaviour:
   m_Padding:
     m_Left: 20
     m_Right: 20
-    m_Top: 20
-    m_Bottom: 20
+    m_Top: 14
+    m_Bottom: 14
   m_ChildAlignment: 1
-  m_Spacing: 10
+  m_Spacing: 8
   m_ChildForceExpandWidth: 0
   m_ChildForceExpandHeight: 0
   m_ChildControlWidth: 0
@@ -7374,6 +7374,7 @@ MonoBehaviour:
     prefab: {fileID: 4364788607745936191, guid: 9d336fc58dca5754b975f1df16c792df, type: 3}
     heightOffset: 0.023
     controller: {fileID: 22100000, guid: 2cdbab1057a92d541b2edc096618c888, type: 2}
+  hiddenOnWorkshop: 1
 --- !u!1 &607528701
 GameObject:
   m_ObjectHideFlags: 0
@@ -19883,7 +19884,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: 0}
+  m_AnchoredPosition: {x: 0, y: -7}
   m_SizeDelta: {x: 300, y: 300}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1490642018
@@ -22967,7 +22968,7 @@ RectTransform:
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
   m_AnchoredPosition: {x: 540, y: -60}
-  m_SizeDelta: {x: 600, y: 80}
+  m_SizeDelta: {x: 600, y: 64}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!1 &1819839686
 GameObject:
