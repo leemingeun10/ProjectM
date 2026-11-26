@@ -1,0 +1,147 @@
+using Game.Client.Audio;
+
+namespace Game.Editor.Sound
+{
+    // The generation plan (Docs/Sound/SoundList.md shows the same table): 18 takes of
+    // ElevenLabs Sound Effects V3 (1-10 s each through the generator tool), most of them a batch of
+    // short sounds with silence between, cut into pieces afterwards. A piece can fill several IDs
+    // (shared clip, varied in pitch and volume on every play). Order = priority: battle, UI,
+    // the map, workshop / 단련 / 비무, ambience, cuts.
+    public static class SoundGenerationPlan
+    {
+        public const string ModelId = "elevenlabs-sound-effects-v3";
+        public const int Budget = 20;
+        public const string GeneratedFolder = "Assets/Audio/Generated";
+
+        public const string Steel = " Real steel swords only, no electronic, synth or sci-fi metal sounds. Mid-range, dry, close; any blade ring is cut short, never shrill.";
+        public const string Natural = " Real acoustic sounds only (Korean traditional instruments, ink, paper, wood, nature), no electronic or synth sounds. Mid-range, dry, close.";
+
+        public readonly struct Piece
+        {
+            // Which sounding stretch of the take (0 = first); -1 = the whole take, ends trimmed.
+            public readonly int Index;
+            public readonly string[] Ids;
+            public readonly float Volume;
+            public readonly float PitchJitter;
+
+            public Piece(int index, float volume, float pitchJitter, params string[] ids)
+            {
+                Index = index;
+                Volume = volume;
+                PitchJitter = pitchJitter;
+                Ids = ids;
+            }
+        }
+
+        public readonly struct Take
+        {
+            public readonly int Number;
+            public readonly string Prompt;
+            public readonly float Seconds;
+            public readonly bool Loop;
+            // How many sounding pieces the prompt asks for (checked after cutting).
+            public readonly int Expected;
+            public readonly Piece[] Pieces;
+
+            public Take(int number, string prompt, float seconds, bool loop, int expected, params Piece[] pieces)
+            {
+                Number = number;
+                Prompt = prompt;
+                Seconds = seconds;
+                Loop = loop;
+                Expected = expected;
+                Pieces = pieces;
+            }
+
+            public string FileName => $"take{Number:00}";
+        }
+
+        // Volumes in the bank (the files themselves are levelled to one loudness): effects 0.8,
+        // UI 0.45 (heard often), ambience 0.35, battle hits 0.9.
+        public static readonly Take[] Takes =
+        {
+            new Take(1, "Five separate sword combat sounds with 0.6 seconds of silence between each: 1) a steel blade slicing through the air and cutting into cloth, 2) a short sharp sword thrust piercing in, 3) two steel blades clashing head-on with a short ring, 4) a parry that deflects a blade then a quick return slash, two beats, 5) one steel blade grazing and scraping along another." + Steel,
+                10f, false, 5,
+                new Piece(0, 0.9f, 0.06f, SoundIds.BattleHitSlash),
+                new Piece(1, 0.9f, 0.06f, SoundIds.BattleHitThrust),
+                new Piece(2, 0.85f, 0.05f, SoundIds.BattleGuard),
+                new Piece(3, 0.9f, 0.04f, SoundIds.BattleCounter),
+                new Piece(4, 0.75f, 0.06f, SoundIds.BattleLinesTouch)),
+            new Take(2, "Three separate sounds with 0.6 seconds of silence between each: 1) a swordsman shifting his grip on a sword hilt, leather creak and a low single drum hit, 2) a fast ink brush swept across hanji paper, 3) a heavy wooden seal stamped onto paper." + Natural,
+                5f, false, 3,
+                new Piece(0, 0.8f, 0.04f, SoundIds.BattleTurnStart),
+                new Piece(1, 0.7f, 0.08f, SoundIds.BattleStrokeDrawn),
+                new Piece(2, 0.85f, 0.03f, SoundIds.BattleVerdict)),
+            new Take(3, "Two separate sounds with one second of silence between: 1) a sword slid firmly into its wooden scabbard, then a bright gong ring, triumphant, 2) a sword slid slowly into its scabbard, then a low dark gong, defeated." + Steel,
+                8f, false, 2,
+                new Piece(0, 0.85f, 0f, SoundIds.BattleWin),
+                new Piece(1, 0.85f, 0f, SoundIds.BattleLose)),
+
+            new Take(4, "Five very short quiet separate sounds with 0.5 seconds of silence between each: 1) a sword guard clicking into its scabbard, 2) a sword half drawn and pushed back in, 3) a sheet of hanji paper unfolding, 4) a big sword swing whooshing through the air, 5) a scabbard stuck, a dull blocked thud." + Steel,
+                6f, false, 5,
+                new Piece(0, 0.45f, 0.06f, SoundIds.UiButton),
+                new Piece(1, 0.45f, 0.05f, SoundIds.UiTab),
+                new Piece(2, 0.45f, 0.08f, SoundIds.UiPopup, SoundIds.CuePaperRustle),
+                new Piece(3, 0.5f, 0.05f, SoundIds.UiBrushWipe),
+                new Piece(4, 0.45f, 0.04f, SoundIds.UiLocked)),
+
+            new Take(5, "Six separate single footsteps of cloth shoes with 0.5 seconds of silence between each: two on packed earth, then two on stone steps, then two on old wooden bridge planks." + Natural,
+                6f, false, 6,
+                new Piece(0, 0.55f, 0.08f, SoundIds.StepEarth),
+                new Piece(2, 0.55f, 0.08f, SoundIds.StepStone),
+                new Piece(4, 0.55f, 0.08f, SoundIds.StepWood)),
+            new Take(6, "Four separate sounds with 0.6 seconds of silence between each: 1) a soft gayageum harmonic, 2) a single janggu stroke then a quick brush sweep, 3) a heavy wooden door with iron bars dragged open over stone, 4) a short resolved phrase of daegeum and gayageum ending on a soft gong." + Natural,
+                10f, false, 4,
+                new Piece(0, 0.6f, 0f, SoundIds.FieldMarkerNear),
+                new Piece(1, 0.75f, 0f, SoundIds.FieldStageStart),
+                new Piece(2, 0.75f, 0f, SoundIds.FieldJailDoor),
+                new Piece(3, 0.8f, 0f, SoundIds.FieldChapterClear)),
+
+            new Take(7, "A continuous soft ink brush moving on hanji paper, a steady faint scratch with no rhythm, seamless loop." + Natural,
+                3f, true, 1,
+                new Piece(-1, 0.5f, 0f, SoundIds.WorkshopDrawing)),
+            new Take(8, "Four separate sounds with 0.6 seconds of silence between each: 1) a brush lifting off paper with a light ink flick, 2) a sheet of hanji paper torn once, 3) a wooden seal pressed onto paper then a soft gayageum pluck, 4) two sharp barrel drum hits and a short gong." + Natural,
+                7f, false, 4,
+                new Piece(0, 0.7f, 0.05f, SoundIds.WorkshopStrokeDone),
+                new Piece(1, 0.7f, 0.05f, SoundIds.WorkshopTurnDelete),
+                new Piece(2, 0.8f, 0f, SoundIds.WorkshopSave),
+                new Piece(3, 0.8f, 0f, SoundIds.PvpMatched)),
+            new Take(9, "Three separate sounds with 0.6 seconds of silence between each: 1) deep calm meditative breathing with a low sustained daegeum tone swelling, 2) three solid strikes on a wooden training dummy, 3) a bright gayageum glissando ending on a soft gong shimmer." + Natural,
+                10f, false, 3,
+                new Piece(0, 0.75f, 0f, SoundIds.CultivationInternal),
+                new Piece(1, 0.8f, 0f, SoundIds.CultivationExternal),
+                new Piece(2, 0.75f, 0f, SoundIds.CultivationStatUp)),
+            new Take(10, "A slow patient janggu pulse under a soft haegeum drone, waiting, seamless loop." + Natural,
+                4f, true, 1,
+                new Piece(-1, 0.5f, 0f, SoundIds.PvpSearching)),
+
+            new Take(11, "A wide slow river flowing past wooden piers, gentle lapping water, faint distant voices of a market, winter air, seamless loop." + Natural,
+                10f, true, 1, new Piece(-1, 0.35f, 0f, SoundIds.AmbRiver)),
+            new Take(12, "Wind moving through a narrow rocky valley, low hollow gusts, an occasional loose pebble, cold and empty, seamless loop." + Natural,
+                10f, true, 1, new Piece(-1, 0.35f, 0f, SoundIds.AmbValleyWind)),
+            new Take(13, "High mountain wind through a pine forest, soft needle rustle, distant birds, thin clean air, seamless loop." + Natural,
+                10f, true, 1, new Piece(-1, 0.35f, 0f, SoundIds.AmbMountain)),
+            new Take(14, "An underground stone cell, damp silence, slow water drops echoing, a faint draft, seamless loop." + Natural,
+                10f, true, 1, new Piece(-1, 0.35f, 0f, SoundIds.AmbJail, SoundIds.CueWaterDrip)),
+
+            new Take(15, "Three separate sounds with 0.6 seconds of silence between each: 1) several people walking slowly through deep snow at night, crunching, 2) a grown man's short weak cough, 3) a sword falling onto a wooden floor, one dull clatter." + Natural,
+                8f, false, 3,
+                new Piece(0, 0.7f, 0f, SoundIds.CueSnowSteps),
+                new Piece(1, 0.7f, 0f, SoundIds.CueCough),
+                new Piece(2, 0.75f, 0.04f, SoundIds.CueSwordDrop)),
+            new Take(16, "Four separate sounds with 0.6 seconds of silence between each: 1) one person slowly clapping a few times outdoors, 2) a dull heavy blow of a wooden club, muffled, 3) a short two-note whistle across water, 4) one old brass coin landing and rolling on wooden planks." + Natural,
+                8f, false, 4,
+                new Piece(0, 0.7f, 0.04f, SoundIds.CueClap),
+                new Piece(1, 0.75f, 0f, SoundIds.CueDullThud),
+                new Piece(2, 0.65f, 0f, SoundIds.CueWhistle),
+                new Piece(3, 0.65f, 0f, SoundIds.CueCoin)),
+            new Take(17, "Three separate sounds with 0.6 seconds of silence between each: 1) a paper and wood lattice window sliding shut quietly, 2) a large temple bell struck once far away, long low decay, 3) a small child's quick footsteps running away over stone." + Natural,
+                9f, false, 3,
+                new Piece(0, 0.6f, 0f, SoundIds.CueWindowShut),
+                new Piece(1, 0.7f, 0f, SoundIds.CueBell),
+                new Piece(2, 0.65f, 0f, SoundIds.CueRunningSteps)),
+            new Take(18, "Uneven limping footsteps of one man climbing stone steps, one foot dragging." + Natural,
+                4f, false, 1, new Piece(-1, 0.65f, 0f, SoundIds.CueLimpingSteps)),
+        };
+    }
+}

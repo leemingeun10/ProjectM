@@ -23,9 +23,18 @@ Unity AI 생성기의 모델 목록을 조회만 했다. 창을 열어 Generate�
 - 음악은 90초·60초 목표라 Lyria 3 Pro가 맞다. Lyria 3 Clip을 쓰면 30초 반복이 된다.
 - 음성(ElevenLabs Multilingual V2)은 이번 목록에 쓰지 않는다. 대사에는 목소리를 넣지 않는다.
 
+## 소리 방향 (2026-11-27 갱신)
+
+- 전투: 진검(강철 칼날)으로 서로 싸우는 소리. 베기는 공기를 가르고 베어 들어가고, 찌르기는 짧고 날카롭게, 막기는 칼날끼리 정면으로 부딪혀 울리고, 카운터는 막아 흘린 뒤 되받아 베는 두 박자, 두 선이 닿음은 칼날이 스치며 긁히는 소리. 턴 시작은 칼을 고쳐 쥐는 소리와 낮은 북 한 번, 판정 글자는 도장, 승리·패배는 칼을 칼집에 넣는 소리에 징(승리는 밝게, 패배는 낮게).
+- UI: 자주 들으니 작고 짧게. 버튼은 칼집과 코등이가 딸깍 맞물리는 소리, 탭은 칼을 반쯤 뽑았다 넣는 소리, 팝업은 한지 펼치는 소리, 붓 획 전환은 칼을 크게 휘두르는 바람 소리, 잠긴 버튼은 칼집이 걸려 안 빠지는 둔한 소리.
+- 그 밖(무공 제작의 붓, 단련, 발소리, 환경음, 컷)은 아래의 국악기·먹·종이·자연 질감 방향을 따른다.
+- 공통: 실제 칼과 자연의 소리만. 전자음과 SF풍 금속 소리 금지. 휴대폰 스피커를 생각해 중음역 중심. 칼날이 울리는 고음은 짧게 끊는다.
+
 ## 공통 방향 (모든 문구 끝에 붙인다)
 
-> Korean traditional instruments and textures only (daegeum, haegeum, gayageum, buk, janggu, jing; ink, hanji paper, wood). No electronic sounds, no synths, no metallic sci-fi sounds. Mid-range focused so it reads on a phone speaker. Dry, close, natural room.
+> 전투·UI: Real steel swords only, no electronic, synth or sci-fi metal sounds. Mid-range, dry, close; any blade ring is cut short, never shrill.
+>
+> 그 밖: Korean traditional instruments and textures only (daegeum, haegeum, gayageum, buk, janggu, jing; ink, hanji paper, wood, nature). No electronic sounds, no synths, no metallic sci-fi sounds. Mid-range focused so it reads on a phone speaker. Dry, close, natural room.
 
 음악 문구에는 다음을 붙인다: `No vocals. Seamless loop.` 실제 곡이나 작곡가 이름은 넣지 않는다.
 
@@ -55,16 +64,16 @@ Unity AI 생성기의 모델 목록을 조회만 했다. 창을 열어 Generate�
 
 | ID | 쓰이는 곳 | 길이 | 반복 | 우선 | 생성 문구 초안 |
 |---|---|---|---|---|---|
-| `sfx.battle.turn_start` | 턴 시작 | 0.6 | 한 번 | 1 | A single dry janggu stroke announcing a new round, short and crisp. |
+| `sfx.battle.turn_start` | 턴 시작 | 0.6 | 한 번 | 1 | A swordsman shifting his grip on a sword hilt, a short leather creak, with one low barrel drum hit. |
 | `sfx.battle.stroke_drawn` | 두 획이 그려짐 | 0.5 | 한 번 | 1 | A fast ink brush swept across hanji paper, a soft papery whoosh. |
-| `sfx.battle.lines_touch` | 두 선이 닿음 | 0.4 | 한 번 | 1 | Two ink brush strokes crossing on paper: a short papery snap with a tiny wooden click. |
-| `sfx.battle.hit_slash` | 베기 적중 | 0.5 | 한 번 | 1 | A sword slash landing on cloth: quick swish then a muffled cut, with a short buk thump underneath. |
-| `sfx.battle.hit_thrust` | 찌르기 적중 | 0.5 | 한 번 | 1 | A straight sword thrust striking home: a tight piercing whoosh ending in a dull thud, short buk accent. |
-| `sfx.battle.guard` | 막기 (닿았지만 피해 없음) | 0.5 | 한 번 | 1 | Two blades meeting and holding: a dull wooden-edged clack, not ringing, quickly damped. |
-| `sfx.battle.counter` | 카운터 성공 | 0.7 | 한 번 | 1 | A parry turned into a strike: a quick deflecting clack, then a sharp return slash and a strong buk hit. |
-| `sfx.battle.verdict` | 판정 글자 | 0.5 | 한 번 | 1 | A heavy brush stamp pressed onto paper with a short janggu accent, decisive. |
-| `sfx.battle.win` | 승리 | 3 | 한 번 | 1 | Short victory phrase: rising daegeum line over a buk roll ending in a soft jing hit. No vocals. |
-| `sfx.battle.lose` | 패배·무승부 | 3 | 한 번 | 1 | Short defeat phrase: a falling haegeum line, a single low buk, fading into silence. No vocals. |
+| `sfx.battle.lines_touch` | 두 선이 닿음 | 0.4 | 한 번 | 1 | One steel blade grazing and scraping along another, short. |
+| `sfx.battle.hit_slash` | 베기 적중 | 0.5 | 한 번 | 1 | A steel blade slicing through the air and cutting into cloth. |
+| `sfx.battle.hit_thrust` | 찌르기 적중 | 0.5 | 한 번 | 1 | A short sharp sword thrust piercing in. |
+| `sfx.battle.guard` | 막기 (닿았지만 피해 없음) | 0.5 | 한 번 | 1 | Two steel blades clashing head-on with a short ring, quickly damped. |
+| `sfx.battle.counter` | 카운터 성공 | 0.7 | 한 번 | 1 | A parry that deflects a blade, then a quick return slash: two beats. |
+| `sfx.battle.verdict` | 판정 글자 | 0.5 | 한 번 | 1 | A heavy wooden seal stamped onto paper, decisive. |
+| `sfx.battle.win` | 승리 | 3 | 한 번 | 1 | A sword slid firmly into its wooden scabbard, then a bright gong ring, triumphant. |
+| `sfx.battle.lose` | 패배·무승부 | 3 | 한 번 | 1 | A sword slid slowly into its scabbard, then a low dark gong, defeated. |
 
 ## 효과음 · 무공 제작 · 4개
 
@@ -101,11 +110,11 @@ Unity AI 생성기의 모델 목록을 조회만 했다. 창을 열어 Generate�
 
 | ID | 쓰이는 곳 | 길이 | 반복 | 우선 | 생성 문구 초안 |
 |---|---|---|---|---|---|
-| `ui.button` | 버튼 | 0.15 | 한 번 | 4 | A tiny dry wooden tap, like a fingertip on a lacquered box. |
-| `ui.tab` | 아래 탭 전환 | 0.2 | 한 번 | 4 | A quick hanji paper page flip, light. |
-| `ui.popup` | 팝업 열림 | 0.3 | 한 번 | 4 | A folded paper unfolding softly, short. |
-| `ui.brush_wipe` | 붓 획 전환 | 0.5 | 한 번 | 4 | One broad ink brush stroke swept diagonally across paper, a fast full whoosh. |
-| `ui.locked` | 잠긴 버튼을 누름 | 0.2 | 한 번 | 4 | A muted low wooden knock, dull, saying no. |
+| `ui.button` | 버튼 | 0.15 | 한 번 | 4 | A sword guard clicking into its scabbard, tiny and quiet. |
+| `ui.tab` | 아래 탭 전환 | 0.2 | 한 번 | 4 | A sword half drawn and pushed back in, very short and quiet. |
+| `ui.popup` | 팝업 열림 | 0.3 | 한 번 | 4 | A sheet of hanji paper unfolding, soft and short. |
+| `ui.brush_wipe` | 붓 획 전환 | 0.5 | 한 번 | 4 | A big sword swing whooshing through the air. |
+| `ui.locked` | 잠긴 버튼을 누름 | 0.2 | 한 번 | 4 | A scabbard stuck, a dull blocked thud, quiet. |
 
 ## 효과음 · 비무 · 2개
 
@@ -133,6 +142,36 @@ Unity AI 생성기의 모델 목록을 조회만 했다. 창을 열어 Generate�
 | `cue.paper_rustle` | 3-3: 옷 밑에서 종이 소리가 났다 | 1 | 한 번 | 4 | A folded letter rustling under cloth as a hand presses on it. |
 | `cue.running_steps` | E-2: 작은 발소리가 뒤뜰 안쪽으로 달아났다 | 1.5 | 한 번 | 4 | A small child's quick footsteps running away over stone and snow. |
 | `cue.limping_steps` | E-3: 절뚝이는 발소리가 올라왔다 | 3 | 한 번 | 4 | Uneven limping footsteps climbing stone steps, one foot dragging. |
+
+## 생성 계획 (ElevenLabs Sound Effects V3)
+
+생성 도구(Unity AI 생성 명령)로는 한 번에 1~10초까지만 만들 수 있다. 그래서 환경음은 요청한 20~30초가 아니라 10초 반복으로 만든다. 짧은 소리는 여러 개를 한 번에 만들고(사이 무음) 잘라 쓴다. 성격이 같은 ID는 한 파일을 함께 쓰고, 재생할 때마다 음높이(±4~8%)와 볼륨(최대 −10%)을 조금씩 바꾼다. 아래 18회로 음악을 뺀 48개 ID를 모두 채운다. 다시 생성할 여유는 2회(한도 20회)다.
+
+- 함께 쓰는 칸: `ui.popup` ↔ `cue.paper_rustle`(한지 소리), `amb.jail` ↔ `cue.water_drip`(뇌옥 물방울). 나머지 컷 소리는 전투·환경·UI로 대신할 수 없어(눈 밟는 여럿의 발소리, 기침, 종 등) 묶음 생성 세 번과 단독 한 번으로 만든다.
+- 처리: 원본은 `Assets/Audio/Generated/`에 그대로 두고, 조각은 모노로 바꿔 앞뒤 무음을 자른다. 음량은 RMS 0.16에 맞추되 최고 0.95를 넘지 않게 한다. 자른 끝은 8ms, 반복 소리는 양끝 20ms 페이드한다. 결과는 `Assets/Audio/Clips/`(효과음·UI: 모노, Decompress On Load)와 `Assets/Audio/Ambience/`(Vorbis, Compressed In Memory)에 둔다.
+- 다시 생성: 파형 분석에서 명백한 실패일 때만 한 번 한다. 거의 무음(최고 0.02 미만), 잘림(목표의 절반·0.2초 미만), 무음 90% 이상, 조각 수 부족이 그 경우다.
+- 채널별 볼륨(SoundBank): 전투 타격 0.85~0.9, 그 밖 효과음 0.6~0.8, UI 0.45~0.5, 환경음 0.35.
+
+| 번호 | 길이 | 반복 | 생성 문구 | 조각 → 채울 ID (볼륨, 음높이 흔들림) |
+|---|---|---|---|---|
+| 1 | 10초 |  | Five separate sword combat sounds with 0.6 seconds of silence between each: 1) a steel blade slicing through the air and cutting into cloth, 2) a short sharp sword thrust piercing in, 3) two steel blades clashing head-on with a short ring, 4) a parry that deflects a blade then a quick return slash, two beats, 5) one steel blade grazing and scraping along another. Real steel swords only, no electronic, synth or sci-fi metal sounds. Mid-range, dry, close; any blade ring is cut short, never shrill. | 1번 → `sfx.battle.hit_slash` (0.9, ±6%)<br>2번 → `sfx.battle.hit_thrust` (0.9, ±6%)<br>3번 → `sfx.battle.guard` (0.85, ±5%)<br>4번 → `sfx.battle.counter` (0.9, ±4%)<br>5번 → `sfx.battle.lines_touch` (0.75, ±6%) |
+| 2 | 5초 |  | Three separate sounds with 0.6 seconds of silence between each: 1) a swordsman shifting his grip on a sword hilt, leather creak and a low single drum hit, 2) a fast ink brush swept across hanji paper, 3) a heavy wooden seal stamped onto paper. Real acoustic sounds only (Korean traditional instruments, ink, paper, wood, nature), no electronic or synth sounds. Mid-range, dry, close. | 1번 → `sfx.battle.turn_start` (0.8, ±4%)<br>2번 → `sfx.battle.stroke_drawn` (0.7, ±8%)<br>3번 → `sfx.battle.verdict` (0.85, ±3%) |
+| 3 | 8초 |  | Two separate sounds with one second of silence between: 1) a sword slid firmly into its wooden scabbard, then a bright gong ring, triumphant, 2) a sword slid slowly into its scabbard, then a low dark gong, defeated. Real steel swords only, no electronic, synth or sci-fi metal sounds. Mid-range, dry, close; any blade ring is cut short, never shrill. | 1번 → `sfx.battle.win` (0.85)<br>2번 → `sfx.battle.lose` (0.85) |
+| 4 | 6초 |  | Five very short quiet separate sounds with 0.5 seconds of silence between each: 1) a sword guard clicking into its scabbard, 2) a sword half drawn and pushed back in, 3) a sheet of hanji paper unfolding, 4) a big sword swing whooshing through the air, 5) a scabbard stuck, a dull blocked thud. Real steel swords only, no electronic, synth or sci-fi metal sounds. Mid-range, dry, close; any blade ring is cut short, never shrill. | 1번 → `ui.button` (0.45, ±6%)<br>2번 → `ui.tab` (0.45, ±5%)<br>3번 → `ui.popup`, `cue.paper_rustle` (0.45, ±8%)<br>4번 → `ui.brush_wipe` (0.5, ±5%)<br>5번 → `ui.locked` (0.45, ±4%) |
+| 5 | 6초 |  | Six separate single footsteps of cloth shoes with 0.5 seconds of silence between each: two on packed earth, then two on stone steps, then two on old wooden bridge planks. Real acoustic sounds only (Korean traditional instruments, ink, paper, wood, nature), no electronic or synth sounds. Mid-range, dry, close. | 1번 → `sfx.field.step.earth` (0.55, ±8%)<br>3번 → `sfx.field.step.stone` (0.55, ±8%)<br>5번 → `sfx.field.step.wood` (0.55, ±8%) |
+| 6 | 10초 |  | Four separate sounds with 0.6 seconds of silence between each: 1) a soft gayageum harmonic, 2) a single janggu stroke then a quick brush sweep, 3) a heavy wooden door with iron bars dragged open over stone, 4) a short resolved phrase of daegeum and gayageum ending on a soft gong. Real acoustic sounds only (Korean traditional instruments, ink, paper, wood, nature), no electronic or synth sounds. Mid-range, dry, close. | 1번 → `sfx.field.marker_near` (0.6)<br>2번 → `sfx.field.stage_start` (0.75)<br>3번 → `sfx.field.jail_door` (0.75)<br>4번 → `sfx.field.chapter_clear` (0.8) |
+| 7 | 3초 | 반복 | A continuous soft ink brush moving on hanji paper, a steady faint scratch with no rhythm, seamless loop. Real acoustic sounds only (Korean traditional instruments, ink, paper, wood, nature), no electronic or synth sounds. Mid-range, dry, close. | 전체 → `sfx.workshop.drawing` (0.5) |
+| 8 | 7초 |  | Four separate sounds with 0.6 seconds of silence between each: 1) a brush lifting off paper with a light ink flick, 2) a sheet of hanji paper torn once, 3) a wooden seal pressed onto paper then a soft gayageum pluck, 4) two sharp barrel drum hits and a short gong. Real acoustic sounds only (Korean traditional instruments, ink, paper, wood, nature), no electronic or synth sounds. Mid-range, dry, close. | 1번 → `sfx.workshop.stroke_done` (0.7, ±5%)<br>2번 → `sfx.workshop.turn_delete` (0.7, ±5%)<br>3번 → `sfx.workshop.save` (0.8)<br>4번 → `sfx.pvp.matched` (0.8) |
+| 9 | 10초 |  | Three separate sounds with 0.6 seconds of silence between each: 1) deep calm meditative breathing with a low sustained daegeum tone swelling, 2) three solid strikes on a wooden training dummy, 3) a bright gayageum glissando ending on a soft gong shimmer. Real acoustic sounds only (Korean traditional instruments, ink, paper, wood, nature), no electronic or synth sounds. Mid-range, dry, close. | 1번 → `sfx.cultivation.internal` (0.75)<br>2번 → `sfx.cultivation.external` (0.8)<br>3번 → `sfx.cultivation.stat_up` (0.75) |
+| 10 | 4초 | 반복 | A slow patient janggu pulse under a soft haegeum drone, waiting, seamless loop. Real acoustic sounds only (Korean traditional instruments, ink, paper, wood, nature), no electronic or synth sounds. Mid-range, dry, close. | 전체 → `sfx.pvp.searching` (0.5) |
+| 11 | 10초 | 반복 | A wide slow river flowing past wooden piers, gentle lapping water, faint distant voices of a market, winter air, seamless loop. Real acoustic sounds only (Korean traditional instruments, ink, paper, wood, nature), no electronic or synth sounds. Mid-range, dry, close. | 전체 → `amb.ch1.river` (0.35) |
+| 12 | 10초 | 반복 | Wind moving through a narrow rocky valley, low hollow gusts, an occasional loose pebble, cold and empty, seamless loop. Real acoustic sounds only (Korean traditional instruments, ink, paper, wood, nature), no electronic or synth sounds. Mid-range, dry, close. | 전체 → `amb.ch2.wind` (0.35) |
+| 13 | 10초 | 반복 | High mountain wind through a pine forest, soft needle rustle, distant birds, thin clean air, seamless loop. Real acoustic sounds only (Korean traditional instruments, ink, paper, wood, nature), no electronic or synth sounds. Mid-range, dry, close. | 전체 → `amb.ch3.mountain` (0.35) |
+| 14 | 10초 | 반복 | An underground stone cell, damp silence, slow water drops echoing, a faint draft, seamless loop. Real acoustic sounds only (Korean traditional instruments, ink, paper, wood, nature), no electronic or synth sounds. Mid-range, dry, close. | 전체 → `amb.jail`, `cue.water_drip` (0.35) |
+| 15 | 8초 |  | Three separate sounds with 0.6 seconds of silence between each: 1) several people walking slowly through deep snow at night, crunching, 2) a grown man's short weak cough, 3) a sword falling onto a wooden floor, one dull clatter. Real acoustic sounds only (Korean traditional instruments, ink, paper, wood, nature), no electronic or synth sounds. Mid-range, dry, close. | 1번 → `cue.snow_steps` (0.7)<br>2번 → `cue.cough` (0.7)<br>3번 → `cue.sword_drop` (0.75, ±4%) |
+| 16 | 8초 |  | Four separate sounds with 0.6 seconds of silence between each: 1) one person slowly clapping a few times outdoors, 2) a dull heavy blow of a wooden club, muffled, 3) a short two-note whistle across water, 4) one old brass coin landing and rolling on wooden planks. Real acoustic sounds only (Korean traditional instruments, ink, paper, wood, nature), no electronic or synth sounds. Mid-range, dry, close. | 1번 → `cue.clap` (0.7, ±4%)<br>2번 → `cue.dull_thud` (0.75)<br>3번 → `cue.whistle` (0.65)<br>4번 → `cue.coin` (0.65) |
+| 17 | 9초 |  | Three separate sounds with 0.6 seconds of silence between each: 1) a paper and wood lattice window sliding shut quietly, 2) a large temple bell struck once far away, long low decay, 3) a small child's quick footsteps running away over stone. Real acoustic sounds only (Korean traditional instruments, ink, paper, wood, nature), no electronic or synth sounds. Mid-range, dry, close. | 1번 → `cue.window_shut` (0.6)<br>2번 → `cue.bell` (0.7)<br>3번 → `cue.running_steps` (0.65) |
+| 18 | 4초 |  | Uneven limping footsteps of one man climbing stone steps, one foot dragging. Real acoustic sounds only (Korean traditional instruments, ink, paper, wood, nature), no electronic or synth sounds. Mid-range, dry, close. | 전체 → `cue.limping_steps` (0.65) |
 
 ## 개수
 
