@@ -1,0 +1,15 @@
+{
+    "asset": "c69280eb4f164f84ba73b0407e642a33",
+    "fileName": "01a219ba-6906-7631-9793-45f0ddd98841.wav",
+    "prompt": "A carved wooden seal stamp pressed firmly onto paper on a wooden desk: one solid, muted wooden thump. Wood, leather, brush and paper only; no metal, no blade ring, no gong or bell, no electronic sounds. Mid-range, dry, close.",
+    "negativePrompt": "",
+    "model": "elevenlabs-sound-effects-v3",
+    "modelName": "ElevenLabs Sound Effects V3",
+    "customSeed": -1,
+    "w3CTraceId": "",
+    "feedback": 0,
+    "duration": 1.0,
+    "autoTrim": false,
+    "hasReference": false,
+    "voice": ""
+}

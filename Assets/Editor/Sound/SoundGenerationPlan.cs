@@ -27,6 +27,13 @@ namespace Game.Editor.Sound
             public readonly float PitchJitter;
             // 0 = as generated; else the top end is softened above this (UI sounds).
             public readonly float LowPassHz;
+            // Optional: the piece is one hit played again at these times (seconds) with these
+            // gains (the generator gives one drum hit when asked for two or three).
+            public readonly float[] RepeatAt;
+            public readonly float[] RepeatGains;
+            // Optional (> 0): only this window around the loudest moment is kept (seconds).
+            public readonly float PeakBefore;
+            public readonly float PeakAfter;
 
             public Piece(int index, float volume, float pitchJitter, params string[] ids)
                 : this(index, volume, pitchJitter, 0f, ids)
@@ -40,7 +47,28 @@ namespace Game.Editor.Sound
                 PitchJitter = pitchJitter;
                 LowPassHz = lowPassHz;
                 Ids = ids;
+                RepeatAt = null;
+                RepeatGains = null;
+                PeakBefore = 0f;
+                PeakAfter = 0f;
             }
+
+            private Piece(Piece p, float[] at, float[] gains, float peakBefore, float peakAfter)
+            {
+                Index = p.Index;
+                Volume = p.Volume;
+                PitchJitter = p.PitchJitter;
+                LowPassHz = p.LowPassHz;
+                Ids = p.Ids;
+                RepeatAt = at;
+                RepeatGains = gains;
+                PeakBefore = peakBefore;
+                PeakAfter = peakAfter;
+            }
+
+            public Piece Repeated(float[] at, float[] gains) => new Piece(this, at, gains, PeakBefore, PeakAfter);
+
+            public Piece AroundPeak(float before, float after) => new Piece(this, RepeatAt, RepeatGains, before, after);
         }
 
         public readonly struct Take
@@ -168,7 +196,8 @@ namespace Game.Editor.Sound
         {
             new Take(21, "A wooden sword pushed all the way home into a wooden scabbard: one soft, low, short click as it seats. Small and muted." + Wood,
                 1f, false, 1,
-                new Piece(-1, 0.3f, 0.05f, UiLowPass, SoundIds.UiButton, SoundIds.UiTab, SoundIds.UiBrushWipe)),
+                // Came back as a slide into the scabbard and the seating click: only the click is kept.
+                new Piece(-1, 0.3f, 0.05f, UiLowPass, SoundIds.UiButton, SoundIds.UiTab, SoundIds.UiBrushWipe).AroundPeak(0.03f, 0.15f)),
             new Take(22, "A wooden sword in a wooden scabbard that catches and will not go further in: one dull, blocked, muffled knock. Small and quiet." + Wood,
                 1f, false, 1,
                 new Piece(-1, 0.3f, 0.04f, UiLowPass, SoundIds.UiLocked)),
@@ -181,14 +210,16 @@ namespace Game.Editor.Sound
                 1f, false, 1, new Piece(-1, 0.85f, 0.06f, SoundIds.BattleHitThrust)),
             new Take(26, "Two heavy wooden practice swords meeting head-on in a block: one hard, dense wooden clack." + Wood,
                 1f, false, 1, new Piece(-1, 0.85f, 0.05f, SoundIds.BattleGuard)),
+            // 27 and its retake 27b both came back as one hit: 27b (the crisper) is played twice.
             new Take(27, "Wooden sword sparring: a hard wooden block, then immediately a quicker, sharper wooden strike back. Two beats close together." + Wood,
-                1.5f, false, 1, new Piece(-1, 0.9f, 0.04f, SoundIds.BattleCounter)),
+                1.5f, false, 1, new Piece(-1, 0.9f, 0.04f, SoundIds.BattleCounter).Repeated(new[] { 0f, 0.18f }, new[] { 0.75f, 1f })),
             new Take(28, "Two wooden staffs grazing and sliding along each other: one short, dry wooden scrape." + Wood,
                 1f, false, 1, new Piece(-1, 0.7f, 0.06f, SoundIds.BattleLinesTouch)),
             new Take(29, "One low barrel drum (Korean buk) struck once with a soft mallet: deep, round and short." + Wood,
                 1.5f, false, 1, new Piece(-1, 0.75f, 0.03f, SoundIds.BattleTurnStart)),
+            // Came back as one hit: played twice, the second stronger.
             new Take(30, "Two bright Korean buk drum hits, the second a little stronger, open and triumphant, natural room decay." + Wood,
-                3f, false, 1, new Piece(-1, 0.85f, 0f, SoundIds.BattleWin)),
+                3f, false, 1, new Piece(-1, 0.85f, 0f, SoundIds.BattleWin).Repeated(new[] { 0f, 0.42f }, new[] { 0.8f, 1f })),
             new Take(31, "One low Korean buk drum hit with a long slow decay, heavy and somber, a defeat." + Wood,
                 4f, false, 1, new Piece(-1, 0.85f, 0f, SoundIds.BattleLose)),
 
@@ -198,8 +229,9 @@ namespace Game.Editor.Sound
                 1f, false, 1, new Piece(-1, 0.6f, 0.05f, SoundIds.WorkshopStrokeDone)),
             new Take(34, "A sheet of hanji paper lightly crumpled once in one hand: a short, soft crinkle." + Wood,
                 1f, false, 1, new Piece(-1, 0.65f, 0.05f, SoundIds.WorkshopTurnDelete)),
+            // Came back as two thumps: the louder one is kept.
             new Take(35, "A carved wooden seal stamp pressed firmly onto paper on a wooden desk: one solid, muted wooden thump." + Wood,
-                1f, false, 1, new Piece(-1, 0.75f, 0.03f, SoundIds.WorkshopSave)),
+                1f, false, 1, new Piece(-1, 0.75f, 0.03f, SoundIds.WorkshopSave).AroundPeak(0.02f, 0.3f)),
 
             new Take(36, "Martial arts training on a wooden practice dummy: three solid wooden knocks of forearms and palms striking its arms, steady rhythm." + Wood,
                 3f, false, 1, new Piece(-1, 0.8f, 0f, SoundIds.CultivationExternal)),
@@ -207,11 +239,27 @@ namespace Game.Editor.Sound
                 1.5f, false, 1, new Piece(-1, 0.7f, 0.03f, SoundIds.CultivationStatUp)),
             new Take(38, "One firm, resonant Korean buk drum hit, a scene beginning." + Wood,
                 1.5f, false, 1, new Piece(-1, 0.75f, 0f, SoundIds.FieldStageStart)),
+            // 39, 40 came back as one hit each: played three times / twice.
             new Take(39, "Three Korean buk drum hits in a steady, slow rhythm, the last one strongest, a chapter ending." + Wood,
-                3f, false, 1, new Piece(-1, 0.8f, 0f, SoundIds.FieldChapterClear)),
+                3f, false, 1, new Piece(-1, 0.8f, 0f, SoundIds.FieldChapterClear).Repeated(new[] { 0f, 0.65f, 1.3f }, new[] { 0.7f, 0.8f, 1f })),
             new Take(40, "Two heavy, deep Korean buk drum hits close together, weighty and serious, an opponent has been found." + Wood,
-                2f, false, 1, new Piece(-1, 0.8f, 0f, SoundIds.PvpMatched)),
+                2f, false, 1, new Piece(-1, 0.8f, 0f, SoundIds.PvpMatched).Repeated(new[] { 0f, 0.3f }, new[] { 0.9f, 1f })),
         };
+
+        // Retakes (budget 4, used 2): the file a take is processed from, and why.
+        // 33: near silence (peak 0.02, all hiss). 27: one hit where two were asked.
+        public const string Retake33Prompt = "Close-up foley: an ink brush quickly lifted off paper at the end of a stroke, one light, clearly audible papery flick, very short, then silence." + Wood;
+        public const string Retake27Prompt = "Two separate wooden practice sword impacts, a quarter second apart: first a dull, heavy wooden block, then a quicker, sharper wooden counter-strike crack. Two clear hits, nothing else." + Wood;
+
+        public static string SourceFile(Take take)
+        {
+            switch (take.Number)
+            {
+                case 27: return "take27b";
+                case 33: return "take33b";
+                default: return take.FileName;
+            }
+        }
 
         // Lobby music (Google Lyria 3 Pro, about a minute). Played as a loop with a crossfaded
         // seam, quieter than the effects.
@@ -219,6 +267,9 @@ namespace Game.Editor.Sound
         public const string LobbyMusicFile = "music01";
         public const float LobbyMusicVolume = 0.3f;
         public const float MusicLoopCrossfade = 1.5f;
+        // music01 (59.9 s) ends in a fade from 57 s and swells at 52-56 s; it has a phrase break
+        // at 50-51 s near the opening's level, so the loop closes at 51 s (about 49.5 s long).
+        public const float LobbyMusicLoopEnd = 51f;
         public const string LobbyMusicPrompt = "Calm martial-arts lobby theme, about 60 seconds, instrumental. Korean daegeum flute melody over gentle gayageum plucks, soft sustained strings and a light, sparse buk drum. Slow, 74 BPM, pentatonic, warm and quietly dignified. Even and steady from start to end: no big climax, no sudden accents, so it can loop for a long time. No gong, cymbal, bell or other metal percussion, no electronic sounds, no vocals.";
     }
 }

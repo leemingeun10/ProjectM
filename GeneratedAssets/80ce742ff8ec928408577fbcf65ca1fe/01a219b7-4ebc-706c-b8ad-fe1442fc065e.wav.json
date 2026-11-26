@@ -1,0 +1,15 @@
+{
+    "asset": "80ce742ff8ec928408577fbcf65ca1fe",
+    "fileName": "01a219b7-4ebc-706c-b8ad-fe1442fc065e.wav",
+    "prompt": "A wooden practice sword swung hard and striking a wooden staff: a short swish, then one solid wooden crack. Wood, leather, brush and paper only; no metal, no blade ring, no gong or bell, no electronic sounds. Mid-range, dry, close.",
+    "negativePrompt": "",
+    "model": "elevenlabs-sound-effects-v3",
+    "modelName": "ElevenLabs Sound Effects V3",
+    "customSeed": -1,
+    "w3CTraceId": "",
+    "feedback": 0,
+    "duration": 1.0,
+    "autoTrim": false,
+    "hasReference": false,
+    "voice": ""
+}

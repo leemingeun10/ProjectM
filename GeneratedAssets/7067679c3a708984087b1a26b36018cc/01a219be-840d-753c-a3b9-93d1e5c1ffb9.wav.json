@@ -1,0 +1,15 @@
+{
+    "asset": "7067679c3a708984087b1a26b36018cc",
+    "fileName": "01a219be-840d-753c-a3b9-93d1e5c1ffb9.wav",
+    "prompt": "Two separate wooden practice sword impacts, a quarter second apart: first a dull, heavy wooden block, then a quicker, sharper wooden counter-strike crack. Two clear hits, nothing else. Wood, leather, brush and paper only; no metal, no blade ring, no gong or bell, no electronic sounds. Mid-range, dry, close.",
+    "negativePrompt": "",
+    "model": "elevenlabs-sound-effects-v3",
+    "modelName": "ElevenLabs Sound Effects V3",
+    "customSeed": -1,
+    "w3CTraceId": "",
+    "feedback": 0,
+    "duration": 1.0,
+    "autoTrim": false,
+    "hasReference": false,
+    "voice": ""
+}

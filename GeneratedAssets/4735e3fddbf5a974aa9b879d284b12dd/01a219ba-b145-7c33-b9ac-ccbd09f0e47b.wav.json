@@ -1,0 +1,15 @@
+{
+    "asset": "4735e3fddbf5a974aa9b879d284b12dd",
+    "fileName": "01a219ba-b145-7c33-b9ac-ccbd09f0e47b.wav",
+    "prompt": "Martial arts training on a wooden practice dummy: three solid wooden knocks of forearms and palms striking its arms, steady rhythm. Wood, leather, brush and paper only; no metal, no blade ring, no gong or bell, no electronic sounds. Mid-range, dry, close.",
+    "negativePrompt": "",
+    "model": "elevenlabs-sound-effects-v3",
+    "modelName": "ElevenLabs Sound Effects V3",
+    "customSeed": -1,
+    "w3CTraceId": "",
+    "feedback": 0,
+    "duration": 3.0,
+    "autoTrim": false,
+    "hasReference": false,
+    "voice": ""
+}

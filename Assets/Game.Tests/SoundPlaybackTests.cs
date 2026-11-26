@@ -231,6 +231,30 @@ namespace Game.Tests
         }
 
         [Test]
+        public void AroundPeak_KeepsTheWindowAroundTheLoudestSample()
+        {
+            var s = new float[100];
+            s[10] = 0.3f;
+            s[60] = -0.9f;
+            float[] kept = SoundSlicing.AroundPeak(s, 100, 0.05f, 0.1f);
+            Assert.AreEqual(15, kept.Length);
+            Assert.AreEqual(-0.9f, kept[5]);
+            // Clamped at the ends.
+            Assert.AreEqual(70, SoundSlicing.AroundPeak(s, 100, 1f, 0.1f).Length);
+        }
+
+        [Test]
+        public void Repeat_PlaysTheHitAtEachTime()
+        {
+            var hit = new[] { 1f, 0.5f, 0.25f };
+            float[] twice = SoundSlicing.Repeat(hit, 10, new[] { 0f, 0.2f }, new[] { 0.5f, 1f });
+            Assert.AreEqual(5, twice.Length);
+            CollectionAssert.AreEqual(new[] { 0.5f, 0.25f, 0.125f + 1f, 0.5f, 0.25f }, twice);
+            // No times: the hit as it is.
+            Assert.AreEqual(3, SoundSlicing.Repeat(hit, 10, null, null).Length);
+        }
+
+        [Test]
         public void Fade_EndsAtZero()
         {
             var s = new float[1000];

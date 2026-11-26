@@ -239,6 +239,44 @@ namespace Game.Client.Audio
             return output;
         }
 
+        // Keeps only the stretch around the loudest sample: `before` seconds ahead of it and
+        // `after` seconds behind it (a click preceded by a long slide, or one of two thumps).
+        public static float[] AroundPeak(float[] samples, int rate, float before, float after)
+        {
+            if (samples.Length == 0)
+                return Array.Empty<float>();
+            int at = 0;
+            for (int i = 1; i < samples.Length; i++)
+            {
+                if (Math.Abs(samples[i]) > Math.Abs(samples[at]))
+                    at = i;
+            }
+            int start = Math.Max(0, at - Mathf.RoundToInt(before * rate));
+            int end = Math.Min(samples.Length, at + Mathf.RoundToInt(after * rate));
+            return Slice(samples, start, end);
+        }
+
+        // Plays one hit several times (a drum struck twice or three times): copies of the hit
+        // start at the given times (seconds) with the given gains, overlapping tails add up.
+        // The result runs to the end of the last copy.
+        public static float[] Repeat(float[] hit, int rate, float[] times, float[] gains)
+        {
+            if (hit.Length == 0 || times == null || times.Length == 0)
+                return (float[])hit.Clone();
+            int last = 0;
+            foreach (float t in times)
+                last = Math.Max(last, Mathf.RoundToInt(t * rate));
+            var output = new float[last + hit.Length];
+            for (int h = 0; h < times.Length; h++)
+            {
+                int at = Mathf.RoundToInt(times[h] * rate);
+                float g = gains != null && h < gains.Length ? gains[h] : 1f;
+                for (int i = 0; i < hit.Length; i++)
+                    output[at + i] += hit[i] * g;
+            }
+            return output;
+        }
+
         // Stereo (interleaved) to mono.
         public static float[] ToMono(float[] interleaved, int channels)
         {

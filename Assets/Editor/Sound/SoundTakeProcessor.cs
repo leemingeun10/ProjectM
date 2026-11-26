@@ -37,15 +37,23 @@ namespace Game.Editor.Sound
         // guessed: the IDs filled by a guess (the take had more or fewer pieces than asked for),
         // for the 다시 만들기 marks. empty: IDs left without a clip.
         // suffix: added to the written file names (round 2: ".r2", so the first round's clips are
-        // kept as they were). crossfadeLoops: a loop's seam is crossfaded rather than faded.
+        // kept as they were). round2: a loop's seam is crossfaded rather than faded, and quiet takes are cut relative to their own peak.
         public static string Process(SoundGenerationPlan.Take take, AudioClip source, List<string> guessed, List<string> empty,
-            string suffix = "", bool crossfadeLoops = false)
+            string suffix = "", bool round2 = false)
         {
             var report = new StringBuilder($"take {take.Number} ({source.name}): ");
             float[] mono = Samples(source);
             int rate = source.frequency;
             SoundSlicing.Analysis whole = SoundSlicing.Analyze(mono, rate);
             report.Append($"{whole}; ");
+            // Round 2: quiet single takes are scaled to a 0.9 peak first, so the
+            // silence threshold is relative to the take (a soft brush is not cut to its loudest bit).
+            if (round2 && whole.Peak > 0f)
+            {
+                float g = 0.9f / whole.Peak;
+                for (int i = 0; i < mono.Length; i++)
+                    mono[i] *= g;
+            }
             List<(int start, int end)> parts = SoundSlicing.Segments(mono, rate);
             report.Append($"{parts.Count} pieces (asked {take.Expected})");
             // Which stretch is which asked-for sound.
@@ -89,10 +97,14 @@ namespace Game.Editor.Sound
                     empty.AddRange(piece.Ids);
                     continue;
                 }
+                if (piece.PeakAfter > 0f)
+                    samples = SoundSlicing.AroundPeak(samples, rate, piece.PeakBefore, piece.PeakAfter);
+                if (piece.RepeatAt != null)
+                    samples = SoundSlicing.Repeat(samples, rate, piece.RepeatAt, piece.RepeatGains);
                 if (piece.LowPassHz > 0f)
                     samples = SoundSlicing.LowPass(samples, rate, piece.LowPassHz);
                 samples = SoundSlicing.Level(samples, TargetRms);
-                if (take.Loop && crossfadeLoops)
+                if (take.Loop && round2)
                     samples = SoundSlicing.CrossfadeLoop(samples, 1, rate, LoopCrossfade);
                 else
                 {
@@ -119,7 +131,7 @@ namespace Game.Editor.Sound
         // A generated piece of music (kept untouched in Assets/Audio/Generated) made into a loop:
         // stereo kept, silent ends cut, levelled to MusicRms, the end crossfaded into the start,
         // written to Assets/Audio/Music/<id>.wav (streamed Vorbis) and put in the slot.
-        public static string ProcessMusic(AudioClip source, string id, float volume, float crossfade)
+        public static string ProcessMusic(AudioClip source, string id, float volume, float crossfade, float endSeconds = 0f)
         {
             float[] data = RawSamples(source, out int channels);
             int rate = source.frequency;
@@ -128,6 +140,9 @@ namespace Game.Editor.Sound
             if (parts.Count == 0)
                 return $"{source.name}: silent";
             int start = parts[0].start, end = parts[parts.Count - 1].end;
+            // endSeconds: the loop closes there (before a fade-out ending), not at the last sound.
+            if (endSeconds > 0f)
+                end = Mathf.Min(end, Mathf.RoundToInt(endSeconds * rate));
             var cut = new float[(end - start) * channels];
             System.Array.Copy(data, start * channels, cut, 0, cut.Length);
             SoundSlicing.Analysis a = SoundSlicing.Analyze(SoundSlicing.ToMono(cut, channels), rate);

@@ -1,0 +1,15 @@
+{
+    "asset": "88dd654b0d2881d47810e9ab955d5fd4",
+    "fileName": "01a219b6-6591-7726-887f-e468a0fc579a.wav",
+    "prompt": "A wooden sword pushed all the way home into a wooden scabbard: one soft, low, short click as it seats. Small and muted. Wood, leather, brush and paper only; no metal, no blade ring, no gong or bell, no electronic sounds. Mid-range, dry, close.",
+    "negativePrompt": "",
+    "model": "elevenlabs-sound-effects-v3",
+    "modelName": "ElevenLabs Sound Effects V3",
+    "customSeed": -1,
+    "w3CTraceId": "",
+    "feedback": 0,
+    "duration": 1.0,
+    "autoTrim": false,
+    "hasReference": false,
+    "voice": ""
+}

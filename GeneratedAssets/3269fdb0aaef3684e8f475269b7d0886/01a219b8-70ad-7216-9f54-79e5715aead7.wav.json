@@ -1,0 +1,15 @@
+{
+    "asset": "3269fdb0aaef3684e8f475269b7d0886",
+    "fileName": "01a219b8-70ad-7216-9f54-79e5715aead7.wav",
+    "prompt": "Two wooden staffs grazing and sliding along each other: one short, dry wooden scrape. Wood, leather, brush and paper only; no metal, no blade ring, no gong or bell, no electronic sounds. Mid-range, dry, close.",
+    "negativePrompt": "",
+    "model": "elevenlabs-sound-effects-v3",
+    "modelName": "ElevenLabs Sound Effects V3",
+    "customSeed": -1,
+    "w3CTraceId": "",
+    "feedback": 0,
+    "duration": 1.0,
+    "autoTrim": false,
+    "hasReference": false,
+    "voice": ""
+}

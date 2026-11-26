@@ -1,0 +1,15 @@
+{
+    "asset": "f781c38c4f428104e84c20ed58e26f11",
+    "fileName": "01a219bb-e30f-77ee-bcfa-76186b021d6a.wav",
+    "prompt": "Two heavy, deep Korean buk drum hits close together, weighty and serious, an opponent has been found. Wood, leather, brush and paper only; no metal, no blade ring, no gong or bell, no electronic sounds. Mid-range, dry, close.",
+    "negativePrompt": "",
+    "model": "elevenlabs-sound-effects-v3",
+    "modelName": "ElevenLabs Sound Effects V3",
+    "customSeed": -1,
+    "w3CTraceId": "",
+    "feedback": 0,
+    "duration": 2.0,
+    "autoTrim": false,
+    "hasReference": false,
+    "voice": ""
+}

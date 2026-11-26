@@ -1,0 +1,15 @@
+{
+    "asset": "e2004d2c9cdc7d943908e6ff80b0bfbc",
+    "fileName": "01a219ba-2161-70ce-84fe-8a3179116071.wav",
+    "prompt": "A sheet of hanji paper lightly crumpled once in one hand: a short, soft crinkle. Wood, leather, brush and paper only; no metal, no blade ring, no gong or bell, no electronic sounds. Mid-range, dry, close.",
+    "negativePrompt": "",
+    "model": "elevenlabs-sound-effects-v3",
+    "modelName": "ElevenLabs Sound Effects V3",
+    "customSeed": -1,
+    "w3CTraceId": "",
+    "feedback": 0,
+    "duration": 1.0,
+    "autoTrim": false,
+    "hasReference": false,
+    "voice": ""
+}

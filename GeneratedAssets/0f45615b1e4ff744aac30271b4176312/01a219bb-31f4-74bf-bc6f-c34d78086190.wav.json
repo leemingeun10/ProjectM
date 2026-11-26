@@ -1,0 +1,15 @@
+{
+    "asset": "0f45615b1e4ff744aac30271b4176312",
+    "fileName": "01a219bb-31f4-74bf-bc6f-c34d78086190.wav",
+    "prompt": "One firm, resonant Korean buk drum hit, a scene beginning. Wood, leather, brush and paper only; no metal, no blade ring, no gong or bell, no electronic sounds. Mid-range, dry, close.",
+    "negativePrompt": "",
+    "model": "elevenlabs-sound-effects-v3",
+    "modelName": "ElevenLabs Sound Effects V3",
+    "customSeed": -1,
+    "w3CTraceId": "",
+    "feedback": 0,
+    "duration": 1.5,
+    "autoTrim": false,
+    "hasReference": false,
+    "voice": ""
+}

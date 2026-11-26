@@ -1,0 +1,15 @@
+{
+    "asset": "fd2708c320f25f546aa2d79d5c39f102",
+    "fileName": "01a219c2-05ca-7fba-83c9-c1801d17931e.mp3",
+    "prompt": "Calm martial-arts lobby theme, about 60 seconds, instrumental. Korean daegeum flute melody over gentle gayageum plucks, soft sustained strings and a light, sparse buk drum. Slow, 74 BPM, pentatonic, warm and quietly dignified. Even and steady from start to end: no big climax, no sudden accents, so it can loop for a long time. No gong, cymbal, bell or other metal percussion, no electronic sounds, no vocals.",
+    "negativePrompt": "",
+    "model": "google-lyria-3-pro",
+    "modelName": "Google Lyria 3 Pro",
+    "customSeed": -1,
+    "w3CTraceId": "",
+    "feedback": 0,
+    "duration": 10.0,
+    "autoTrim": false,
+    "hasReference": false,
+    "voice": ""
+}

@@ -1,0 +1,15 @@
+{
+    "asset": "eff322c504074d74bb64bf9044a1fde5",
+    "fileName": "01a219b8-193d-75bd-94f2-c09eee6044f4.wav",
+    "prompt": "Wooden sword sparring: a hard wooden block, then immediately a quicker, sharper wooden strike back. Two beats close together. Wood, leather, brush and paper only; no metal, no blade ring, no gong or bell, no electronic sounds. Mid-range, dry, close.",
+    "negativePrompt": "",
+    "model": "elevenlabs-sound-effects-v3",
+    "modelName": "ElevenLabs Sound Effects V3",
+    "customSeed": -1,
+    "w3CTraceId": "",
+    "feedback": 0,
+    "duration": 1.5,
+    "autoTrim": false,
+    "hasReference": false,
+    "voice": ""
+}

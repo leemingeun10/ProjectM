@@ -1,0 +1,15 @@
+{
+    "asset": "cae89691476590a43833585c4eae7cf8",
+    "fileName": "01a219b9-9855-79ad-b968-e83f302df165.wav",
+    "prompt": "A thin ink brush moving steadily over hanji paper: quiet, continuous, even soft bristle scratch with no stroke starts or stops, seamless loop. Wood, leather, brush and paper only; no metal, no blade ring, no gong or bell, no electronic sounds. Mid-range, dry, close.",
+    "negativePrompt": "",
+    "model": "elevenlabs-sound-effects-v3",
+    "modelName": "ElevenLabs Sound Effects V3",
+    "customSeed": -1,
+    "w3CTraceId": "",
+    "feedback": 0,
+    "duration": 3.0,
+    "autoTrim": false,
+    "hasReference": false,
+    "voice": ""
+}

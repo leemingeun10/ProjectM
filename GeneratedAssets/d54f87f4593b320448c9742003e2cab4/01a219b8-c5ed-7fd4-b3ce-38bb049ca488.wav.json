@@ -1,0 +1,15 @@
+{
+    "asset": "d54f87f4593b320448c9742003e2cab4",
+    "fileName": "01a219b8-c5ed-7fd4-b3ce-38bb049ca488.wav",
+    "prompt": "One low barrel drum (Korean buk) struck once with a soft mallet: deep, round and short. Wood, leather, brush and paper only; no metal, no blade ring, no gong or bell, no electronic sounds. Mid-range, dry, close.",
+    "negativePrompt": "",
+    "model": "elevenlabs-sound-effects-v3",
+    "modelName": "ElevenLabs Sound Effects V3",
+    "customSeed": -1,
+    "w3CTraceId": "",
+    "feedback": 0,
+    "duration": 1.5,
+    "autoTrim": false,
+    "hasReference": false,
+    "voice": ""
+}

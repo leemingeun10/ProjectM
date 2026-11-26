@@ -1,0 +1,15 @@
+{
+    "asset": "7d3b624727c80e44dbfc3dc43068a99b",
+    "fileName": "01a219be-3c0e-72a1-a1ca-ce23548a4a8d.wav",
+    "prompt": "Close-up foley: an ink brush quickly lifted off paper at the end of a stroke, one light, clearly audible papery flick, very short, then silence. Wood, leather, brush and paper only; no metal, no blade ring, no gong or bell, no electronic sounds. Mid-range, dry, close.",
+    "negativePrompt": "",
+    "model": "elevenlabs-sound-effects-v3",
+    "modelName": "ElevenLabs Sound Effects V3",
+    "customSeed": -1,
+    "w3CTraceId": "",
+    "feedback": 0,
+    "duration": 1.0,
+    "autoTrim": false,
+    "hasReference": false,
+    "voice": ""
+}

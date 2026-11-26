@@ -1,6 +1,6 @@
 # 소리 목록 (1부)
 
-코드는 소리를 ID로만 부른다(`Sound.Play(SoundIds.X)`). ID마다 `Assets/Audio/Resources/SoundBank.asset`에 파일 칸이 있고, 지금은 모두 비어 있다. 칸이 비면 아무 소리도 나지 않고 오류도 없다. 생성한 파일을 그 칸에 끼워 넣으면 바로 들린다(볼륨은 칸마다 0~1).
+코드는 소리를 ID로만 부른다(`Sound.Play(SoundIds.X)`). ID마다 `Assets/Audio/Resources/SoundBank.asset`에 파일 칸이 있다(채운 칸과 빈 칸은 아래 "2차 생성"을 본다). 칸이 비면 아무 소리도 나지 않고 오류도 없다. 생성한 파일을 그 칸에 끼워 넣으면 바로 들린다(볼륨은 칸마다 0~1).
 
 - 채널: 배경음(Music), 환경음(Ambience), 효과음(Effects), UI. `Assets/Audio/Resources/GameMixer.mixer`의 같은 이름 그룹으로 나간다.
 - 설정 팝업의 배경음 볼륨은 배경음과 환경음에, 효과음 볼륨은 효과음과 UI에 걸린다. 값은 `audio_settings.json`(세이브 폴더 규칙을 따름)에 저장된다.
@@ -46,7 +46,7 @@ Unity AI 생성기의 모델 목록을 조회만 했다. 창을 열어 Generate�
 
 | ID | 쓰이는 곳 | 길이 | 반복 | 우선 | 생성 문구 초안 |
 |---|---|---|---|---|---|
-| `bgm.lobby` | 타이틀, 로비, 아래 탭 화면, 걷는 맵이 없는 장의 지도 | 90 | 반복 | 3 | Calm, dignified martial-arts hall theme. Slow daegeum melody over soft gayageum plucks, sparse janggu heartbeat, quiet and hopeful, 70 BPM. |
+| `bgm.lobby` | 타이틀, 로비, 아래 탭 화면, 걷는 맵이 없는 장의 지도 | 49 (반복) | 반복 | 3 | Calm martial-arts lobby theme, about 60 seconds, instrumental. Korean daegeum flute melody over gentle gayageum plucks, soft sustained strings and a light, sparse buk drum. Slow, 74 BPM, pentatonic, warm and quietly dignified. Even and steady: no big climax, no sudden accents. No gong, cymbal, bell or metal percussion, no electronic sounds, no vocals. (Lyria 3 Pro, 59.9초 중 0~51초를 1.5초 교차 페이드로 반복) |
 | `bgm.field.ch1` | 스토리 맵 1장 (양양, 강가 저잣거리) | 90 | 반복 | 4 | Riverside market town in winter, a lonely beggar boy. Haegeum and gayageum, gentle walking pace, a little melancholy but warm, light buk on the off-beats, 80 BPM. |
 | `bgm.field.ch2` | 스토리 맵 2장 (야곡, 골짜기 훈련장) | 90 | 반복 | 4 | Harsh hidden valley training camp. Low daegeum drones, tense haegeum, slow buk strikes, cold and oppressive, restrained, 66 BPM. |
 | `bgm.field.ch3` | 스토리 맵 3장 (화산, 매화 핀 산) | 90 | 반복 | 4 | Sacred mountain sect among plum blossoms and pines. Clear daegeum over flowing gayageum, airy and solemn with an undercurrent of danger, 72 BPM. |
@@ -68,33 +68,33 @@ Unity AI 생성기의 모델 목록을 조회만 했다. 창을 열어 Generate�
 
 | ID | 쓰이는 곳 | 길이 | 반복 | 우선 | 생성 문구 초안 |
 |---|---|---|---|---|---|
-| `sfx.battle.turn_start` | 턴 시작 | 0.6 | 한 번 | 1 | A swordsman shifting his grip on a sword hilt, a short leather creak, with one low barrel drum hit. |
-| `sfx.battle.stroke_drawn` | 두 획이 그려짐 | 0.5 | 한 번 | 1 | A fast ink brush swept across hanji paper, a soft papery whoosh. |
-| `sfx.battle.lines_touch` | 두 선이 닿음 | 0.4 | 한 번 | 1 | One steel blade grazing and scraping along another, short. |
-| `sfx.battle.hit_slash` | 베기 적중 | 0.5 | 한 번 | 1 | A steel blade slicing through the air and cutting into cloth. |
-| `sfx.battle.hit_thrust` | 찌르기 적중 | 0.5 | 한 번 | 1 | A short sharp sword thrust piercing in. |
-| `sfx.battle.guard` | 막기 (닿았지만 피해 없음) | 0.5 | 한 번 | 1 | Two steel blades clashing head-on with a short ring, quickly damped. |
-| `sfx.battle.counter` | 카운터 성공 | 0.7 | 한 번 | 1 | A parry that deflects a blade, then a quick return slash: two beats. |
+| `sfx.battle.turn_start` | 턴 시작 | 0.6 | 한 번 | 1 | One low barrel drum (Korean buk) struck once with a soft mallet: deep, round and short. |
+| `sfx.battle.stroke_drawn` | 두 획이 그려짐 | 0.5 | 한 번 | 1 | A thick ink brush swept across hanji paper in one quick confident stroke: a soft papery whoosh with bristle texture. |
+| `sfx.battle.lines_touch` | 두 선이 닿음 | 0.4 | 한 번 | 1 | Two wooden staffs grazing and sliding along each other: one short, dry wooden scrape. |
+| `sfx.battle.hit_slash` | 베기 적중 | 0.5 | 한 번 | 1 | A wooden practice sword swung hard and striking a wooden staff: a short swish, then one solid wooden crack. |
+| `sfx.battle.hit_thrust` | 찌르기 적중 | 0.5 | 한 번 | 1 | A quick short jab of a wooden staff tip into a wooden target: one tight, hard wooden tock. |
+| `sfx.battle.guard` | 막기 (닿았지만 피해 없음) | 0.5 | 한 번 | 1 | Two heavy wooden practice swords meeting head-on in a block: one hard, dense wooden clack. |
+| `sfx.battle.counter` | 카운터 성공 | 0.7 | 한 번 | 1 | Two separate wooden practice sword impacts, a quarter second apart: first a dull, heavy wooden block, then a quicker, sharper wooden counter-strike crack. (한 번만 나와 두 번 겹쳐 씀) |
 | `sfx.battle.verdict` | 판정 글자 | 0.5 | 한 번 | 1 | A heavy wooden seal stamped onto paper, decisive. |
-| `sfx.battle.win` | 승리 | 3 | 한 번 | 1 | A sword slid firmly into its wooden scabbard, then a bright gong ring, triumphant. |
-| `sfx.battle.lose` | 패배·무승부 | 3 | 한 번 | 1 | A sword slid slowly into its scabbard, then a low dark gong, defeated. |
+| `sfx.battle.win` | 승리 | 3 | 한 번 | 1 | Two bright Korean buk drum hits, the second a little stronger, open and triumphant. (한 번만 나와 0.42초 뒤 한 번 더 겹쳐 씀) |
+| `sfx.battle.lose` | 패배·무승부 | 3 | 한 번 | 1 | One low Korean buk drum hit with a long slow decay, heavy and somber, a defeat. |
 
 ## 효과음 · 무공 제작 · 4개
 
 | ID | 쓰이는 곳 | 길이 | 반복 | 우선 | 생성 문구 초안 |
 |---|---|---|---|---|---|
-| `sfx.workshop.drawing` | 획을 그리는 동안 | 2 | 반복 | 4 | Continuous soft brush on hanji paper, steady faint scratch, no rhythm. Seamless loop. |
-| `sfx.workshop.stroke_done` | 획 완성 | 0.5 | 한 번 | 4 | A brush lifting off paper with a light ink flick, small and satisfying. |
-| `sfx.workshop.turn_delete` | 턴 삭제 | 0.5 | 한 번 | 4 | A sheet of hanji paper torn once and crumpled, short. |
-| `sfx.workshop.save` | 슬롯 저장 | 1 | 한 번 | 4 | A carved wooden seal pressed on paper, then a soft gayageum pluck. |
+| `sfx.workshop.drawing` | 획을 그리는 동안 | 2 | 반복 | 4 | A thin ink brush moving steadily over hanji paper: quiet, continuous, even soft bristle scratch with no stroke starts or stops, seamless loop. |
+| `sfx.workshop.stroke_done` | 획 완성 | 0.5 | 한 번 | 4 | Close-up foley: an ink brush quickly lifted off paper at the end of a stroke, one light, clearly audible papery flick, very short, then silence. |
+| `sfx.workshop.turn_delete` | 턴 삭제 | 0.5 | 한 번 | 4 | A sheet of hanji paper lightly crumpled once in one hand: a short, soft crinkle. |
+| `sfx.workshop.save` | 슬롯 저장 | 1 | 한 번 | 4 | A carved wooden seal stamp pressed firmly onto paper on a wooden desk: one solid, muted wooden thump. (두 번 나와 큰 쪽 하나만 씀) |
 
 ## 효과음 · 단련 · 3개
 
 | ID | 쓰이는 곳 | 길이 | 반복 | 우선 | 생성 문구 초안 |
 |---|---|---|---|---|---|
 | `sfx.cultivation.internal` | 내공 단련 시작 | 3 | 한 번 | 4 | Deep calm breathing in meditation, a low sustained daegeum tone swelling slowly, inner energy gathering. |
-| `sfx.cultivation.external` | 외공 단련 시작 | 3 | 한 번 | 4 | Training strikes on a wooden practice dummy, three solid wooden knocks with effort, buk underneath. |
-| `sfx.cultivation.stat_up` | 수치 상승, 단계 상승 | 1.5 | 한 번 | 4 | A bright gayageum glissando ending on a soft jing shimmer, a feeling of growth. |
+| `sfx.cultivation.external` | 외공 단련 시작 | 3 | 한 번 | 4 | Martial arts training on a wooden practice dummy: three solid wooden knocks of forearms and palms striking its arms, steady rhythm. |
+| `sfx.cultivation.stat_up` | 수치 상승, 단계 상승 | 1.5 | 한 번 | 4 | A Korean moktak wooden temple block struck once: one clear, bright, hollow wooden tok with a short natural decay. |
 
 ## 효과음 · 걷는 맵 · 7개
 
@@ -105,27 +105,27 @@ Unity AI 생성기의 모델 목록을 조회만 했다. 창을 열어 Generate�
 | `sfx.field.step.earth` | 흙·모래 발소리 | 0.3 | 한 번 | 4 | One footstep of a straw-sandaled foot on packed earth, soft and dry. |
 | `sfx.field.step.stone` | 돌바닥·바위·돌계단 발소리 | 0.3 | 한 번 | 4 | One footstep of a cloth shoe on stone steps, short gritty tap. |
 | `sfx.field.step.wood` | 나무 다리 발소리 | 0.3 | 한 번 | 4 | One footstep on old wooden bridge planks, hollow knock with a slight creak. |
-| `sfx.field.marker_near` | 표식에 다가감 (시작 버튼이 뜸) | 0.8 | 한 번 | 4 | A soft gayageum harmonic, gentle and inviting, short. |
-| `sfx.field.stage_start` | 스테이지 시작 | 1.2 | 한 번 | 4 | A single janggu stroke followed by a quick brush sweep, a scene beginning. |
-| `sfx.field.jail_door` | 뇌옥 문 출입 | 1.5 | 한 번 | 4 | A heavy wooden door with iron bars dragged open over stone, low and grinding. |
-| `sfx.field.chapter_clear` | 장 클리어 | 3 | 한 번 | 4 | A short resolved phrase: daegeum and gayageum together, ending on a soft jing. No vocals. |
+| `sfx.field.marker_near` | 표식에 다가감 (시작 버튼이 뜸) | 0.8 | 한 번 | 4 | (비움: 징 섞임 의심) 다음에 만든다면 목탁이나 가야금 한 음 |
+| `sfx.field.stage_start` | 스테이지 시작 | 1.2 | 한 번 | 4 | One firm, resonant Korean buk drum hit, a scene beginning. |
+| `sfx.field.jail_door` | 뇌옥 문 출입 | 1.5 | 한 번 | 4 | (비움: 쇠창살 문 소리) 다음에 만든다면 무거운 나무문이 돌바닥을 끄는 소리 |
+| `sfx.field.chapter_clear` | 장 클리어 | 3 | 한 번 | 4 | Three Korean buk drum hits in a steady, slow rhythm, the last one strongest. (한 번만 나와 세 번 겹쳐 씀) |
 
 ## UI · 5개
 
 | ID | 쓰이는 곳 | 길이 | 반복 | 우선 | 생성 문구 초안 |
 |---|---|---|---|---|---|
-| `ui.button` | 버튼 | 0.15 | 한 번 | 4 | A sword guard clicking into its scabbard, tiny and quiet. |
-| `ui.tab` | 아래 탭 전환 | 0.2 | 한 번 | 4 | A sword half drawn and pushed back in, very short and quiet. |
+| `ui.button` | 버튼 | 0.15 | 한 번 | 4 | A wooden sword pushed all the way home into a wooden scabbard: one soft, low, short click as it seats. Small and muted. |
+| `ui.tab` | 아래 탭 전환 | 0.2 | 한 번 | 4 | (ui.button과 같은 파일) 나무 칼집 딸깍 |
 | `ui.popup` | 팝업 열림 | 0.3 | 한 번 | 4 | A sheet of hanji paper unfolding, soft and short. |
-| `ui.brush_wipe` | 붓 획 전환 | 0.5 | 한 번 | 4 | A big sword swing whooshing through the air. |
-| `ui.locked` | 잠긴 버튼을 누름 | 0.2 | 한 번 | 4 | A scabbard stuck, a dull blocked thud, quiet. |
+| `ui.brush_wipe` | 붓 획 전환 | 0.5 | 한 번 | 4 | (ui.button과 같은 파일) 나무 칼집 딸깍. 로딩 전환도 이 소리 |
+| `ui.locked` | 잠긴 버튼을 누름 | 0.2 | 한 번 | 4 | A wooden sword in a wooden scabbard that catches and will not go further in: one dull, blocked, muffled knock. Small and quiet. |
 
 ## 효과음 · 비무 · 2개
 
 | ID | 쓰이는 곳 | 길이 | 반복 | 우선 | 생성 문구 초안 |
 |---|---|---|---|---|---|
 | `sfx.pvp.searching` | 상대 찾는 중 | 4 | 반복 | 4 | A slow patient janggu pulse with a soft haegeum drone, waiting. Seamless loop. |
-| `sfx.pvp.matched` | 매칭 완료 | 1.2 | 한 번 | 4 | Two sharp buk strikes and a short jing, an opponent appears. |
+| `sfx.pvp.matched` | 매칭 완료 | 1.2 | 한 번 | 4 | Two heavy, deep Korean buk drum hits close together, weighty and serious. (한 번만 나와 두 번 겹쳐 씀) |
 
 ## 효과음 · 컷 화면 · 13개
 
@@ -135,19 +135,19 @@ Unity AI 생성기의 모델 목록을 조회만 했다. 창을 열어 Generate�
 |---|---|---|---|---|---|
 | `cue.snow_steps` | 0-0: 바깥에서 눈 밟는 소리가 났다 | 3 | 한 번 | 4 | Several people walking slowly through deep snow outside a thatched hut at night, crunching steps approaching. |
 | `cue.cough` | 0-0: 아버지가 기침을 했다 | 1.5 | 한 번 | 4 | A grown man's short wet cough, weak, in a small quiet room. |
-| `cue.sword_drop` | 0-0: 기침 끝에 검이 바닥에 떨어졌다 (기침 1.2초 뒤) / E-2: 검이 한 번 떨어지는 소리 | 1.2 | 한 번 | 4 | A sword falling onto a wooden floor: one dull clatter, settling. |
+| `cue.sword_drop` | 0-0: 기침 끝에 검이 바닥에 떨어졌다 (기침 1.2초 뒤) / E-2: 검이 한 번 떨어지는 소리 | 1.2 | 한 번 | 4 | (비움: 지문이 금속 물건 자체를 가리킴 - 바닥에 떨어지는 검) |
 | `cue.clap` | 1-1: 다리 위에서 손뼉 소리가 났다 / 2-7: 손뼉 소리가 났다 | 1.5 | 한 번 | 4 | One person slowly clapping a few times outdoors, unhurried, slightly mocking. |
 | `cue.dull_thud` | 1-1, 1-7: [암전, 둔탁한 소리] | 1 | 한 번 | 4 | A dull heavy blow to the head with a wooden club, muffled, then silence. |
 | `cue.whistle` | 1-6: 뱃사람 하나가 휘파람을 불었다 | 1.5 | 한 번 | 4 | A boatman's short two-note whistle across water, impressed. |
-| `cue.coin` | 1-6: 동전이 날아왔다 (휘파람 1초 뒤) | 0.8 | 한 번 | 4 | A single old brass coin landing and rolling briefly on wooden planks. |
+| `cue.coin` | 1-6: 동전이 날아왔다 (휘파람 1초 뒤) | 0.8 | 한 번 | 4 | (비움: 지문이 금속 물건 자체를 가리킴 - 동전) |
 | `cue.window_shut` | 1-5: 객점 이층의 창 하나가 조용히 닫혔다 | 0.8 | 한 번 | 4 | A paper-and-wood lattice window sliding shut quietly. |
 | `cue.water_drip` | 2-4: 물 떨어지는 소리가 났다 | 3 | 한 번 | 4 | Slow water drops falling into a puddle in a stone cell, echoing. |
-| `cue.bell` | 2-7: 골짜기 저편에서 종이 울렸다 / E-1: 산 위에서 종이 울리기 시작했다 | 4 | 한 번 | 4 | A large temple bell struck once far away across a valley, long low decay. |
+| `cue.bell` | 2-7: 골짜기 저편에서 종이 울렸다 / E-1: 산 위에서 종이 울리기 시작했다 | 4 | 한 번 | 4 | (비움: 지문이 금속 물건 자체를 가리킴 - 종) |
 | `cue.paper_rustle` | 3-3: 옷 밑에서 종이 소리가 났다 | 1 | 한 번 | 4 | A folded letter rustling under cloth as a hand presses on it. |
 | `cue.running_steps` | E-2: 작은 발소리가 뒤뜰 안쪽으로 달아났다 | 1.5 | 한 번 | 4 | A small child's quick footsteps running away over stone and snow. |
 | `cue.limping_steps` | E-3: 절뚝이는 발소리가 올라왔다 | 3 | 한 번 | 4 | Uneven limping footsteps climbing stone steps, one foot dragging. |
 
-## 생성 계획 (ElevenLabs Sound Effects V3)
+## 1차 생성 계획 (ElevenLabs Sound Effects V3, 기록)
 
 생성 도구(Unity AI 생성 명령)로는 한 번에 1~10초까지만 만들 수 있다. 그래서 환경음은 요청한 20~30초가 아니라 10초 반복으로 만든다. 짧은 소리는 여러 개를 한 번에 만들고(사이 무음) 잘라 쓴다. 성격이 같은 ID는 한 파일을 함께 쓰고, 재생할 때마다 음높이(±4~8%)와 볼륨(최대 −10%)을 조금씩 바꾼다. 아래 18회로 음악을 뺀 48개 ID를 모두 채운다. 다시 생성할 여유는 2회(한도 20회)다.
 
@@ -176,6 +176,44 @@ Unity AI 생성기의 모델 목록을 조회만 했다. 창을 열어 Generate�
 | 16 | 8초 |  | Four separate sounds with 0.6 seconds of silence between each: 1) one person slowly clapping a few times outdoors, 2) a dull heavy blow of a wooden club, muffled, 3) a short two-note whistle across water, 4) one old brass coin landing and rolling on wooden planks. Real acoustic sounds only (Korean traditional instruments, ink, paper, wood, nature), no electronic or synth sounds. Mid-range, dry, close. | 1번 → `cue.clap` (0.7, ±4%)<br>2번 → `cue.dull_thud` (0.75)<br>3번 → `cue.whistle` (0.65)<br>4번 → `cue.coin` (0.65) |
 | 17 | 9초 |  | Three separate sounds with 0.6 seconds of silence between each: 1) a paper and wood lattice window sliding shut quietly, 2) a large temple bell struck once far away, long low decay, 3) a small child's quick footsteps running away over stone. Real acoustic sounds only (Korean traditional instruments, ink, paper, wood, nature), no electronic or synth sounds. Mid-range, dry, close. | 1번 → `cue.window_shut` (0.6)<br>2번 → `cue.bell` (0.7)<br>3번 → `cue.running_steps` (0.65) |
 | 18 | 4초 |  | Uneven limping footsteps of one man climbing stone steps, one foot dragging. Real acoustic sounds only (Korean traditional instruments, ink, paper, wood, nature), no electronic or synth sounds. Mid-range, dry, close. | 전체 → `cue.limping_steps` (0.65) |
+
+## 2차 생성 (2026-11-27, 쇳소리 없애기)
+
+한 번에 소리 하나씩 생성했다(1차의 "무음 간격으로 묶기"는 조각이 모자라게 나와 쓰지 않음). 문구 끝에는 효과음 공통 방향을 붙였다. 계획은 `SoundGenerationPlan.Round2`에 있다.
+
+- 비용: 효과음(ElevenLabs SFX V3) 1~1.5초짜리 약 2포인트, 3~4초짜리 약 3포인트(20회 45포인트, 다시 생성 2회 4포인트). 음악(Lyria 3 Pro, 59.9초) 1회 11포인트. 잔액 907 → 847.
+- 다시 생성 2회(한도 4): 33 획 완성(거의 무음, 최고 0.02), 27 카운터(두 번을 요청했는데 한 번만 나옴, 다시 생성해도 한 번).
+- 생성기는 "두 번/세 번 치는 북"을 한 번만 냈다(승리, 장 클리어, 매칭 완료, 카운터). 다시 생성하지 않고 같은 한 번을 정해진 시각에 겹쳐 썼다(`SoundSlicing.Repeat`): 승리 0/0.42초, 장 클리어 0/0.65/1.3초, 매칭 0/0.3초, 카운터 0/0.18초. 뒤엣것을 더 크게.
+- 버튼 딸깍은 칼집에 미끄러져 들어가는 소리 끝에 딸깍이 붙어 나와, 가장 큰 순간 앞 0.03초·뒤 0.15초만 남겼다. 저장 도장은 두 번 찍혀 나와 큰 쪽 하나만 남겼다.
+- 처리: 각 원본의 최고를 0.9로 맞춘 뒤 앞뒤 무음을 자르고(조용한 붓 소리가 덜 잘리게), RMS 0.16으로 맞춘다. UI는 3.5kHz 위를 깎고(12dB/옥타브) 칸 볼륨을 0.45 → 0.3으로 낮췄다. 반복 소리(그리는 동안)는 이음매를 80ms 교차 페이드하고, 손을 떼면 60ms에 걸쳐 줄어든다(`SoundRules.LoopStopSeconds`).
+- 새 파일은 `Assets/Audio/Clips/<ID>.r2.wav`, 음악은 `Assets/Audio/Music/bgm.lobby.wav`(스테레오, Vorbis, 스트리밍). 1차 파일은 그대로 남아 있고 칸에서만 빠졌다.
+- 로비 음악: 원곡 59.9초는 57초부터 페이드아웃, 52~56초가 가장 크다. 50~51초의 쉼(처음과 비슷한 크기)에서 끊고 1.5초 교차 페이드로 처음에 잇는다. 반복 길이 49.4초. 칸 볼륨 0.3, 음량 기준도 효과음보다 낮다(RMS 0.1).
+
+| 번호 | 길이 | 칸 (볼륨) | 비고 |
+|---|---|---|---|
+| 21 | 1초 | `ui.button`, `ui.tab`, `ui.brush_wipe` (0.3) | 딸깍만 0.18초 |
+| 22 | 1초 | `ui.locked` (0.3) | |
+| 23 | 1초 | `sfx.battle.stroke_drawn` (0.65) | |
+| 24 | 1초 | `sfx.battle.hit_slash` (0.85) | |
+| 25 | 1초 | `sfx.battle.hit_thrust` (0.85) | |
+| 26 | 1초 | `sfx.battle.guard` (0.85) | |
+| 27, 27b | 1.5초, 1초 | `sfx.battle.counter` (0.9) | 27b를 두 번 겹침 |
+| 28 | 1초 | `sfx.battle.lines_touch` (0.7) | |
+| 29 | 1.5초 | `sfx.battle.turn_start` (0.75) | |
+| 30 | 3초 | `sfx.battle.win` (0.85) | 두 번 겹침 |
+| 31 | 4초 | `sfx.battle.lose` (0.85) | |
+| 32 | 3초 반복 | `sfx.workshop.drawing` (0.4) | |
+| 33, 33b | 1초 | `sfx.workshop.stroke_done` (0.6) | 33b 사용 |
+| 34 | 1초 | `sfx.workshop.turn_delete` (0.65) | |
+| 35 | 1초 | `sfx.workshop.save` (0.75) | 큰 쪽 하나 |
+| 36 | 3초 | `sfx.cultivation.external` (0.8) | 다섯 번 침 (요청은 세 번) |
+| 37 | 1.5초 | `sfx.cultivation.stat_up` (0.7) | |
+| 38 | 1.5초 | `sfx.field.stage_start` (0.75) | |
+| 39 | 3초 | `sfx.field.chapter_clear` (0.8) | 세 번 겹침 |
+| 40 | 2초 | `sfx.pvp.matched` (0.8) | 두 번 겹침 |
+| music01 | 59.9초 | `bgm.lobby` (0.3) | 0~51초 반복 |
+
+비운 칸: `sfx.field.marker_near`, `sfx.field.jail_door`(쇳소리, 이번 생성 목록에 없음), `cue.sword_drop`, `cue.coin`, `cue.bell`(대본 지문이 금속 물건 자체). 배경음은 `bgm.lobby` 말고 모두 비어 있다.
 
 ## 개수
 
