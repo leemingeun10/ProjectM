@@ -1,3 +1,4 @@
+using Game.Client.Audio;
 using System;
 using System.Collections;
 using Game.Client.Ui;
@@ -55,6 +56,7 @@ namespace Game.Client.Flow
         // atCover runs once the screen is fully covered (swap the screens there).
         public IEnumerator Run(Action atCover)
         {
+            Sound.Play(SoundIds.UiBrushWipe);
             IsRunning = true;
             root.SetAsLastSibling();
             root.gameObject.SetActive(true);

@@ -1,3 +1,4 @@
+using Game.Client.Audio;
 using System.Collections;
 using Game.Client.Battle;
 using Game.Client.Cultivation;
@@ -130,6 +131,7 @@ namespace Game.Client.Character
                 ? CultivationRules.AddExternalPower(before, today)
                 : CultivationRules.AddInternalPower(before, today);
             CultivationStore.Save(after);
+            Sound.Play(external ? SoundIds.CultivationExternal : SoundIds.CultivationInternal);
             show = StartCoroutine(Show(external, before, after));
         }
 
@@ -185,6 +187,7 @@ namespace Game.Client.Character
             Refresh(after);
             gainText.text = $"{name} +{CultivationRules.DailyGain}";
             gainText.gameObject.SetActive(true);
+            Sound.Play(SoundIds.CultivationStatUp);
             StartCoroutine(FloatUp(gainText.rectTransform, GainSeconds));
             yield return Pulse(external
                 ? new[] { powerText, externalValue, externalEffect }
@@ -198,6 +201,7 @@ namespace Game.Client.Character
                     yield return null;
                 tierUpText.text = CultivationScreenController.TierUpMessage(name, tierAfter);
                 tierUpBanner.SetActive(true);
+                Sound.Play(SoundIds.CultivationStatUp);
                 yield return new WaitForSeconds(CultivationScreenController.TierUpSeconds);
                 tierUpBanner.SetActive(false);
             }

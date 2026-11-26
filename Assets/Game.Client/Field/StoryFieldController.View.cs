@@ -1,3 +1,4 @@
+using Game.Client.Audio;
 using System.Collections.Generic;
 using Game.Client.Character;
 using Game.Client.Flow;
@@ -80,6 +81,7 @@ namespace Game.Client.Field
             hero = new FieldFigure("Protagonist", world.Transform, row.prefab, row.tint, 1f, 0f,
                 breathingIdleClip != null ? breathingIdleClip : idleClip, walkClip, jogClip, walkClipSpeed, jogClipSpeed);
             hero.EnableFootPlacement((x, z) => fieldMap != null ? FieldRules.SurfaceAt(fieldMap, x, z) : 0f);
+            hero.Feet.Footfall += OnFootfall;
             AttachHeadband();
         }
 
@@ -208,6 +210,7 @@ namespace Game.Client.Field
         // walkable map go on from the node map.
         private void ShowChapterEnd()
         {
+            Sound.Play(SoundIds.FieldChapterClear);
             StoryBook book = map.Book;
             StoryChapter chapter = book.Chapter(fieldChapter);
             int nextCh = fieldChapter + 1;
@@ -226,8 +229,21 @@ namespace Game.Client.Field
         private static string ChapterTitle(StoryChapter chapter)
             => string.IsNullOrEmpty(chapter.title) ? chapter.label : $"{chapter.label} {chapter.title}";
 
+        // A foot came down while walking: the sound of the floor under it.
+        private void OnFootfall(Vector3 local)
+        {
+            if (fieldMap != null && shown)
+                Sound.Play(SoundRules.FootstepFor(FieldRules.FloorAt(fieldMap, local.x, local.z)));
+        }
+
         private void OnShownChanged(bool visible)
         {
+            // The map's chapter music and air while it is up (it stays under a stage's cuts).
+            if (visible && fieldMap != null)
+            {
+                Sound.Music(SoundRules.FieldMusicFor(fieldMap.ChapterLabel));
+                Sound.Ambience(SoundRules.FieldAmbienceFor(fieldMap.ChapterLabel, FieldRules.InCutaway(fieldMap, walker.Position)));
+            }
             if (!visible)
             {
                 inReach = null;
@@ -246,7 +262,12 @@ namespace Game.Client.Field
             hud.SetStick(input.IsDragging, input.StickOrigin, input.StickOffset, FieldTouchInput.StickRadiusPixels);
 
             // The button of the target in reach: the stage to play, or one to see again.
+            FieldTarget reachBefore = inReach;
             inReach = IsBlocked ? null : FieldRules.InReach(fieldMap, walker.Position, cleared);
+            if (inReach != null && inReach != reachBefore)
+                Sound.Play(SoundIds.FieldMarkerNear);
+            // The jail has its own air.
+            Sound.Ambience(SoundRules.FieldAmbienceFor(fieldMap.ChapterLabel, FieldRules.InCutaway(fieldMap, walker.Position)));
             if (inReach == null)
             {
                 hud.HideAction();
@@ -295,6 +316,7 @@ namespace Game.Client.Field
             if (!shown || inReach == null || player.IsRunning)
                 return;
             FieldTarget target = inReach;
+            Sound.Play(SoundIds.FieldStageStart);
             walker.Stop();
             walker.Face(target.Position);
             map.PlayStage(StageIndexOf(target));

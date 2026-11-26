@@ -1,3 +1,4 @@
+using Game.Client.Audio;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -308,6 +309,7 @@ namespace Game.Client.Technique
             if (turnIndex < 0 || !builder.RemoveAt(turnIndex))
                 return;
             selectedTurn = -1;
+            Sound.Play(SoundIds.WorkshopTurnDelete);
             Debug.Log($"[Technique] 턴 {turnIndex + 1} 삭제");
             UpdateUi();
         }

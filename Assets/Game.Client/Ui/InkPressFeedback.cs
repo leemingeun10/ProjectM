@@ -1,3 +1,4 @@
+using Game.Client.Audio;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
@@ -44,7 +45,16 @@ namespace Game.Client.Ui
             transform.localScale = Vector3.one;
         }
 
-        public void OnPointerDown(PointerEventData eventData) => held = selectable == null || selectable.IsInteractable();
+        // The button sound (ui.button, or the ID of a UiSoundId on the button, e.g. the tabs) on
+        // touch; a disabled button answers with ui.locked.
+        public void OnPointerDown(PointerEventData eventData)
+        {
+            held = selectable == null || selectable.IsInteractable();
+            if (selectable is Slider)
+                return;
+            UiSoundId own = GetComponent<UiSoundId>();
+            Sound.Play(!held ? SoundIds.UiLocked : own != null ? own.Id : SoundIds.UiButton);
+        }
 
         public void OnPointerUp(PointerEventData eventData) => held = false;
 

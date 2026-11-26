@@ -1,3 +1,4 @@
+using Game.Client.Audio;
 using System;
 using System.Collections.Generic;
 using Game.Client.Battle;
@@ -191,6 +192,8 @@ namespace Game.Client.Story
 
         private void ShowLine(StoryStage stage, StoryEntry entry)
         {
+            Sound.Duck(true);
+            PlayCues(stage, entry);
             string cut = stage.cuts[entry.cut];
             bool black = cut == BlackoutWord;
             ShowArt(black, black ? $"<b>{BlackoutWord}</b>" : $"<b>일러스트 자리 {entry.cut + 1}/{stage.cuts.Length}</b>\n{cut}");
@@ -202,8 +205,17 @@ namespace Game.Client.Story
             lineText.text = entry.text;
         }
 
+        // The sounds the script describes in this line (CutSoundCues).
+        private static void PlayCues(StoryStage stage, StoryEntry entry)
+        {
+            foreach (CutSoundCues.Cue cue in CutSoundCues.For(stage, entry))
+                Sound.PlayAfter(cue.Id, cue.Delay);
+        }
+
         private void ShowBlackout(StoryEntry entry)
         {
+            Sound.Duck(true);
+            PlayCues(run.Stage, entry);
             SplitDirective(entry.text, out string head, out string rest);
             ShowArt(true, string.IsNullOrEmpty(rest) ? $"<b>{head}</b>" : $"<b>{head}</b>\n{rest}");
             speakerText.gameObject.SetActive(false);
@@ -315,6 +327,8 @@ namespace Game.Client.Story
             int round = battleRun.BattleRound;
             string outcomeLabel = string.IsNullOrEmpty(stage.outcomeLabel) ? null : stage.outcomeLabel;
             string roundLabel = battleRun.BattleCount > 1 ? RoundLabel() : null;
+            Sound.Duck(false);
+            Sound.SetNextBattleMusic(SoundRules.BattleMusicFor(stage));
             battles.PlayStoryBattle(battle.aiStage, stage.EnemyStats(round), stage.Theme, stage.Look,
                 stage.starter ? StarterTechnique.Create() : null,
                 battleRun.SeriesTechnique,
@@ -350,6 +364,7 @@ namespace Game.Client.Story
 
         private void End()
         {
+            Sound.Duck(false);
             run = null;
             for (int i = 0; i < PanelButtonCount; i++)
                 panelActions[i] = null;

@@ -1,3 +1,4 @@
+using Game.Client.Audio;
 using System.Collections.Generic;
 using Game.Client.Ui;
 using Game.Sim.Technique;
@@ -78,6 +79,7 @@ namespace Game.Client.Technique
             }
 
             TechniqueSlotStore.Save(selectedSlot, builder);
+            Sound.Play(SoundIds.WorkshopSave);
             sequenceController.ResetSequence();
             RefreshUi();
         }

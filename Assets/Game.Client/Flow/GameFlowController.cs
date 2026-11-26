@@ -1,3 +1,4 @@
+using Game.Client.Audio;
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -93,6 +94,7 @@ namespace Game.Client.Flow
             }
             loading.SetProgress(1f);
             ScreenEntered?.Invoke(GameScreen.Title);
+            SoundDirector.ScreenEntered(GameScreen.Title);
             yield return loading.Hide();
             transition = null;
         }
@@ -158,6 +160,7 @@ namespace Game.Client.Flow
             ShowOnly(screen);
             if (previous != screen)
                 ScreenEntered?.Invoke(screen);
+                SoundDirector.ScreenEntered(screen);
             onEntered?.Invoke();
             LastSwapSeconds = (float)watch.Elapsed.TotalSeconds;
             if (LastSwapSeconds > ScreenTransitionRules.LoadingThresholdSeconds)

@@ -1,3 +1,4 @@
+using Game.Client.Audio;
 using System;
 using System.Collections.Generic;
 using Game.Sim.Shape;
@@ -161,6 +162,7 @@ namespace Game.Client.Stroke
         private void BeginStroke(Vector2 screenPos)
         {
             isDragging = true;
+            Sound.StartLoop(SoundIds.WorkshopDrawing);
             localPoints.Clear();
             drawnLengthCm = 0f;
             reachedLengthLimit = false;
@@ -204,6 +206,7 @@ namespace Game.Client.Stroke
         private void EndStroke()
         {
             isDragging = false;
+            Sound.StopLoop(SoundIds.WorkshopDrawing);
 
             if (localPoints.Count < 2)
             {
@@ -221,6 +224,7 @@ namespace Game.Client.Stroke
             StrokeResult result = StrokeAnalyzer.Analyze(simPoints);
             LogResult(result);
             LogRawRange(simPoints); // TEMP: coordinate range check, remove after normalization is decided
+            Sound.Play(SoundIds.WorkshopStrokeDone);
             StrokeCompleted?.Invoke(result, simPoints);
         }
 

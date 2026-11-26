@@ -1,3 +1,4 @@
+using Game.Client.Audio;
 using System;
 using System.Collections;
 using Game.Client.Battle;
@@ -38,6 +39,7 @@ namespace Game.Client.Pvp
                 StopCoroutine(running);
             running = null;
             pending = null;
+            Sound.StopLoop(SoundIds.PvpSearching);
             if (searching != null)
                 searching.gameObject.SetActive(false);
             card?.Hide();
@@ -55,6 +57,7 @@ namespace Game.Client.Pvp
         {
             searching.SetAsLastSibling();
             searching.gameObject.SetActive(true);
+            Sound.StartLoop(SoundIds.PvpSearching);
             for (float t = 0f; t < SearchSeconds; t += Time.deltaTime)
             {
                 ring.localRotation = Quaternion.Euler(0f, 0f, -t * 240f);
@@ -62,6 +65,8 @@ namespace Game.Client.Pvp
                 yield return null;
             }
             searching.gameObject.SetActive(false);
+            Sound.StopLoop(SoundIds.PvpSearching);
+            Sound.Play(SoundIds.PvpMatched);
 
             string power = CombatPowerText.Format(CombatStats.Default);
             card.Show("상대를 찾았다", $"<size=56><b>무인 {opponent.Number}호</b></size>\n무공 {opponent.Strength} · 전투력 {power}\n<size=28>비무는 양쪽 모두 내공 100 · 외공 100</size>");
@@ -80,6 +85,7 @@ namespace Game.Client.Pvp
                 StopCoroutine(running);
             running = null;
             pending = null;
+            Sound.StopLoop(SoundIds.PvpSearching);
             searching.gameObject.SetActive(false);
             card.Hide();
         }

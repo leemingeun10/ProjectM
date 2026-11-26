@@ -1,3 +1,4 @@
+using Game.Client.Audio;
 using System;
 using System.Collections.Generic;
 using Game.Client.Battle;
@@ -239,6 +240,7 @@ namespace Game.Client.Flow
                 Image cell = UiKit.Image(row, d.Label, Color.white, raycast: true);
                 Button button = cell.gameObject.AddComponent<Button>();
                 button.targetGraphic = cell;
+                cell.gameObject.AddComponent<UiSoundId>().Id = SoundIds.UiTab;
                 InkStyle.SetFill(button, Color.clear);
                 button.onClick.AddListener(() => OnTabClicked(d.Screen));
 

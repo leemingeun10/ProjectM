@@ -1,3 +1,4 @@
+using Game.Client.Audio;
 using System.Collections;
 using UnityEngine;
 
@@ -34,6 +35,7 @@ namespace Game.Client.Field
         private IEnumerator PassThrough(FieldPortal portal, bool inward)
         {
             walker.Stop();
+            Sound.Play(SoundIds.FieldJailDoor);
             yield return Fade(0f, 1f);
             Vector2 at = FieldRules.ArrivalOf(portal, inward, out float facing);
             walker.Teleport(at, facing);

@@ -1,3 +1,4 @@
+using Game.Client.Audio;
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -341,6 +342,9 @@ namespace Game.Client.Battle
                 DamageNumbers.Begin(e, result.MaxHpA, result.MaxHpB, timing.Impact, timing.Interval);
                 bool motionStarted = false;
                 bool impactShown = false;
+                bool strokeSounded = false;
+                bool clashSounded = false;
+                Sound.Play(SoundIds.BattleTurnStart);
 
                 float fromA = shownA;
                 float fromB = shownB;
@@ -361,9 +365,23 @@ namespace Game.Client.Battle
                     float motionTime = turnTime - ink.MotionStart;
                     InkDuel.SetTime(turnTime, ink, clearSeconds);
                     DamageNumbers.SetTime(motionTime - timing.Impact, worldHpA.transform.position, worldHpB.transform.position);
+                    if (!strokeSounded && turnTime >= ink.Draw * 0.3f)
+                    {
+                        strokeSounded = true;
+                        Sound.Play(SoundIds.BattleStrokeDrawn);
+                    }
+
+                    if (!clashSounded && turnTime >= ink.ClashStart)
+                    {
+                        clashSounded = true;
+                        if (e.Reason == TurnReason.CrossContact)
+                            Sound.Play(SoundIds.BattleLinesTouch);
+                    }
+
                     if (!described && turnTime >= ink.VerdictStart)
                     {
                         described = true;
+                        Sound.Play(SoundIds.BattleVerdict);
                         descriptionText.text = TurnNarrator.Describe(e);
                     }
 
@@ -392,6 +410,8 @@ namespace Game.Client.Battle
                         impactShown = true;
                         LogImpact(e.TurnIndex, timing, motionTime);
                         PlayImpact(e, planA, planB, result.MaxHpA, result.MaxHpB);
+                        foreach (string id in SoundRules.ImpactSounds(e))
+                            Sound.Play(id);
                     }
 
                     if (motionTime >= timing.FocusEnd)
@@ -426,6 +446,7 @@ namespace Game.Client.Battle
                 ? outcome
                 : $"{outcome}\n{currentResultNote}";
             resultPanel.SetActive(true);
+            Sound.Play(SoundRules.OutcomeSound(result.Outcome));
             isFinished = true;
             replayRoutine = null;
             UpdateControlLabels();

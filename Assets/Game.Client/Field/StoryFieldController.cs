@@ -1,3 +1,4 @@
+using Game.Client.Audio;
 using Game.Client.Character;
 using Game.Client.Flow;
 using Game.Client.Story;
@@ -202,6 +203,12 @@ namespace Game.Client.Field
         {
             fieldMode = false;
             Show(false);
+            // The node map (서장, 종장, or a chapter picked there) has the lobby music, no air.
+            if (flow != null && flow.Current == GameScreen.Story)
+            {
+                Sound.Music(SoundIds.MusicLobby);
+                Sound.Ambience(null);
+            }
         }
 
         // Follows the save: zones open, the stage to play moves on, the navigation is rebaked.

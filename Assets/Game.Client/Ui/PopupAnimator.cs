@@ -1,3 +1,4 @@
+using Game.Client.Audio;
 using UnityEngine;
 
 namespace Game.Client.Ui
@@ -33,6 +34,7 @@ namespace Game.Client.Ui
             }
             t = 0f;
             Apply(0f);
+            Sound.Play(SoundIds.UiPopup);
         }
 
         private void Update()
