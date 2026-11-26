@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.IO;
 using System.Text;
+using Game.Client.Save;
 using Game.Sim.Ai;
 using Game.Sim.Battle;
 using Game.Sim.Pvp;
@@ -42,7 +43,7 @@ namespace Game.Client.Pvp
                 pool[i] = AiTechniqueGenerator.Generate(PoolDefinitions[i].difficulty, PoolDefinitions[i].seed).AsReadOnly();
         }
 
-        public static string FilePath => Path.Combine(Application.persistentDataPath, FileName);
+        public static string FilePath => SaveLocation.PathFor(FileName);
 
         // Never the same opponent twice in a row: draw from the other N-1 entries and skip over
         // the last pick. Non-deterministic on purpose; matchmaking is outside the simulation.

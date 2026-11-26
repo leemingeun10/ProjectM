@@ -1,5 +1,6 @@
 using System.IO;
 using System.Text;
+using Game.Client.Save;
 using UnityEngine;
 
 namespace Game.Client.Story
@@ -10,12 +11,7 @@ namespace Game.Client.Story
     {
         private const string FileName = "storymap.json";
 
-        // When set, the save is read from and written to this path instead (editor checks).
-        public static string PathOverride;
-
-        public static string FilePath => string.IsNullOrEmpty(PathOverride)
-            ? Path.Combine(Application.persistentDataPath, FileName)
-            : PathOverride;
+        public static string FilePath => SaveLocation.PathFor(FileName);
 
         // Missing file = fresh save. So is a save of the old story (v1): its stages are gone.
         // A corrupt/unsupported file is reported and treated as fresh. Either way the file stays

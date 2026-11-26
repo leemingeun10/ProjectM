@@ -1,6 +1,7 @@
 using System;
 using System.IO;
 using System.Text;
+using Game.Client.Save;
 using Game.Sim.Cultivation;
 using UnityEngine;
 
@@ -13,13 +14,7 @@ namespace Game.Client.Cultivation
     {
         private const string FileName = "cultivation.json";
 
-        // When set, the save is read from and written to this path instead (editor checks of the
-        // once-a-day rule, so they never touch the player's own file).
-        public static string PathOverride;
-
-        public static string FilePath => string.IsNullOrEmpty(PathOverride)
-            ? Path.Combine(Application.persistentDataPath, FileName)
-            : PathOverride;
+        public static string FilePath => SaveLocation.PathFor(FileName);
 
         // Raised after every successful Save with the stats just written, so screens that show or
         // use them (e.g. the workshop's stroke length cap) stay current within a session.

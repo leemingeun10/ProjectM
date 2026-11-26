@@ -1,5 +1,6 @@
 using System.IO;
 using System.Text;
+using Game.Client.Save;
 using Game.Sim.Progress;
 using UnityEngine;
 
@@ -11,7 +12,7 @@ namespace Game.Client.Progress
     {
         private const string FileName = "progress.json";
 
-        public static string FilePath => Path.Combine(Application.persistentDataPath, FileName);
+        public static string FilePath => SaveLocation.PathFor(FileName);
 
         // Missing file = fresh save. A corrupt/unsupported file is reported and treated as fresh;
         // it is left on disk untouched until the next Save overwrites it.

@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.IO;
 using System.Text;
+using Game.Client.Save;
 using Game.Sim.Technique;
 using UnityEngine;
 
@@ -51,8 +52,14 @@ namespace Game.Client.Technique
 
         private static bool migrationChecked;
 
+        static TechniqueSlotStore()
+        {
+            // A new save folder gets its own one-time migration check.
+            SaveLocation.Changed += () => migrationChecked = false;
+        }
+
         public static string GetFilePath(int slot)
-            => Path.Combine(Application.persistentDataPath, $"technique_slot_{slot}.json");
+            => SaveLocation.PathFor($"technique_slot_{slot}.json");
 
         public static bool IsValidSlot(int slot) => slot >= 1 && slot <= SlotCount;
 
@@ -118,7 +125,7 @@ namespace Game.Client.Technique
                 return;
             migrationChecked = true;
 
-            string legacyPath = Path.Combine(Application.persistentDataPath, LegacyFileName);
+            string legacyPath = SaveLocation.PathFor(LegacyFileName);
             if (!File.Exists(legacyPath))
                 return;
 
