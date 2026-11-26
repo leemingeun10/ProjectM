@@ -35,9 +35,7 @@ namespace Game.Client.Field
 
         private void OnHudBuilt()
         {
-            Text sample = GetComponentInChildren<Text>(true);
-            Font font = sample != null ? sample.font : Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-            hud = new FieldHud(hudRoot, font);
+            hud = new FieldHud(hudRoot, Game.Client.Ui.UiFonts.Legacy);
             hud.ExitClicked += () => flow.GoTo(GameScreen.Home);
             hud.ActionClicked += StartStageInReach;
             hud.ChapterButtonClicked += ShowChapterList;

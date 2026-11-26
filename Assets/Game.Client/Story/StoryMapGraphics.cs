@@ -1,21 +1,20 @@
+using Game.Client.Ui;
 using UnityEngine;
 using UnityEngine.UI;
 
 namespace Game.Client.Story
 {
-    // Colours of the story map, taken from the prototype's light (paper) palette.
+    // The story map's and the walkable map HUD's colours: InkTheme's, under the names these
+    // screens use (paper, ink, wash...), so every screen shares one palette.
     public static class StoryMapPalette
     {
-        public static readonly Color Paper = Hex(0xE7E5E0);
-        public static readonly Color Ink = Hex(0x262A2E);
-        public static readonly Color InkSoft = Hex(0x646B71);
-        public static readonly Color Wash = Hex(0xC6C7C4);
-        public static readonly Color Slate = Hex(0x5E7080);
-        public static readonly Color Ochre = Hex(0xA98D58);
-        public static readonly Color Jade = Hex(0x0E9C84);
-
-        private static Color Hex(int rgb)
-            => new Color(((rgb >> 16) & 0xFF) / 255f, ((rgb >> 8) & 0xFF) / 255f, (rgb & 0xFF) / 255f, 1f);
+        public static readonly Color Paper = InkTheme.Hanji;
+        public static readonly Color Ink = InkTheme.TextDark;
+        public static readonly Color InkSoft = InkTheme.InkSoft;
+        public static readonly Color Wash = InkTheme.HanjiShade;
+        public static readonly Color Slate = InkTheme.Charcoal;
+        public static readonly Color Ochre = InkTheme.Gold;
+        public static readonly Color Jade = InkTheme.Jade;
     }
 
     // Small mesh helpers shared by the two map graphics.

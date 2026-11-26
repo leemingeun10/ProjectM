@@ -13,7 +13,7 @@ namespace Game.Client.Field
     public sealed class FieldHud
     {
         private const float ToastSeconds = 2.2f;
-        private const float BarHeight = 176f;
+        private const float BarHeight = 200f;
 
         private readonly RectTransform root;
         private readonly Font font;
@@ -70,11 +70,11 @@ namespace Game.Client.Field
             bar.anchoredPosition = Vector2.zero;
 
             Button exit = MakeButton("ExitButton", bar, "나가기", 32, out _);
-            Place((RectTransform)exit.transform, new Vector2(0f, 1f), new Vector2(24f, -18f), new Vector2(180f, 76f));
+            Place((RectTransform)exit.transform, new Vector2(0f, 1f), new Vector2(24f, -16f), new Vector2(180f, Game.Client.Ui.UiKit.MinTouch));
             exit.onClick.AddListener(() => ExitClicked?.Invoke());
 
             Button chapterButton = MakeButton("ChapterButton", bar, "장 바꾸기", 32, out _);
-            Place((RectTransform)chapterButton.transform, new Vector2(1f, 1f), new Vector2(-24f, -18f), new Vector2(214f, 76f));
+            Place((RectTransform)chapterButton.transform, new Vector2(1f, 1f), new Vector2(-24f, -16f), new Vector2(214f, Game.Client.Ui.UiKit.MinTouch));
             chapterButton.onClick.AddListener(() => ChapterButtonClicked?.Invoke());
 
             titleText = Label("Title", bar, 40, StoryMapPalette.Ink, TextAnchor.MiddleLeft);
@@ -82,17 +82,17 @@ namespace Game.Client.Field
             titleText.rectTransform.anchorMin = new Vector2(0f, 1f);
             titleText.rectTransform.anchorMax = new Vector2(1f, 1f);
             titleText.rectTransform.pivot = new Vector2(0.5f, 1f);
-            titleText.rectTransform.offsetMin = new Vector2(228f, -94f);
-            titleText.rectTransform.offsetMax = new Vector2(-258f, -18f);
+            titleText.rectTransform.offsetMin = new Vector2(228f, -120f);
+            titleText.rectTransform.offsetMax = new Vector2(-258f, -16f);
 
             goalText = Label("Goal", bar, 30, StoryMapPalette.InkSoft, TextAnchor.MiddleLeft);
             goalText.rectTransform.anchorMin = new Vector2(0f, 1f);
             goalText.rectTransform.anchorMax = new Vector2(1f, 1f);
-            goalText.rectTransform.offsetMin = new Vector2(28f, -164f);
-            goalText.rectTransform.offsetMax = new Vector2(-250f, -104f);
+            goalText.rectTransform.offsetMin = new Vector2(28f, -192f);
+            goalText.rectTransform.offsetMax = new Vector2(-250f, -140f);
 
             countText = Label("Count", bar, 30, StoryMapPalette.Ink, TextAnchor.MiddleRight);
-            Place(countText.rectTransform, new Vector2(1f, 1f), new Vector2(-28f, -104f), new Vector2(220f, 60f));
+            Place(countText.rectTransform, new Vector2(1f, 1f), new Vector2(-28f, -140f), new Vector2(220f, 52f));
 
             // The start button: the stage's name over what pressing it does.
             Button actionButton = MakeButton("ActionButton", root, string.Empty, 46, out actionLabel);
@@ -142,7 +142,7 @@ namespace Game.Client.Field
             noticeBody = Label("Body", card, 32, StoryMapPalette.InkSoft, TextAnchor.UpperCenter);
             Place(noticeBody.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -160f), new Vector2(700f, 180f));
             Button primary = MakeButton("Primary", card, string.Empty, 36, out noticePrimaryLabel);
-            Place((RectTransform)primary.transform, new Vector2(0.5f, 0f), new Vector2(-185f, 48f), new Vector2(340f, 110f));
+            Place((RectTransform)primary.transform, new Vector2(0.5f, 0f), new Vector2(-185f, 44f), new Vector2(340f, Game.Client.Ui.UiKit.MinTouch));
             ((RectTransform)primary.transform).pivot = new Vector2(0.5f, 0f);
             primary.onClick.AddListener(() =>
             {
@@ -151,7 +151,7 @@ namespace Game.Client.Field
                 run?.Invoke();
             });
             Button secondary = MakeButton("Secondary", card, string.Empty, 36, out noticeSecondaryLabel);
-            Place((RectTransform)secondary.transform, new Vector2(0.5f, 0f), new Vector2(185f, 48f), new Vector2(340f, 110f));
+            Place((RectTransform)secondary.transform, new Vector2(0.5f, 0f), new Vector2(185f, 44f), new Vector2(340f, Game.Client.Ui.UiKit.MinTouch));
             ((RectTransform)secondary.transform).pivot = new Vector2(0.5f, 0f);
             secondary.onClick.AddListener(HideNotice);
             notice.SetActive(false);
@@ -218,7 +218,7 @@ namespace Game.Client.Field
             for (int i = chapterList.childCount - 1; i >= 0; i--)
                 UnityEngine.Object.Destroy(chapterList.GetChild(i).gameObject);
 
-            const float rowHeight = 104f, gap = 14f, pad = 30f;
+            const float rowHeight = Game.Client.Ui.UiKit.MinTouch, gap = 14f, pad = 30f;
             chapterList.sizeDelta = new Vector2(760f, pad * 2f + rows.Count * rowHeight + (rows.Count - 1) * gap);
             for (int i = 0; i < rows.Count; i++)
             {

@@ -29,6 +29,10 @@ namespace Game.Client.Ui
         public static readonly Color TextLight = Hex(0xF2ECDD);
         public static readonly Color TextMuted = Hex(0xA39A88);
         public static readonly Color TextDark = Hex(0x1F1D1A);
+        // Secondary ink on hanji (captions, unselected labels on paper).
+        public static readonly Color InkSoft = Hex(0x5C564B);
+        // The story's path colour (the answers the player has given), on paper or ink.
+        public static readonly Color Jade = Hex(0x0E9C84);
 
         // Disabled controls: a flat dark stone with faded text, on any background.
         public static readonly Color DisabledFill = Hex(0x3A3834);
