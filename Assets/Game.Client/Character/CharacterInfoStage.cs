@@ -18,7 +18,9 @@ namespace Game.Client.Character
     // alone; the training motions play on that same model, so they keep its appearance.
     public class CharacterInfoStage
     {
-        private static readonly Vector3 Origin = new Vector3(300f, 0f, 300f);
+        public static readonly Vector3 DefaultOrigin = new Vector3(300f, 0f, 300f);
+        // Distance from the camera of the backdrop picture (SetBackdrop); far past the character.
+        private const float BackdropDistance = 30f;
         private const float FadeSeconds = CultivationStage.FadeSeconds;
         private static readonly Quaternion CameraYaw = Quaternion.Euler(0f, 30f, 0f);
         // Standing framing; wide enough for every drill (a handstand reaches ~1.9 m).
@@ -30,6 +32,9 @@ namespace Game.Client.Character
         private static readonly int ColorId = Shader.PropertyToID("_Color");
 
         private readonly GameObject root;
+        private readonly Vector3 Origin;
+        private GameObject backdrop;
+        private Material backdropMaterial;
         private readonly Camera camera;
         private readonly PlayableGraph graph;
         private readonly AnimationMixerPlayable mixer;
@@ -61,12 +66,17 @@ namespace Game.Client.Character
         public QiAuraEffect Qi { get; }
         public bool IsPlayingAction => actionActive || actionWeight > 0f;
 
-        public CharacterInfoStage(AnimationClip idleClip, Color background, int textureWidth, int textureHeight)
+        // origin: where the rig stands (each stage needs its own spot); trainingSet: the 수련장
+        // around the character (the lobby shows a picture behind it instead, SetBackdrop).
+        public CharacterInfoStage(AnimationClip idleClip, Color background, int textureWidth, int textureHeight,
+            Vector3? origin = null, bool trainingSet = true, string name = "CharacterInfoStage")
         {
-            root = new GameObject("CharacterInfoStage");
+            Origin = origin ?? DefaultOrigin;
+            root = new GameObject(name);
             root.transform.position = Origin;
 
-            TrainingGround.Create(root.transform, CameraYaw);
+            if (trainingSet)
+                TrainingGround.Create(root.transform, CameraYaw);
 
             dummy = WoodenDummy.Create(root.transform, new Vector3(0f, 0f, CultivationStage.DummyDistance));
             dummy.SetActive(false);
@@ -257,8 +267,38 @@ namespace Game.Client.Character
             model.transform.position = Origin - drift * actionWeight;
         }
 
+        // A flat picture behind the character, filling the camera's view (the lobby's map).
+        public void SetBackdrop(Texture texture)
+        {
+            if (backdrop == null)
+            {
+                backdrop = GameObject.CreatePrimitive(PrimitiveType.Quad);
+                backdrop.name = "Backdrop";
+                UnityEngine.Object.Destroy(backdrop.GetComponent<Collider>());
+                backdrop.transform.SetParent(camera.transform, false);
+                backdropMaterial = new Material(Shader.Find("Sprites/Default")) { name = "StageBackdrop" };
+                var renderer = backdrop.GetComponent<MeshRenderer>();
+                renderer.sharedMaterial = backdropMaterial;
+                renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                renderer.receiveShadows = false;
+                float height = 2f * BackdropDistance * Mathf.Tan(camera.fieldOfView * 0.5f * Mathf.Deg2Rad);
+                float width = height * Texture.width / Texture.height;
+                backdrop.transform.localPosition = new Vector3(0f, 0f, BackdropDistance);
+                backdrop.transform.localRotation = Quaternion.identity;
+                backdrop.transform.localScale = new Vector3(width * 1.02f, height * 1.02f, 1f);
+                camera.farClipPlane = BackdropDistance + 5f;
+            }
+            backdropMaterial.mainTexture = texture;
+            backdrop.SetActive(texture != null);
+        }
+
+        // Renders one frame now (the camera also renders every frame while the rig is active).
+        public void RenderNow() => camera.Render();
+
         public void Dispose()
         {
+            if (backdropMaterial != null)
+                UnityEngine.Object.Destroy(backdropMaterial);
             if (graph.IsValid())
                 graph.Destroy();
             if (camera != null)
