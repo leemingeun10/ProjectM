@@ -9,8 +9,8 @@ namespace Game.Client.Field
     // a stage. A copy of an existing model, recoloured through MaterialPropertyBlocks (the
     // material assets are not touched) and animated by a PlayableGraph of its own (no controller
     // asset): a standing clip, and, if given, a walk and a jog that are blended in by pace.
-    // A walk or jog plays at the rate that makes its stride match the ground covered, so the feet
-    // do not slide: rate = speed / (the clip's own speed x the model's size).
+    // A jog plays at the rate that makes its stride match the ground covered: rate = speed / (the
+    // clip's own speed x the model's size). The walk plays as it did at 1.8 m/s (WalkRateFor).
     // Without them the standing clip keeps playing while the figure moves, with a slight lean.
     // Nothing here is shared with the battle's fighters.
     public sealed class FieldFigure : IDisposable
@@ -139,7 +139,9 @@ namespace Game.Client.Field
             else if (clips[1] != null)
                 walk = Mathf.Clamp01(speed / WalkInSpeed);
             SetWeights(1f - Mathf.Clamp01(walk + jog), walk, jog);
-            SetRate(1, speed);
+            // The walk keeps the rate it had at 1.8 m/s (FieldTuning.WalkClipPace), scaled by pace.
+            if (clips[1] != null)
+                players[1].SetSpeed(WalkRateFor(pace, clipSpeeds[1], BodyScale));
             SetRate(2, speed);
             Loop();
 
@@ -179,6 +181,11 @@ namespace Game.Client.Field
                 return;
             players[i].SetSpeed(RateFor(speed, clipSpeeds[i], BodyScale));
         }
+
+        // The walk's rate at a pace (0..1): its stride matched to FieldTuning.WalkClipPace, not to
+        // MoveSpeed, so a faster map does not speed the legs up.
+        public static float WalkRateFor(float pace, float clipSpeed, float bodyScale) =>
+            RateFor(pace * FieldTuning.WalkClipPace, clipSpeed, bodyScale);
 
         // Pure, so it is tested. clipSpeed in humanoid units per second, bodyScale metres per unit.
         public static float RateFor(float speed, float clipSpeed, float bodyScale)

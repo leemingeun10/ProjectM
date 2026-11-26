@@ -60,6 +60,26 @@ namespace Game.Tests
             }
         }
 
+        // The walk keeps the rate it had at 1.8 m/s (about 1.91x for the 1-3장 protagonist,
+        // clip speed 0.91, humanScale ~1.035) whatever the map's move speed is.
+        [Test]
+        public void WalkRate_IsFixedToTheWalkClipPace_NotTheMoveSpeed()
+        {
+            Assert.AreEqual(1.8f, FieldTuning.WalkClipPace);
+            Assert.AreEqual(3.6f, FieldTuning.MoveSpeed);
+            Assert.AreEqual(1.8f / (0.91f * 1.035f), FieldFigure.WalkRateFor(1f, 0.91f, 1.035f), 1e-5f);
+            Assert.AreEqual(1.91f, FieldFigure.WalkRateFor(1f, 0.91f, 1.035f), 0.01f);
+            Assert.AreEqual(0.5f * FieldFigure.WalkRateFor(1f, 0.91f, 1.035f), FieldFigure.WalkRateFor(0.5f, 0.91f, 1.035f), 1e-5f);
+            Assert.AreEqual(0f, FieldFigure.WalkRateFor(0f, 0.91f, 1.035f));
+        }
+
+        // The walk replaces standing by 0.3 m/s of real ground speed (kept at the 3.6 m/s pace).
+        [Test]
+        public void WalkIn_StaysAtAThirdOfAMetrePerSecond()
+        {
+            Assert.AreEqual(0.3f, FieldFigure.WalkInSpeed);
+        }
+
         [Test]
         public void Rate_ScalesWithSpeed()
         {

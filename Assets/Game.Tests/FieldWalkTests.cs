@@ -301,17 +301,16 @@ namespace Game.Tests
             Assert.LessOrEqual(walker.Position.x, 2.2f);
         }
 
-        // The brief asked for 12 to 15 seconds from end to end at 3.6 m/s; at the walking pace
-        // (1.8 m/s, 2026-11-27) the same way takes twice as long.
+        // The brief asks for 12 to 15 seconds from end to end (3.6 m/s again since 2026-11-27).
         [Test]
-        public void Nav_EndToEndTakesAboutHalfAMinute()
+        public void Nav_EndToEndTakesAboutAQuarterMinute()
         {
             FieldMap map = Bake(7);
             var walker = new FieldWalker(nav, new Vector2(-6.2f, 12.6f));
             float length = WalkTo(walker, map, new Vector2(0f, 29f), 7);
             float seconds = length / FieldTuning.MoveSpeed;
             TestContext.WriteLine($"end to end: {length:F1} m, {seconds:F1} s at {FieldTuning.MoveSpeed} m/s");
-            Assert.That(seconds, Is.InRange(24f, 33f), $"{length:F1} m, {seconds:F1} s");
+            Assert.That(seconds, Is.InRange(12f, 16.5f), $"{length:F1} m, {seconds:F1} s");
         }
 
         [Test]

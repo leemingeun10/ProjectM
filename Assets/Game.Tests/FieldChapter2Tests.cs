@@ -327,15 +327,14 @@ namespace Game.Tests
         }
 
         [Test]
-        public void Nav_MouthToTheHeadOfTheYardTakesAboutHalfAMinute()
+        public void Nav_MouthToTheHeadOfTheYardTakesAboutAQuarterMinute()
         {
             FieldMap map = Bake(7);
             var walker = new FieldWalker(nav, map.Start);
             float length = WalkTo(walker, map, new Vector2(-9f, 41f), 7);
             float seconds = length / FieldTuning.MoveSpeed;
             TestContext.WriteLine($"end to end: {length:F1} m, {seconds:F1} s at {FieldTuning.MoveSpeed} m/s");
-            // Twice the 3.6 m/s range (10-16.5 s): the walking pace is 1.8 m/s.
-            Assert.That(seconds, Is.InRange(20f, 33f), $"{length:F1} m, {seconds:F1} s");
+            Assert.That(seconds, Is.InRange(10f, 16.5f), $"{length:F1} m, {seconds:F1} s");
         }
     }
 }
