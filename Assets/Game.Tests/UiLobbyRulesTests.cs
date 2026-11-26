@@ -127,8 +127,10 @@ namespace Game.Tests
         {
             StoryBook book = StoryDataTests.LoadBook();
             Assert.IsTrue(LobbyText.NextStage(book, default, out string number, out string title));
-            Assert.AreEqual(book.stages[0].id, number);
-            Assert.AreEqual(book.stages[0].name, title);
+            // Shown as its chapter, not by its stage number (0-0 "서장 설야" -> "서장", "설야").
+            Assert.AreEqual(book.Chapter(book.stages[0].ch).label, number);
+            Assert.AreEqual("서장 설야", book.stages[0].name);
+            Assert.AreEqual("설야", title);
         }
 
         [Test]

@@ -81,6 +81,8 @@ namespace Game.Client.Story
         public event Action Refreshed;
         // A stage reached its end. firstClear: its clear was just recorded (false for a replay).
         public event Action<StoryRun, bool> StageFinished;
+        // A stage was left before its end (the player's 지도로).
+        public event Action StageLeft;
 
         private void Awake()
         {
@@ -333,7 +335,13 @@ namespace Game.Client.Story
                 return;
             // A cleared stage is shown again with the answers given the first time.
             bool replay = !StoryProgressRules.IsFirstClear(book, progress, stageIndex);
-            player.Play(book, stageIndex, progress, replay, OnStageFinished, Refresh);
+            player.Play(book, stageIndex, progress, replay, OnStageFinished, OnStageLeft);
+        }
+
+        private void OnStageLeft()
+        {
+            Refresh();
+            StageLeft?.Invoke();
         }
 
         // The answers of a stage are saved with its clear, and only the first time: leaving a

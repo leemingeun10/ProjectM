@@ -6,7 +6,8 @@ namespace Game.Client.Lobby
     public static class LobbyText
     {
         // What 이어하기 leads to: the next main stage, the ending once the main story is done, or
-        // nothing when everything has been played. number is the stage id ("2-3").
+        // nothing when everything has been played. number is the stage id ("2-3"), or the
+        // chapter's name for the prologue ("서장").
         public static bool NextStage(StoryBook book, StoryProgress progress, out string number, out string title)
         {
             number = title = string.Empty;
@@ -22,6 +23,14 @@ namespace Game.Client.Lobby
             StoryStage stage = book.stages[index];
             number = stage.id;
             title = stage.name;
+            // The prologue shows as its chapter ("서장  설야"), not by its stage number.
+            StoryChapter first = book.chapters.Length > 0 ? book.chapters[0] : null;
+            if (first != null && stage.ch == first.ch && !string.IsNullOrEmpty(first.label))
+            {
+                number = first.label;
+                if (title.StartsWith(first.label + " "))
+                    title = title.Substring(first.label.Length + 1);
+            }
             return true;
         }
 

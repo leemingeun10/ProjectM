@@ -75,6 +75,8 @@ namespace Game.Client.Field
         private FieldTouchInput input;
         // A chapter asked for from outside (the 스토리 tab) for the next time the screen opens.
         private int requestedChapter;
+        // The stage playing was started from a 스토리 tab card (서장, 종장).
+        private bool cardStage;
 
         public bool IsFieldMode => fieldMode;
         public bool IsShown => shown;
@@ -101,6 +103,7 @@ namespace Game.Client.Field
             map.ChapterOpening = OpenChapter;
             map.Refreshed += OnRefreshed;
             map.StageFinished += OnStageFinished;
+            map.StageLeft += OnStageLeft;
             input.Tapped += OnTapped;
         }
 
@@ -111,6 +114,7 @@ namespace Game.Client.Field
             map.ChapterOpening = null;
             map.Refreshed -= OnRefreshed;
             map.StageFinished -= OnStageFinished;
+            map.StageLeft -= OnStageLeft;
             input.Tapped -= OnTapped;
             CancelPassing();
             Show(false);
@@ -124,8 +128,9 @@ namespace Game.Client.Field
                 Destroy(skyMaterial);
         }
 
-        // The next time the story screen opens, it shows this chapter (its walkable map, or the
-        // node map for a chapter without one) instead of the one the story is in.
+        // The next time the story screen opens, it shows this chapter instead of the one the story
+        // is in: its walkable map, or, for a chapter without one (서장, 종장), its stage played
+        // straight away (StoryChapterRules.StageToPlay).
         public void RequestChapter(int ch) => requestedChapter = ch;
 
         // The story screen was opened (not: come back to from a stage's battle).
@@ -136,13 +141,22 @@ namespace Game.Client.Field
 
             int requested = requestedChapter;
             requestedChapter = 0;
-            if (requested > 0 && map.Progress.Cleared > 0)
+            cardStage = false;
+            if (requested > 0 && StoryChapterRules.IsOpen(map.Book, map.Progress, requested))
             {
-                if (!EnterField(requested))
+                if (EnterField(requested))
+                    return;
+                LeaveField();
+                int stage = StoryChapterRules.StageToPlay(map.Book, map.Progress, requested);
+                if (stage < 0)
                 {
-                    LeaveField();
                     map.ShowChapter(requested);
+                    return;
                 }
+                // Played from its card: back to the 스토리 tab when it ends, except a first clear
+                // of 서장, which goes on into 1장's walkable map.
+                cardStage = true;
+                map.PlayStage(stage);
                 return;
             }
 
@@ -231,8 +245,30 @@ namespace Game.Client.Field
                 SyncProgress(false);
         }
 
+        // A card's stage left early (지도로): back to the 스토리 tab rather than the node map.
+        private void OnStageLeft()
+        {
+            if (!cardStage)
+                return;
+            cardStage = false;
+            if (flow != null)
+                flow.GoTo(GameScreen.StoryChapters);
+        }
+
         private void OnStageFinished(StoryRun run, bool firstClear)
         {
+            if (cardStage)
+            {
+                cardStage = false;
+                bool intoChapter1 = firstClear && !run.Stage.IsEnding
+                    && StoryProgressRules.CurrentChapter(map.Book, map.Progress) != run.Stage.ch;
+                if (!intoChapter1)
+                {
+                    if (flow != null)
+                        flow.GoTo(GameScreen.StoryChapters);
+                    return;
+                }
+            }
             // An ending plays straight after the final choice, over the last chapter's map; once
             // it is over the story goes on where the endings are listed, as on the node map.
             if (run.Stage.IsEnding)

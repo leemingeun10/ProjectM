@@ -8,10 +8,11 @@ using UnityEngine.UI;
 
 namespace Game.Client.Story
 {
-    // The 스토리 tab: one card per chapter after the prologue (1장, 2장, 3장, 종장) with how far
-    // it has been played. A chapter the story has reached opens on the Story screen: its
-    // walkable map where it has one, the node map otherwise (종장). Later chapters are locked.
-    // Built in code under this object on first enable.
+    // The 스토리 tab: one card per chapter (서장, 1장, 2장, 3장, 종장) with how far it has been
+    // played. 서장 is always open; a later chapter once the story has reached it
+    // (StoryChapterRules). A chapter with a walkable map opens on it; 서장 and 종장, which have
+    // none, play their stage straight away (a replay once cleared). Built in code under this
+    // object on first enable.
     public class StoryChaptersScreen : MonoBehaviour
     {
         private const float CardHeight = 230f;
@@ -65,9 +66,6 @@ namespace Game.Client.Story
                 return;
             foreach (StoryChapter chapter in book.chapters)
             {
-                // The prologue plays by itself the first time the story is opened.
-                if (chapter.ch == 1)
-                    continue;
                 int ch = chapter.ch;
                 Button card = UiKit.Button(list, $"Chapter{ch}", "", UiButtonKind.Secondary, () => Open(ch));
                 var rt = (RectTransform)card.transform;
@@ -110,10 +108,10 @@ namespace Game.Client.Story
                 bool ending = stages.Count > 0 && book.stages[stages[0]].IsEnding;
                 int total = ending ? 1 : stages.Count;
                 int cleared = ending ? (progress.EndingCleared ? 1 : 0) : FieldRules.ClearedInChapter(book, progress, ch);
-                bool open = ch <= current && progress.Cleared > 0;
+                bool open = StoryChapterRules.IsOpen(book, progress, ch);
                 card.interactable = open;
                 bool hasMap = FieldMaps.ForChapter(book.Chapter(ch).label) != null;
-                string where = hasMap ? "걷는 지도" : "이야기 지도";
+                string where = hasMap ? "걷는 지도" : "이야기";
                 detail.text = !open ? "잠김 · 앞 장을 마치면 열린다"
                     : cleared >= total ? $"모두 마침 · {where}"
                     : ch == current ? $"진행 중  {cleared} / {total} · {where}"
