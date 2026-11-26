@@ -170,6 +170,67 @@ namespace Game.Tests
         }
 
         [Test]
+        public void LowPass_CutsAHighToneAndKeepsALowOne()
+        {
+            const int rate = 44100;
+            var low = new float[rate / 2];
+            var high = new float[rate / 2];
+            for (int i = 0; i < low.Length; i++)
+            {
+                low[i] = 0.5f * Mathf.Sin(2f * Mathf.PI * 300f * i / rate);
+                high[i] = 0.5f * Mathf.Sin(2f * Mathf.PI * 12000f * i / rate);
+            }
+            float lowKept = SoundSlicing.Analyze(SoundSlicing.LowPass(low, rate, 4000f), rate).Rms / SoundSlicing.Analyze(low, rate).Rms;
+            float highKept = SoundSlicing.Analyze(SoundSlicing.LowPass(high, rate, 4000f), rate).Rms / SoundSlicing.Analyze(high, rate).Rms;
+            Assert.Greater(lowKept, 0.95f);
+            Assert.Less(highKept, 0.15f);
+        }
+
+        [Test]
+        public void CrossfadeLoop_EndRunsIntoTheStartWithoutAJump()
+        {
+            // A ramp loops badly as is (jumps from 1 back to 0); crossfaded, the last sample and
+            // the first are neighbours of the original.
+            const int rate = 1000, n = 2000;
+            var stereo = new float[n * 2];
+            for (int i = 0; i < n; i++)
+            {
+                stereo[2 * i] = i / (float)n;
+                stereo[2 * i + 1] = -i / (float)n;
+            }
+            float[] loop = SoundSlicing.CrossfadeLoop(stereo, 2, rate, 0.2f);
+            Assert.AreEqual((n - 200) * 2, loop.Length);
+            for (int c = 0; c < 2; c++)
+            {
+                float last = loop[loop.Length - 2 + c];
+                float first = loop[c];
+                Assert.AreEqual(last, first, 0.01f, $"channel {c}: {last} -> {first}");
+            }
+            // Past the overlap the original is untouched.
+            Assert.AreEqual(stereo[2 * 500], loop[2 * 500], 1e-6f);
+            // Too short to overlap: unchanged.
+            Assert.AreEqual(10, SoundSlicing.CrossfadeLoop(new float[10], 1, rate, 0.2f).Length);
+        }
+
+        [Test]
+        public void StopLoop_FadesOutQuickly_ThenTheSourceIsGone()
+        {
+            bank.SetSlot(SoundIds.WorkshopDrawing, Tone("drawing", 2f), 0.5f, 0f, 0f);
+            manager.StartLoop(SoundIds.WorkshopDrawing);
+            manager.StopLoop(SoundIds.WorkshopDrawing);
+            Assert.AreEqual(1, manager.FadingLoops);
+            manager.Tick(SoundRules.LoopStopSeconds * 0.5f);
+            Assert.AreEqual(1, manager.FadingLoops, "still fading halfway");
+            manager.Tick(SoundRules.LoopStopSeconds * 0.6f);
+            Assert.AreEqual(0, manager.FadingLoops);
+            // It can start again right away.
+            manager.StartLoop(SoundIds.WorkshopDrawing);
+            manager.StopLoop(SoundIds.WorkshopDrawing);
+            manager.Tick(1f);
+            Assert.AreEqual(0, manager.FadingLoops);
+        }
+
+        [Test]
         public void Fade_EndsAtZero()
         {
             var s = new float[1000];

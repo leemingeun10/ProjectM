@@ -16,6 +16,8 @@ namespace Game.Client.Audio
         public const float DuckSeconds = 0.3f;
         // A second copy of the same effect sooner than this after the last is dropped.
         public const float SameSoundGap = 0.04f;
+        // A stopped loop (the workshop's drawing) fades out this fast instead of cutting off.
+        public const float LoopStopSeconds = 0.06f;
 
         // Boss and series battles: a 보스 stage, a stage tagged 중간 보스, or one of more than one
         // opponent fought back to back (연전). Part 1: 1-6, 2-5, 2-7, 3-2, 3-7.

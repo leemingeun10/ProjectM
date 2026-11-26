@@ -16,11 +16,16 @@ namespace Game.Editor.Sound
     {
         public const string ClipFolder = "Assets/Audio/Clips";
         public const string AmbienceFolder = "Assets/Audio/Ambience";
+        public const string MusicFolder = "Assets/Audio/Music";
         public const string BankPath = "Assets/Audio/Resources/SoundBank.asset";
         // Levelling target (RMS) for every piece; the bank volume sets the channel balance.
         public const float TargetRms = 0.16f;
         public const float EdgeFade = 0.008f;
         public const float LoopFade = 0.02f;
+        // Round 2 loops: the seam is a crossfade of this length instead of two fades to silence.
+        public const float LoopCrossfade = 0.08f;
+        // Music is levelled lower than the effects (the bank volume lowers it further).
+        public const float MusicRms = 0.1f;
 
         // A take's measurements before cutting, for the obvious-failure check.
         public static SoundSlicing.Analysis Measure(AudioClip clip)
@@ -31,7 +36,10 @@ namespace Game.Editor.Sound
 
         // guessed: the IDs filled by a guess (the take had more or fewer pieces than asked for),
         // for the 다시 만들기 marks. empty: IDs left without a clip.
-        public static string Process(SoundGenerationPlan.Take take, AudioClip source, List<string> guessed, List<string> empty)
+        // suffix: added to the written file names (round 2: ".r2", so the first round's clips are
+        // kept as they were). crossfadeLoops: a loop's seam is crossfaded rather than faded.
+        public static string Process(SoundGenerationPlan.Take take, AudioClip source, List<string> guessed, List<string> empty,
+            string suffix = "", bool crossfadeLoops = false)
         {
             var report = new StringBuilder($"take {take.Number} ({source.name}): ");
             float[] mono = Samples(source);
@@ -81,14 +89,21 @@ namespace Game.Editor.Sound
                     empty.AddRange(piece.Ids);
                     continue;
                 }
+                if (piece.LowPassHz > 0f)
+                    samples = SoundSlicing.LowPass(samples, rate, piece.LowPassHz);
                 samples = SoundSlicing.Level(samples, TargetRms);
-                float fade = take.Loop ? LoopFade : EdgeFade;
-                SoundSlicing.Fade(samples, rate, fade, fade);
+                if (take.Loop && crossfadeLoops)
+                    samples = SoundSlicing.CrossfadeLoop(samples, 1, rate, LoopCrossfade);
+                else
+                {
+                    float fade = take.Loop ? LoopFade : EdgeFade;
+                    SoundSlicing.Fade(samples, rate, fade, fade);
+                }
 
                 SoundCatalog.TryGet(piece.Ids[0], out SoundDef def);
                 string folder = def.Channel == SoundChannel.Ambience ? AmbienceFolder : ClipFolder;
                 Directory.CreateDirectory(folder);
-                string path = $"{folder}/{piece.Ids[0]}.wav";
+                string path = $"{folder}/{piece.Ids[0]}{suffix}.wav";
                 WriteWav(path, samples, rate);
                 AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceSynchronousImport);
                 var clip = AssetDatabase.LoadAssetAtPath<AudioClip>(path);
@@ -101,9 +116,47 @@ namespace Game.Editor.Sound
             return report.ToString();
         }
 
+        // A generated piece of music (kept untouched in Assets/Audio/Generated) made into a loop:
+        // stereo kept, silent ends cut, levelled to MusicRms, the end crossfaded into the start,
+        // written to Assets/Audio/Music/<id>.wav (streamed Vorbis) and put in the slot.
+        public static string ProcessMusic(AudioClip source, string id, float volume, float crossfade)
+        {
+            float[] data = RawSamples(source, out int channels);
+            int rate = source.frequency;
+            float[] mono = SoundSlicing.ToMono(data, channels);
+            List<(int start, int end)> parts = SoundSlicing.Segments(mono, rate, 1e5f, 0f, 0.01f);
+            if (parts.Count == 0)
+                return $"{source.name}: silent";
+            int start = parts[0].start, end = parts[parts.Count - 1].end;
+            var cut = new float[(end - start) * channels];
+            System.Array.Copy(data, start * channels, cut, 0, cut.Length);
+            SoundSlicing.Analysis a = SoundSlicing.Analyze(SoundSlicing.ToMono(cut, channels), rate);
+            float gain = Mathf.Min(MusicRms / Mathf.Max(a.Rms, 1e-6f), 0.95f / Mathf.Max(a.Peak, 1e-6f));
+            for (int i = 0; i < cut.Length; i++)
+                cut[i] *= gain;
+            float[] loop = SoundSlicing.CrossfadeLoop(cut, channels, rate, crossfade);
+            Directory.CreateDirectory(MusicFolder);
+            string path = $"{MusicFolder}/{id}.wav";
+            WriteWav(path, loop, rate, channels);
+            AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceSynchronousImport);
+            var clip = AssetDatabase.LoadAssetAtPath<AudioClip>(path);
+            var bank = AssetDatabase.LoadAssetAtPath<SoundBank>(BankPath);
+            bank.SetSlot(id, clip, volume, 0f, 0f);
+            EditorUtility.SetDirty(bank);
+            AssetDatabase.SaveAssets();
+            return $"{source.name}: {source.length:F1}s {channels}ch {rate}Hz -> {loop.Length / channels / (float)rate:F1}s loop " +
+                $"(cut {start / (float)rate:F2}s / {(mono.Length - end) / (float)rate:F2}s, gain {gain:F2}, seam {crossfade}s) -> {id}";
+        }
+
         // The take as mono samples. The generated file is imported to decompress on load so its
         // data can be read; the file itself is not changed.
         private static float[] Samples(AudioClip clip)
+        {
+            float[] data = RawSamples(clip, out int channels);
+            return SoundSlicing.ToMono(data, channels);
+        }
+
+        private static float[] RawSamples(AudioClip clip, out int channels)
         {
             string path = AssetDatabase.GetAssetPath(clip);
             if (AssetImporter.GetAtPath(path) is AudioImporter importer)
@@ -119,11 +172,12 @@ namespace Game.Editor.Sound
             }
             var data = new float[clip.samples * clip.channels];
             clip.GetData(data, 0);
-            return SoundSlicing.ToMono(data, clip.channels);
+            channels = clip.channels;
+            return data;
         }
 
-        // 16-bit PCM mono WAV.
-        public static void WriteWav(string path, float[] samples, int rate)
+        // 16-bit PCM WAV (interleaved samples when channels > 1).
+        public static void WriteWav(string path, float[] samples, int rate, int channels = 1)
         {
             using var stream = new FileStream(path, FileMode.Create);
             using var w = new BinaryWriter(stream);
@@ -133,10 +187,10 @@ namespace Game.Editor.Sound
             w.Write(Encoding.ASCII.GetBytes("WAVEfmt "));
             w.Write(16);
             w.Write((short)1);
-            w.Write((short)1);
+            w.Write((short)channels);
             w.Write(rate);
-            w.Write(rate * 2);
-            w.Write((short)2);
+            w.Write(rate * 2 * channels);
+            w.Write((short)(2 * channels));
             w.Write((short)16);
             w.Write(Encoding.ASCII.GetBytes("data"));
             w.Write(bytes);
@@ -146,7 +200,7 @@ namespace Game.Editor.Sound
     }
 
     // Import settings by folder: short effects mono and decompressed on load; ambience loops
-    // Vorbis, compressed in memory. The generated originals keep what the generator gave them.
+    // Vorbis, compressed in memory; music Vorbis, streamed. The generated originals keep what the generator gave them.
     public sealed class SoundImportRules : AssetPostprocessor
     {
         private void OnPreprocessAudio()
@@ -159,6 +213,15 @@ namespace Game.Editor.Sound
                 s.loadType = AudioClipLoadType.DecompressOnLoad;
                 s.compressionFormat = AudioCompressionFormat.Vorbis;
                 s.quality = 0.7f;
+                importer.defaultSampleSettings = s;
+            }
+            else if (assetPath.StartsWith(SoundTakeProcessor.MusicFolder + "/"))
+            {
+                importer.forceToMono = false;
+                AudioImporterSampleSettings s = importer.defaultSampleSettings;
+                s.loadType = AudioClipLoadType.Streaming;
+                s.compressionFormat = AudioCompressionFormat.Vorbis;
+                s.quality = 0.5f;
                 importer.defaultSampleSettings = s;
             }
             else if (assetPath.StartsWith(SoundTakeProcessor.AmbienceFolder + "/"))

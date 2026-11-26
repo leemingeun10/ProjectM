@@ -25,12 +25,20 @@ namespace Game.Editor.Sound
             public readonly string[] Ids;
             public readonly float Volume;
             public readonly float PitchJitter;
+            // 0 = as generated; else the top end is softened above this (UI sounds).
+            public readonly float LowPassHz;
 
             public Piece(int index, float volume, float pitchJitter, params string[] ids)
+                : this(index, volume, pitchJitter, 0f, ids)
+            {
+            }
+
+            public Piece(int index, float volume, float pitchJitter, float lowPassHz, params string[] ids)
             {
                 Index = index;
                 Volume = volume;
                 PitchJitter = pitchJitter;
+                LowPassHz = lowPassHz;
                 Ids = ids;
             }
         }
@@ -145,5 +153,72 @@ namespace Game.Editor.Sound
             new Take(18, "Uneven limping footsteps of one man climbing stone steps, one foot dragging." + Natural,
                 4f, false, 1, new Piece(-1, 0.65f, 0f, SoundIds.CueLimpingSteps)),
         };
+            // ---- Round 2 (2026-11-27): no metal ----
+        // One sound per generation (batches with silence between came back short of pieces), in
+        // the order asked: UI, battle, workshop, the slots left empty last time. Clips are written
+        // next to the first round's as "<id>.r2.wav"; the first round's files stay as they were.
+        public const int Round2Budget = 24;
+        public const int MusicBudget = 2;
+        public const string Round2Suffix = ".r2";
+        public const string Wood = " Wood, leather, brush and paper only; no metal, no blade ring, no gong or bell, no electronic sounds. Mid-range, dry, close.";
+        // UI sounds: quieter than before (0.45) and softened above 3.5 kHz.
+        public const float UiLowPass = 3500f;
+
+        public static readonly Take[] Round2 =
+        {
+            new Take(21, "A wooden sword pushed all the way home into a wooden scabbard: one soft, low, short click as it seats. Small and muted." + Wood,
+                1f, false, 1,
+                new Piece(-1, 0.3f, 0.05f, UiLowPass, SoundIds.UiButton, SoundIds.UiTab, SoundIds.UiBrushWipe)),
+            new Take(22, "A wooden sword in a wooden scabbard that catches and will not go further in: one dull, blocked, muffled knock. Small and quiet." + Wood,
+                1f, false, 1,
+                new Piece(-1, 0.3f, 0.04f, UiLowPass, SoundIds.UiLocked)),
+
+            new Take(23, "A thick ink brush swept across hanji paper in one quick confident stroke: a soft papery whoosh with bristle texture." + Wood,
+                1f, false, 1, new Piece(-1, 0.65f, 0.06f, SoundIds.BattleStrokeDrawn)),
+            new Take(24, "A wooden practice sword swung hard and striking a wooden staff: a short swish, then one solid wooden crack." + Wood,
+                1f, false, 1, new Piece(-1, 0.85f, 0.06f, SoundIds.BattleHitSlash)),
+            new Take(25, "A quick short jab of a wooden staff tip into a wooden target: one tight, hard wooden tock." + Wood,
+                1f, false, 1, new Piece(-1, 0.85f, 0.06f, SoundIds.BattleHitThrust)),
+            new Take(26, "Two heavy wooden practice swords meeting head-on in a block: one hard, dense wooden clack." + Wood,
+                1f, false, 1, new Piece(-1, 0.85f, 0.05f, SoundIds.BattleGuard)),
+            new Take(27, "Wooden sword sparring: a hard wooden block, then immediately a quicker, sharper wooden strike back. Two beats close together." + Wood,
+                1.5f, false, 1, new Piece(-1, 0.9f, 0.04f, SoundIds.BattleCounter)),
+            new Take(28, "Two wooden staffs grazing and sliding along each other: one short, dry wooden scrape." + Wood,
+                1f, false, 1, new Piece(-1, 0.7f, 0.06f, SoundIds.BattleLinesTouch)),
+            new Take(29, "One low barrel drum (Korean buk) struck once with a soft mallet: deep, round and short." + Wood,
+                1.5f, false, 1, new Piece(-1, 0.75f, 0.03f, SoundIds.BattleTurnStart)),
+            new Take(30, "Two bright Korean buk drum hits, the second a little stronger, open and triumphant, natural room decay." + Wood,
+                3f, false, 1, new Piece(-1, 0.85f, 0f, SoundIds.BattleWin)),
+            new Take(31, "One low Korean buk drum hit with a long slow decay, heavy and somber, a defeat." + Wood,
+                4f, false, 1, new Piece(-1, 0.85f, 0f, SoundIds.BattleLose)),
+
+            new Take(32, "A thin ink brush moving steadily over hanji paper: quiet, continuous, even soft bristle scratch with no stroke starts or stops, seamless loop." + Wood,
+                3f, true, 1, new Piece(-1, 0.4f, 0f, SoundIds.WorkshopDrawing)),
+            new Take(33, "A thin ink brush lifted off hanji paper at the end of a stroke: one tiny, soft papery flick." + Wood,
+                1f, false, 1, new Piece(-1, 0.6f, 0.05f, SoundIds.WorkshopStrokeDone)),
+            new Take(34, "A sheet of hanji paper lightly crumpled once in one hand: a short, soft crinkle." + Wood,
+                1f, false, 1, new Piece(-1, 0.65f, 0.05f, SoundIds.WorkshopTurnDelete)),
+            new Take(35, "A carved wooden seal stamp pressed firmly onto paper on a wooden desk: one solid, muted wooden thump." + Wood,
+                1f, false, 1, new Piece(-1, 0.75f, 0.03f, SoundIds.WorkshopSave)),
+
+            new Take(36, "Martial arts training on a wooden practice dummy: three solid wooden knocks of forearms and palms striking its arms, steady rhythm." + Wood,
+                3f, false, 1, new Piece(-1, 0.8f, 0f, SoundIds.CultivationExternal)),
+            new Take(37, "A Korean moktak wooden temple block struck once: one clear, bright, hollow wooden tok with a short natural decay." + Wood,
+                1.5f, false, 1, new Piece(-1, 0.7f, 0.03f, SoundIds.CultivationStatUp)),
+            new Take(38, "One firm, resonant Korean buk drum hit, a scene beginning." + Wood,
+                1.5f, false, 1, new Piece(-1, 0.75f, 0f, SoundIds.FieldStageStart)),
+            new Take(39, "Three Korean buk drum hits in a steady, slow rhythm, the last one strongest, a chapter ending." + Wood,
+                3f, false, 1, new Piece(-1, 0.8f, 0f, SoundIds.FieldChapterClear)),
+            new Take(40, "Two heavy, deep Korean buk drum hits close together, weighty and serious, an opponent has been found." + Wood,
+                2f, false, 1, new Piece(-1, 0.8f, 0f, SoundIds.PvpMatched)),
+        };
+
+        // Lobby music (Google Lyria 3 Pro, about a minute). Played as a loop with a crossfaded
+        // seam, quieter than the effects.
+        public const string MusicModelId = "google-lyria-3-pro";
+        public const string LobbyMusicFile = "music01";
+        public const float LobbyMusicVolume = 0.3f;
+        public const float MusicLoopCrossfade = 1.5f;
+        public const string LobbyMusicPrompt = "Calm martial-arts lobby theme, about 60 seconds, instrumental. Korean daegeum flute melody over gentle gayageum plucks, soft sustained strings and a light, sparse buk drum. Slow, 74 BPM, pentatonic, warm and quietly dignified. Even and steady from start to end: no big climax, no sudden accents, so it can loop for a long time. No gong, cymbal, bell or other metal percussion, no electronic sounds, no vocals.";
     }
 }

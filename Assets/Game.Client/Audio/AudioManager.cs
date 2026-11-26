@@ -25,6 +25,8 @@ namespace Game.Client.Audio
         private readonly Dictionary<AudioSource, string> playingId = new Dictionary<AudioSource, string>();
         private readonly Dictionary<string, float> lastPlayed = new Dictionary<string, float>();
         private readonly Dictionary<string, AudioSource> loops = new Dictionary<string, AudioSource>();
+        // Stopped loops still fading out (volume per second), destroyed when silent.
+        private readonly List<(AudioSource source, float perSecond)> stopping = new List<(AudioSource, float)>();
         private float duck = 1f;
         private bool ducked;
 
@@ -165,9 +167,13 @@ namespace Game.Client.Audio
             if (!loops.TryGetValue(id, out AudioSource source))
                 return;
             loops.Remove(id);
+            // A quick fade instead of a cut, so lifting the finger mid-stroke does not click.
             if (source != null)
-                Destroy(source.gameObject);
+                stopping.Add((source, source.volume / SoundRules.LoopStopSeconds));
         }
+
+        // Loops stopped but not yet silent.
+        public int FadingLoops => stopping.Count;
 
         // ---- music and ambience ----
 
@@ -185,6 +191,23 @@ namespace Game.Client.Audio
             duck = Mathf.MoveTowards(duck, want, dt * (1f - SoundRules.DuckLevel) / SoundRules.DuckSeconds);
             music.Tick(dt, duck);
             ambience.Tick(dt, 1f);
+            for (int i = stopping.Count - 1; i >= 0; i--)
+            {
+                (AudioSource source, float perSecond) = stopping[i];
+                if (source != null)
+                    source.volume = Mathf.MoveTowards(source.volume, 0f, perSecond * dt);
+                if (source == null || source.volume <= 0f)
+                {
+                    if (source != null)
+                    {
+                        if (Application.isPlaying)
+                            Destroy(source.gameObject);
+                        else
+                            DestroyImmediate(source.gameObject);
+                    }
+                    stopping.RemoveAt(i);
+                }
+            }
         }
 
         // How many copies of id sound right now.

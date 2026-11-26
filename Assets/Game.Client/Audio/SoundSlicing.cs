@@ -191,6 +191,54 @@ namespace Game.Client.Audio
                 samples[samples.Length - 1 - i] *= i / (float)fout;
         }
 
+        // Softens the top end (two one-pole low-pass passes, 12 dB per octave above hz): UI sounds
+        // heard all the time must not be sharp. Returns a new array.
+        public static float[] LowPass(float[] samples, int rate, float hz)
+        {
+            var output = (float[])samples.Clone();
+            if (hz <= 0f || rate <= 0)
+                return output;
+            float a = 1f - Mathf.Exp(-2f * Mathf.PI * hz / rate);
+            for (int pass = 0; pass < 2; pass++)
+            {
+                float y = 0f;
+                for (int i = 0; i < output.Length; i++)
+                {
+                    y += a * (output[i] - y);
+                    output[i] = y;
+                }
+            }
+            return output;
+        }
+
+        // Makes a loop whose seam is a crossfade: the last `seconds` (per channel) are faded out
+        // over the first `seconds`, faded in, and dropped from the end, so the end runs straight
+        // into the start. Equal-power curves. Interleaved samples; the result is shorter by the
+        // overlap. Too short a clip (less than twice the overlap) comes back unchanged.
+        public static float[] CrossfadeLoop(float[] interleaved, int channels, int rate, float seconds)
+        {
+            channels = Math.Max(1, channels);
+            int frames = interleaved.Length / channels;
+            int overlap = Mathf.RoundToInt(seconds * rate);
+            if (overlap <= 0 || frames < 2 * overlap)
+                return (float[])interleaved.Clone();
+            int outFrames = frames - overlap;
+            var output = new float[outFrames * channels];
+            Array.Copy(interleaved, 0, output, 0, output.Length);
+            for (int i = 0; i < overlap; i++)
+            {
+                float t = (i + 0.5f) / overlap;
+                float fadeIn = Mathf.Sin(0.5f * Mathf.PI * t);
+                float fadeOut = Mathf.Cos(0.5f * Mathf.PI * t);
+                for (int c = 0; c < channels; c++)
+                {
+                    int at = i * channels + c;
+                    output[at] = interleaved[at] * fadeIn + interleaved[(outFrames + i) * channels + c] * fadeOut;
+                }
+            }
+            return output;
+        }
+
         // Stereo (interleaved) to mono.
         public static float[] ToMono(float[] interleaved, int channels)
         {
