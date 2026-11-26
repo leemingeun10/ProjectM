@@ -31,6 +31,17 @@ namespace Game.Editor
             balance?.GetType().GetMethod("RefreshPointsBalance", Any)?.Invoke(balance, null);
         }
 
+        // Asks the service again for the account settings (where the terms state comes from)
+        // and re-derives the terms state. Reads only; nothing is accepted or changed here.
+        public static void RefreshSettings()
+        {
+            foreach (string field in new[] { "settings", "legalAgreement" })
+            {
+                object state = State(field);
+                state?.GetType().GetMethod("Refresh", Any, null, Type.EmptyTypes, null)?.Invoke(state, null);
+            }
+        }
+
         public static string Report()
         {
             if (AccountType() == null)
@@ -45,7 +56,20 @@ namespace Game.Editor
             object signedValue = signIn?.GetType().GetProperty("Value", Any)?.GetValue(signIn);
             object generators = State("settings");
             object enabled = generators?.GetType().GetProperty("AiGeneratorsEnabled", Any)?.GetValue(generators);
-            return $"agreed={agreed} pointsAvailable={available} pointsAllocated={allocated} signIn={signedValue} generatorsEnabled={enabled}";
+            object settingsValue = generators?.GetType().GetProperty("Value", Any)?.GetValue(generators);
+            object tos = settingsValue?.GetType().GetProperty("IsTermsOfServiceAccepted", Any)?.GetValue(settingsValue)
+                ?? settingsValue?.GetType().GetField("IsTermsOfServiceAccepted", Any)?.GetValue(settingsValue);
+            object engineTerms = null;
+            foreach (var asm in AppDomain.CurrentDomain.GetAssemblies())
+            {
+                Type cfg = asm.GetType("UnityEditor.Toolbars.AIDropdownConfig");
+                if (cfg == null)
+                    continue;
+                object inst = cfg.GetProperty("instance", Any)?.GetValue(null) ?? cfg.BaseType?.GetProperty("instance", Any)?.GetValue(null);
+                engineTerms = cfg.GetField("termsAccepted", Any)?.GetValue(inst) ?? cfg.GetProperty("termsAccepted", Any)?.GetValue(inst);
+                break;
+            }
+            return $"agreed={agreed} settingsTerms={tos} enginePopupTerms={engineTerms} pointsAvailable={available} pointsAllocated={allocated} signIn={signedValue} generatorsEnabled={enabled}";
         }
     }
 }
