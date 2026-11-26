@@ -1,0 +1,177 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e46e8a5f86d4aeb4b9bc05180f035133, type: 3}
+  m_Name: SoundBank
+  m_EditorClassIdentifier: Game.Client::Game.Client.Audio.SoundBank
+  entries:
+  - id: bgm.lobby
+    clip: {fileID: 0}
+    volume: 1
+  - id: bgm.field.ch1
+    clip: {fileID: 0}
+    volume: 1
+  - id: bgm.field.ch2
+    clip: {fileID: 0}
+    volume: 1
+  - id: bgm.field.ch3
+    clip: {fileID: 0}
+    volume: 1
+  - id: bgm.battle
+    clip: {fileID: 0}
+    volume: 1
+  - id: bgm.battle.boss
+    clip: {fileID: 0}
+    volume: 1
+  - id: amb.ch1.river
+    clip: {fileID: 0}
+    volume: 1
+  - id: amb.ch2.wind
+    clip: {fileID: 0}
+    volume: 1
+  - id: amb.ch3.mountain
+    clip: {fileID: 0}
+    volume: 1
+  - id: amb.jail
+    clip: {fileID: 0}
+    volume: 1
+  - id: sfx.battle.turn_start
+    clip: {fileID: 0}
+    volume: 1
+  - id: sfx.battle.stroke_drawn
+    clip: {fileID: 0}
+    volume: 1
+  - id: sfx.battle.lines_touch
+    clip: {fileID: 0}
+    volume: 1
+  - id: sfx.battle.hit_slash
+    clip: {fileID: 0}
+    volume: 1
+  - id: sfx.battle.hit_thrust
+    clip: {fileID: 0}
+    volume: 1
+  - id: sfx.battle.guard
+    clip: {fileID: 0}
+    volume: 1
+  - id: sfx.battle.counter
+    clip: {fileID: 0}
+    volume: 1
+  - id: sfx.battle.verdict
+    clip: {fileID: 0}
+    volume: 1
+  - id: sfx.battle.win
+    clip: {fileID: 0}
+    volume: 1
+  - id: sfx.battle.lose
+    clip: {fileID: 0}
+    volume: 1
+  - id: sfx.workshop.drawing
+    clip: {fileID: 0}
+    volume: 1
+  - id: sfx.workshop.stroke_done
+    clip: {fileID: 0}
+    volume: 1
+  - id: sfx.workshop.turn_delete
+    clip: {fileID: 0}
+    volume: 1
+  - id: sfx.workshop.save
+    clip: {fileID: 0}
+    volume: 1
+  - id: sfx.cultivation.internal
+    clip: {fileID: 0}
+    volume: 1
+  - id: sfx.cultivation.external
+    clip: {fileID: 0}
+    volume: 1
+  - id: sfx.cultivation.stat_up
+    clip: {fileID: 0}
+    volume: 1
+  - id: sfx.field.step.earth
+    clip: {fileID: 0}
+    volume: 1
+  - id: sfx.field.step.stone
+    clip: {fileID: 0}
+    volume: 1
+  - id: sfx.field.step.wood
+    clip: {fileID: 0}
+    volume: 1
+  - id: sfx.field.marker_near
+    clip: {fileID: 0}
+    volume: 1
+  - id: sfx.field.stage_start
+    clip: {fileID: 0}
+    volume: 1
+  - id: sfx.field.jail_door
+    clip: {fileID: 0}
+    volume: 1
+  - id: sfx.field.chapter_clear
+    clip: {fileID: 0}
+    volume: 1
+  - id: ui.button
+    clip: {fileID: 0}
+    volume: 1
+  - id: ui.tab
+    clip: {fileID: 0}
+    volume: 1
+  - id: ui.popup
+    clip: {fileID: 0}
+    volume: 1
+  - id: ui.brush_wipe
+    clip: {fileID: 0}
+    volume: 1
+  - id: ui.locked
+    clip: {fileID: 0}
+    volume: 1
+  - id: sfx.pvp.searching
+    clip: {fileID: 0}
+    volume: 1
+  - id: sfx.pvp.matched
+    clip: {fileID: 0}
+    volume: 1
+  - id: cue.snow_steps
+    clip: {fileID: 0}
+    volume: 1
+  - id: cue.cough
+    clip: {fileID: 0}
+    volume: 1
+  - id: cue.sword_drop
+    clip: {fileID: 0}
+    volume: 1
+  - id: cue.clap
+    clip: {fileID: 0}
+    volume: 1
+  - id: cue.dull_thud
+    clip: {fileID: 0}
+    volume: 1
+  - id: cue.whistle
+    clip: {fileID: 0}
+    volume: 1
+  - id: cue.coin
+    clip: {fileID: 0}
+    volume: 1
+  - id: cue.window_shut
+    clip: {fileID: 0}
+    volume: 1
+  - id: cue.water_drip
+    clip: {fileID: 0}
+    volume: 1
+  - id: cue.bell
+    clip: {fileID: 0}
+    volume: 1
+  - id: cue.paper_rustle
+    clip: {fileID: 0}
+    volume: 1
+  - id: cue.running_steps
+    clip: {fileID: 0}
+    volume: 1
+  - id: cue.limping_steps
+    clip: {fileID: 0}
+    volume: 1

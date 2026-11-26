@@ -249,6 +249,33 @@ namespace Game.Client.Field
             return found ? height : nearestHeight;
         }
 
+        // The kind of floor under a point (the highest floor there): its footstep sound. Off the
+        // floors, earth.
+        public static FieldGround FloorAt(FieldMap map, float x, float z)
+        {
+            FieldGround ground = FieldGround.Earth;
+            float best = float.MinValue;
+            foreach (FieldZone zone in map.Zones)
+            {
+                foreach (FieldRect r in zone.Rects)
+                {
+                    if (!r.Contains(x, z))
+                        continue;
+                    float h = r.HeightAt(z);
+                    if (h > best)
+                    {
+                        best = h;
+                        ground = r.Ground;
+                    }
+                }
+            }
+            return ground;
+        }
+
+        // Inside the room cut out of the rock (2장's jail).
+        public static bool InCutaway(FieldMap map, Vector2 p)
+            => map.Cutaway.width > 0f && map.Cutaway.Contains(p);
+
         // What a foot stands on: the floor's height, or on a flight of steps the top of the step
         // under it (HeightAt there is the slope the body moves along).
         public static float SurfaceAt(FieldMap map, float x, float z)

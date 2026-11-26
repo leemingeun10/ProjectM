@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using Game.Client.Audio;
 using Game.Client.Character;
 using Game.Client.Cultivation;
 using Game.Client.Field;
@@ -47,6 +48,7 @@ namespace Game.Client.Lobby
         private int appearanceShown = -1;
 
         private RectTransform ui;
+        private SoundSettingsPopup settings;
         private CanvasGroup uiGroup;
         private RawImage view;
         private TextMeshProUGUI nameText;
@@ -215,6 +217,15 @@ namespace Game.Client.Lobby
                 flow.GoTo(GameScreen.Cultivation);
         }
 
+        public void OpenSettings()
+        {
+            if (settings == null)
+                settings = SoundSettingsPopup.Create(transform);
+            settings.Open();
+        }
+
+        public SoundSettingsPopup Settings => settings;
+
         public void SetHidden(bool value)
         {
             hidden = value;
@@ -301,6 +312,9 @@ namespace Game.Client.Lobby
 
             Button hide = UiKit.Button(bar, "HideUi", "UI 숨기기", UiButtonKind.Chip, () => SetHidden(true), 28f);
             UiKit.Place((RectTransform)hide.transform, new Vector2(1f, 1f), new Vector2(-32f, -18f), new Vector2(180f, UiKit.MinTouch));
+            // 설정: the 배경음 / 효과음 volumes.
+            Button gear = UiKit.Button(bar, "Settings", "설정", UiButtonKind.Chip, OpenSettings, 28f);
+            UiKit.Place((RectTransform)gear.transform, new Vector2(1f, 1f), new Vector2(-224f, -18f), new Vector2(UiKit.MinTouch + 20f, UiKit.MinTouch));
         }
 
         private void BuildContinue()

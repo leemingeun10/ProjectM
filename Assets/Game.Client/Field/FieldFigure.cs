@@ -151,7 +151,10 @@ namespace Game.Client.Field
             }
             body.localPosition = position + Vector3.up * (heightOffset + bob);
             if (feet != null)
+            {
                 feet.SetPlane(position.y);
+                feet.Walking = weights[1] + weights[2] > 0.5f;
+            }
             body.localRotation = Quaternion.Euler(lean, facing, 0f);
         }
 

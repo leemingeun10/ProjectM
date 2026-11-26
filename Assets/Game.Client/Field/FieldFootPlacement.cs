@@ -30,6 +30,20 @@ namespace Game.Client.Field
 
         public bool Enabled { get; set; } = true;
 
+        // A foot came down while walking (in the parent frame): footsteps are timed by the walk
+        // clip itself. Walking is set by FieldFigure while the walk is mostly in.
+        public event Action<Vector3> Footfall;
+        public bool Walking { get; set; }
+        public int Footfalls { get; private set; }
+
+        // A foot counts as down when its ankle is within ContactAbove of its standing height, and
+        // must rise past RearmAbove before it can come down again.
+        public const float ContactAbove = 0.02f;
+        public const float RearmAbove = 0.05f;
+        private Transform leftFoot, rightFoot;
+        private float ankleHeight;
+        private readonly bool[] armed = new bool[2];
+
         public void Init(Animator target, Func<float, float, float> surfaceHeight)
         {
             animator = target;
@@ -37,6 +51,40 @@ namespace Game.Client.Field
             Transform foot = target.GetBoneTransform(HumanBodyBones.LeftFoot);
             Transform toes = target.GetBoneTransform(HumanBodyBones.LeftToes);
             toeReach = foot != null && toes != null ? Vector3.Distance(foot.position, toes.position) : 0.12f;
+            leftFoot = foot;
+            rightFoot = target.GetBoneTransform(HumanBodyBones.RightFoot);
+            // The model still stands in its bind pose here: the ankle's height over the soles.
+            ankleHeight = foot != null ? foot.position.y - target.transform.position.y : 0.1f;
+        }
+
+        // After the pose (and the IK) of this frame.
+        private void LateUpdate()
+        {
+            if (surface == null || leftFoot == null || rightFoot == null)
+                return;
+            Transform frame = transform.parent;
+            Step(0, leftFoot, frame);
+            Step(1, rightFoot, frame);
+        }
+
+        private void Step(int i, Transform foot, Transform frame)
+        {
+            Vector3 local = frame != null ? frame.InverseTransformPoint(foot.position) : foot.position;
+            float above = local.y - surface(local.x, local.z) - ankleHeight;
+            if (above > RearmAbove)
+            {
+                armed[i] = true;
+                return;
+            }
+            if (armed[i] && above < ContactAbove)
+            {
+                armed[i] = false;
+                if (Walking)
+                {
+                    Footfalls++;
+                    Footfall?.Invoke(local);
+                }
+            }
         }
 
         public void SetPlane(float y) => planeY = y;
