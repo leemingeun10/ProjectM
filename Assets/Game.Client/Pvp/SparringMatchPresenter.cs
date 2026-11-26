@@ -27,7 +27,7 @@ namespace Game.Client.Pvp
 
         public bool IsRunning => running != null;
 
-        private const float NavTop = Game.Client.Flow.NavShell.TopBarHeight;
+        private static float NavTop => Game.Client.Flow.NavShell.TopBarHeightFor(Game.Client.Flow.GameScreen.Sparring);
         private const float NavBottom = Game.Client.Flow.NavShell.TabBarHeight;
 
         private void Awake() => Build();

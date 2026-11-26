@@ -22,49 +22,28 @@ using UnityEngine.UI;
 
 namespace Game.Client.Stage
 {
-    // Battle entry for both the 수련 (PvE stage list) and 비무 (PvP lobby) screens.
-    // 수련 opens on a chapter list (StageChapters); a chapter whose first stage is still locked is
-    // disabled. Picking one shows only that chapter's stages, its last stage marked as the boss.
-    // Stage list: one button per StageCatalog entry, locked ones disabled. Picking a stage pits
-    // one of the player's complete technique slots (asking which when there are several) against
-    // that stage's seeded AI, moves to the battle screen to replay it, and records the clear on a win.
-    // PvP: the lobby's start button runs the same slot pick against an opponent from IPvpBackend
-    // and reports the outcome once the replay ends.
-    // Stats: 수련 and story battles pit the player's trained stats against the stage's enemy stats;
+    // Battle entry for the 비무 (PvP lobby) screen and the story map's battles.
+    // (The 수련 stage list that used to live here moved into the story; StageCatalog stays as the
+    // story's source of seeded AI techniques, and progress.json keeps its old 수련 record.)
+    // PvP: the lobby's start button pits one of the player's complete technique slots (asking
+    // which when there are several) against an opponent from IPvpBackend and reports the outcome
+    // once the replay ends. Story battles run the same slot pick against a StageCatalog AI.
+    // Stats: story battles pit the player's trained stats against the stage's enemy stats;
     // 비무 is 100 / 100 on both sides (BattleMatchups).
     // Techniques are never drawn here: with no complete slot the popup points to 무공 제작.
     // Game.sim decides everything; this only wires UI and files.
     public class StageSelectController : MonoBehaviour
     {
-        // Darker than InkTheme.Gold so it stays readable on hanji cards.
-        private const string ClearedColorTag = "#7A5A1E";
-        // InkTheme.Vermilion, which reads well on hanji.
-        private const string BossColorTag = "#C8432A";
-
         [SerializeField] private GameFlowController flow;
-        // 수련 has two panels: the chapter list, and the stage list of the chosen chapter.
-        [SerializeField] private GameObject chapterPanel;
-        [SerializeField] private RectTransform chapterButtonContainer;
-        // Inactive template cloned once per chapter; must have a Text child for the label.
-        [SerializeField] private Button chapterButtonTemplate;
-        [SerializeField] private GameObject stagePanel;
-        [SerializeField] private Text stagePanelTitle;
-        // Header title, and the "장 선택" button shown next to 홈으로 while a chapter is open.
-        [SerializeField] private Text trainingHeaderTitle;
-        [SerializeField] private Button chapterBackButton;
-        [SerializeField] private RectTransform stageButtonContainer;
-        // Inactive template cloned once per stage; must have a Text child for the label.
-        [SerializeField] private Button stageButtonTemplate;
         // On the 비무 screen: record card and the start button.
         [SerializeField] private Text pvpStatusText;
         [SerializeField] private Button pvpButton;
         // Global HUD shown on every screen but the title, so the record is always in view.
         [SerializeField] private Text pvpRecordHudText;
-        [SerializeField] private Text messageText;
         [SerializeField] private BattleReplayController replayController;
-        // Each 수련 chapter fights in its own set (ArenaThemes.ForChapter); 비무 uses its own.
+        // Story battles fight in their stage's set; 비무 uses its own.
         [SerializeField] private InkWashBackground scenery;
-        // The opponent's model: each chapter's enemy (EnemyLooks.ForChapter); 비무 its own.
+        // The opponent's model: the story stage's enemy; 비무 its own.
         [SerializeField] private CharacterModelSwitcher enemyModel;
         // Popup shared by both screens: picks among complete slots, or explains why a battle
         // cannot start (offering the way to 무공 제작).
@@ -78,10 +57,6 @@ namespace Game.Client.Stage
         // 비무: "상대 찾는 중…" and the opponent card before the battle (optional).
         [SerializeField] private SparringMatchPresenter matchPresenter;
 
-        private readonly List<Button> chapterButtons = new List<Button>();
-        private readonly List<Button> stageButtons = new List<Button>();
-        // Chapter whose stages are listed; 0 while the chapter list is shown.
-        private int openChapter;
         private ProgressData progress;
         private Action<int> pendingSlotAction;
         // Swap point for a real server: nothing else here knows which backend is in use.
@@ -91,40 +66,14 @@ namespace Game.Client.Stage
         {
             progress = ProgressStore.Load();
             pvpBackend = new LocalFakePvpBackend();
-            stageButtonTemplate.gameObject.SetActive(false);
-            chapterButtonTemplate.gameObject.SetActive(false);
-
-            for (int chapter = 1; chapter <= StageChapters.ChapterCount; chapter++)
-            {
-                Button button = Instantiate(chapterButtonTemplate, chapterButtonContainer);
-                button.name = $"Chapter{chapter}";
-                button.gameObject.SetActive(true);
-                int chosen = chapter;
-                button.onClick.AddListener(() => OpenChapter(chosen));
-                chapterButtons.Add(button);
-            }
-
-            foreach (StageDefinition stage in StageCatalog.Stages)
-            {
-                Button button = Instantiate(stageButtonTemplate, stageButtonContainer);
-                button.name = $"Stage{stage.StageIndex}";
-                button.gameObject.SetActive(true);
-                int stageIndex = stage.StageIndex;
-                button.onClick.AddListener(() => PlayStage(stageIndex));
-                if (StageChapters.IsBoss(stageIndex))
-                    MarkAsBoss(button);
-                stageButtons.Add(button);
-            }
-
             for (int i = 0; i < slotPickButtons.Length; i++)
             {
                 int slot = i + 1;
                 slotPickButtons[i].onClick.AddListener(() => OnSlotPicked(slot));
             }
 
-            messageText.text = string.Empty;
             slotPickPanel.SetActive(false);
-            ShowChapterList();
+            RefreshPvpButton();
             RefreshPvpRecord();
         }
 
@@ -133,7 +82,6 @@ namespace Game.Client.Stage
             slotPickCancelButton.onClick.AddListener(CloseSlotPick);
             slotPickWorkshopButton.onClick.AddListener(GoToWorkshop);
             pvpButton.onClick.AddListener(PlayPvp);
-            chapterBackButton.onClick.AddListener(ShowChapterList);
             flow.ScreenEntered += OnScreenEntered;
             flow.ScreenExited += OnScreenExited;
         }
@@ -143,18 +91,16 @@ namespace Game.Client.Stage
             slotPickCancelButton.onClick.RemoveListener(CloseSlotPick);
             slotPickWorkshopButton.onClick.RemoveListener(GoToWorkshop);
             pvpButton.onClick.RemoveListener(PlayPvp);
-            chapterBackButton.onClick.RemoveListener(ShowChapterList);
             flow.ScreenEntered -= OnScreenEntered;
             flow.ScreenExited -= OnScreenExited;
         }
 
         private void OnScreenEntered(GameScreen screen)
         {
-            // Every visit starts from the chapter list.
-            if (screen == GameScreen.Training)
-                ShowChapterList();
-            else if (screen == GameScreen.Sparring)
+            if (screen == GameScreen.Sparring)
             {
+                progress = ProgressStore.Load();
+                RefreshPvpButton();
                 RefreshPvpRecord();
             }
         }
@@ -168,89 +114,9 @@ namespace Game.Client.Stage
             flow.GoTo(GameScreen.Workshop);
         }
 
-        private void ShowChapterList()
+        // 비무 still opens by the old 수련 record (Game.sim's ProgressRules, unchanged).
+        private void RefreshPvpButton()
         {
-            openChapter = 0;
-            CloseSlotPick();
-            messageText.text = string.Empty;
-            chapterPanel.SetActive(true);
-            stagePanel.SetActive(false);
-            chapterBackButton.gameObject.SetActive(false);
-            trainingHeaderTitle.text = "수련";
-            RefreshStageButtons();
-        }
-
-        private void OpenChapter(int chapter)
-        {
-            // The button is disabled while locked; this guards against a stale click.
-            if (!StageChapters.IsUnlocked(progress, chapter))
-                return;
-
-            openChapter = chapter;
-            messageText.text = string.Empty;
-            chapterPanel.SetActive(false);
-            stagePanel.SetActive(true);
-            chapterBackButton.gameObject.SetActive(true);
-            trainingHeaderTitle.text = $"수련 · {ChapterName(chapter)}";
-            stagePanelTitle.text = $"{ChapterName(chapter)} — 스테이지를 골라 수련하라";
-            RefreshStageButtons();
-        }
-
-        // Placeholder until chapters get their own themes.
-        private static string ChapterName(int chapter) => $"{chapter}장";
-
-        // A boss card has four lines (number, 보스전, status, 권장) where the others have three.
-        private const float BossLabelLineSpacing = 0.78f;
-
-        // Boss stages keep the hanji card but get a heavier vermilion frame and a 보스전 line.
-        private static void MarkAsBoss(Button button)
-        {
-            button.GetComponentInChildren<Text>(true).lineSpacing = BossLabelLineSpacing;
-            UIRectOutline border = InkStyle.EnsureBorder(button.GetComponent<RectTransform>(), InkTheme.Vermilion, 5f);
-            border.Thickness = 4f;
-            button.GetComponent<InkButtonLabel>().Configure(button, button.GetComponentInChildren<Text>(true), border,
-                InkTheme.TextDark, InkTheme.Vermilion);
-        }
-
-        private void RefreshStageButtons()
-        {
-            for (int i = 0; i < chapterButtons.Count; i++)
-            {
-                int chapter = i + 1;
-                int first = StageChapters.FirstStage(chapter);
-                int last = StageChapters.LastStage(chapter);
-                int cleared = StageChapters.ClearedCount(progress, chapter);
-                bool unlocked = StageChapters.IsUnlocked(progress, chapter);
-
-                Button button = chapterButtons[i];
-                button.interactable = unlocked;
-                string detail = !unlocked ? $"잠김 · 스테이지 {first - 1} 클리어 시 해제"
-                    : cleared == last - first + 1 ? $"스테이지 {first}–{last} · <color={ClearedColorTag}>모두 클리어</color>"
-                    : $"스테이지 {first}–{last} · {cleared} / {last - first + 1} 클리어";
-                button.GetComponentInChildren<Text>(true).text = $"{ChapterName(chapter)}\n<size=26>{detail}</size>";
-            }
-
-            for (int i = 0; i < stageButtons.Count; i++)
-            {
-                StageDefinition stage = StageCatalog.Stages[i];
-                bool unlocked = ProgressRules.IsStageUnlocked(progress, stage.StageIndex);
-                bool cleared = stage.StageIndex <= progress.HighestClearedStage;
-
-                // Locked colours come from InkButtonLabel, which follows interactable; a colour tag
-                // would override them, so a locked boss line stays untagged.
-                Button button = stageButtons[i];
-                button.gameObject.SetActive(StageChapters.ChapterOf(stage.StageIndex) == openChapter);
-                button.interactable = unlocked;
-                string bossLine = !StageChapters.IsBoss(stage.StageIndex) ? string.Empty
-                    : unlocked ? $"\n<size=26><color={BossColorTag}>보스전</color></size>"
-                    : "\n<size=26>보스전</size>";
-                string status = cleared ? $"<color={ClearedColorTag}>클리어</color>"
-                    : unlocked ? DescribeDifficulty(stage.Difficulty)
-                    : "잠김";
-                string power = $"권장 {CombatPowerText.Format(stage.RecommendedPowerPermille)}";
-                button.GetComponentInChildren<Text>(true).text = $"{stage.StageIndex}{bossLine}\n<size=24>{status}</size>\n<size=22>{power}</size>";
-            }
-
             bool pvpUnlocked = ProgressRules.IsPvpUnlocked(progress);
             pvpButton.interactable = pvpUnlocked;
             pvpButton.GetComponentInChildren<Text>(true).text = pvpUnlocked
@@ -293,8 +159,6 @@ namespace Game.Client.Stage
             }
         }
 
-        private void PlayStage(int stageIndex) => PickSlotThen(slot => PlayStageWithSlot(stageIndex, slot));
-
         private void PlayPvp()
         {
             // The button is disabled while locked; this guards against a stale click.
@@ -335,7 +199,6 @@ namespace Game.Client.Stage
             slotPickTitle.text = "출전할 무공";
             slotPickBody.text = "완성된 무공 중 하나를 고르세요.";
             slotPickWorkshopButton.gameObject.SetActive(false);
-            messageText.text = string.Empty;
             slotPickPanel.SetActive(true);
         }
 
@@ -368,7 +231,7 @@ namespace Game.Client.Stage
         // Re-checked on load: the file may have changed since the status scan.
         // BattleSimulator requires a full sequence; report it here instead of letting it throw.
         // The steps come back in battle units (see PlayerStepsForBattle); every battle with a slot
-        // (수련, 스토리, 비무) gets them from here, so nothing downstream converts again.
+        // (스토리, 비무) gets them from here, so nothing downstream converts again.
         private bool TryLoadPlayerSteps(int slot, out List<TechniqueStep> playerSteps)
         {
             if (TechniqueSlotStore.TryLoad(slot, out List<TechniqueStep> savedSteps) && savedSteps.Count == BattleSimulator.TurnsPerBattle)
@@ -387,35 +250,6 @@ namespace Game.Client.Stage
         // StarterTechnique, StageCatalog AIs and the 비무 opponent pool are already canvas units.
         public static List<TechniqueStep> PlayerStepsForBattle(IReadOnlyList<TechniqueStep> savedSteps)
             => StrokeUnits.CmToCanvas(savedSteps);
-
-        private void PlayStageWithSlot(int stageIndex, int slot)
-        {
-            if (!TryLoadPlayerSteps(slot, out List<TechniqueStep> playerSteps))
-                return;
-
-            Debug.Log($"[Stage] 스테이지 {stageIndex}: 슬롯 {slot} 무공으로 전투");
-            StageDefinition stage = StageCatalog.Get(stageIndex);
-            List<TechniqueStep> aiSteps = AiTechniqueGenerator.Generate(stage.Difficulty, stage.Seed);
-            CultivationStats cultivation = CultivationStore.Load();
-            BattleResult result = BattleMatchups.Training(playerSteps, aiSteps, stage, cultivation);
-            LogResult($"[Stage] 스테이지 {stage.StageIndex} ({stage.Difficulty}, 권장 전투력 {CombatPowerText.Format(stage.RecommendedPowerPermille)})",
-                result, BattleMatchups.PlayerStats(cultivation), stage.EnemyStats);
-
-            string note = null;
-            if (result.Outcome == BattleOutcome.WinA)
-                note = RecordClear(stageIndex);
-
-            messageText.text = note ?? string.Empty;
-            int chapter = StageChapters.ChapterOf(stageIndex);
-            ArenaTheme theme = ArenaThemes.ForChapter(chapter);
-            EnemyLook enemy = EnemyLooks.ForChapter(chapter);
-            flow.GoTo(GameScreen.Battle, () =>
-            {
-                scenery.ApplyTheme(theme);
-                enemyModel.Apply(enemy);
-                replayController.StartReplay(result, playerSteps, aiSteps, note);
-            });
-        }
 
         // A story map battle (StoryStagePlayer): the same slot pick, seeded StageCatalog AI, scenery
         // and replay as a stage, but nothing is recorded here; the story keeps its own save.
@@ -486,7 +320,7 @@ namespace Game.Client.Stage
             });
         }
 
-        // Unlike stage clears, the PvP result is reported when the replay ends (or is closed early;
+        // The PvP result is reported when the replay ends (or is closed early;
         // see BattleReplayController.StartReplay), the point a real backend would learn of it.
         private void PlayPvpWithSlot(int slot)
         {
@@ -506,7 +340,6 @@ namespace Game.Client.Stage
             BattleResult result = BattleMatchups.Sparring(playerSteps, opponentSteps);
             LogResult("[Pvp] PvP", result, CombatStats.Default, CombatStats.Default);
 
-            messageText.text = string.Empty;
             flow.GoTo(GameScreen.Battle, () =>
             {
                 scenery.ApplyTheme(ArenaThemes.Sparring);
@@ -517,33 +350,6 @@ namespace Game.Client.Stage
                     RefreshPvpRecord();
                 });
             });
-        }
-
-        // Saved right away rather than after the replay, so quitting mid-replay keeps the clear.
-        private string RecordClear(int stageIndex)
-        {
-            bool isNewClear = stageIndex > progress.HighestClearedStage;
-            bool pvpWasUnlocked = ProgressRules.IsPvpUnlocked(progress);
-
-            progress = ProgressRules.RecordStageCleared(progress, stageIndex);
-            ProgressStore.Save(progress);
-            RefreshStageButtons();
-
-            if (!isNewClear)
-                return $"스테이지 {stageIndex} 재클리어!";
-
-            var sb = new StringBuilder($"스테이지 {stageIndex} 클리어!");
-            if (StageCatalog.IsValidStageIndex(stageIndex + 1))
-            {
-                sb.Append($"\n다음 스테이지({stageIndex + 1}) 해제!");
-                if (StageChapters.IsBoss(stageIndex))
-                    sb.Append($"\n{ChapterName(StageChapters.ChapterOf(stageIndex + 1))} 해제!");
-            }
-            else
-                sb.Append("\n모든 스테이지 클리어!");
-            if (!pvpWasUnlocked && ProgressRules.IsPvpUnlocked(progress))
-                sb.Append("\n비무 해제!");
-            return sb.ToString();
         }
 
         private static void LogResult(string title, BattleResult result, CombatStats player, CombatStats enemy)
@@ -557,15 +363,5 @@ namespace Game.Client.Stage
             Debug.Log(sb.ToString());
         }
 
-        private static string DescribeDifficulty(AiDifficulty difficulty)
-        {
-            switch (difficulty)
-            {
-                case AiDifficulty.Easy: return "쉬움";
-                case AiDifficulty.Normal: return "보통";
-                case AiDifficulty.Hard: return "어려움";
-                default: return difficulty.ToString();
-            }
-        }
     }
 }

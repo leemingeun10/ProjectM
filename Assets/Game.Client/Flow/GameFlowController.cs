@@ -27,7 +27,6 @@ namespace Game.Client.Flow
         [SerializeField] private GameObject titleScreen;
         [SerializeField] private GameObject homeScreen;
         [SerializeField] private GameObject workshopScreen;
-        [SerializeField] private GameObject trainingScreen;
         [SerializeField] private GameObject sparringScreen;
         [SerializeField] private GameObject battleScreen;
         [SerializeField] private GameObject cultivationScreen;
@@ -105,7 +104,6 @@ namespace Game.Client.Flow
                 case GameScreen.Title: return titleScreen;
                 case GameScreen.Home: return homeScreen;
                 case GameScreen.Workshop: return workshopScreen;
-                case GameScreen.Training: return trainingScreen;
                 case GameScreen.Sparring: return sparringScreen;
                 case GameScreen.Battle: return battleScreen;
                 case GameScreen.Cultivation: return cultivationScreen;

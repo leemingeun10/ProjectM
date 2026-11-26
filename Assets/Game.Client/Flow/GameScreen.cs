@@ -7,7 +7,8 @@ namespace Game.Client.Flow
         Home,
         // 무공 제작: the only place techniques are drawn and saved to slots.
         Workshop,
-        // 수련: PvE stage select.
+        // Retired (수련 moved into the story): no screen any more. Kept so the numbers stored
+        // in buttons and scenes stay the same.
         Training,
         // 비무: PvP lobby.
         Sparring,

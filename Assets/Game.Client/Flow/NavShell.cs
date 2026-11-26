@@ -3,10 +3,8 @@ using System.Collections.Generic;
 using Game.Client.Battle;
 using Game.Client.Character;
 using Game.Client.Cultivation;
-using Game.Client.Progress;
 using Game.Client.Ui;
 using Game.Sim.Cultivation;
-using Game.Sim.Progress;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -26,6 +24,10 @@ namespace Game.Client.Flow
         public const float SubTabRowHeight = UiKit.MinTouch;
         public const float TopBarHeight = TitleRowHeight + SubTabRowHeight;
 
+        // The top bar's height on a tab screen: the title row, plus the sub-tab row if it has one.
+        public static float TopBarHeightFor(GameScreen screen)
+            => ScreenTransitionRules.HasSubTabRow(screen) ? TopBarHeight : TitleRowHeight;
+
         private struct TabDef
         {
             public string Glyph;
@@ -39,7 +41,7 @@ namespace Game.Client.Flow
             new TabDef { Glyph = "鍊", Label = "단련", Screen = GameScreen.Cultivation },
             new TabDef { Glyph = "門", Label = "로비", Screen = GameScreen.Home },
             new TabDef { Glyph = "武", Label = "무공", Screen = GameScreen.Workshop },
-            new TabDef { Glyph = "對", Label = "대련", Screen = GameScreen.Training },
+            new TabDef { Glyph = "對", Label = "비무", Screen = GameScreen.Sparring },
         };
 
         [SerializeField] private GameFlowController flow;
@@ -49,6 +51,7 @@ namespace Game.Client.Flow
         private CanvasGroup tabBarGroup;
         private readonly List<Button> tabButtons = new List<Button>();
         private RectTransform topBarArea;
+        private RectTransform topBar;
         private TextMeshProUGUI topTitle;
         private TextMeshProUGUI topPower;
         private RectTransform subTabRow;
@@ -101,7 +104,7 @@ namespace Game.Client.Flow
             if (fitter == null)
                 fitter = root.AddComponent<SafeAreaFitter>();
             bool tab = ScreenTransitionRules.HasTabBar(screen);
-            fitter.SetInsets(tab ? TopBarHeight : 0f, tab ? TabBarHeight : 0f);
+            fitter.SetInsets(tab ? TopBarHeightFor(screen) : 0f, tab ? TabBarHeight : 0f);
         }
 
         private void OnScreenEntered(GameScreen screen)
@@ -131,28 +134,25 @@ namespace Game.Client.Flow
             topPower.text = PowerText(CultivationStore.Load());
             for (int i = subTabRow.childCount - 1; i >= 0; i--)
                 Destroy(subTabRow.GetChild(i).gameObject);
+            bool row = ScreenTransitionRules.HasSubTabRow(screen);
+            subTabRow.gameObject.SetActive(row);
+            topBar.sizeDelta = new Vector2(topBar.sizeDelta.x, TopBarHeightFor(screen));
 
             switch (screen)
             {
+                // A tab with two or more pages adds its sub-tabs here (AddSubTab); a row of one is
+                // left out (ScreenTransitionRules.HasSubTabRow).
                 case GameScreen.StoryChapters:
                     topTitle.text = "스토리";
-                    AddSubTab("장 목록", true, true, null);
                     break;
                 case GameScreen.Cultivation:
                     topTitle.text = "단련";
-                    AddSubTab("내공 · 외공", true, true, null);
                     break;
                 case GameScreen.Workshop:
-                    topTitle.text = "무공";
-                    AddSubTab("무공 제작", true, true, null);
+                    topTitle.text = "무공 제작";
                     break;
-                case GameScreen.Training:
                 case GameScreen.Sparring:
-                    topTitle.text = "대련";
-                    bool pvpOpen = ProgressRules.IsPvpUnlocked(ProgressStore.Load());
-                    AddSubTab("수련", screen == GameScreen.Training, true, () => flow.GoTo(GameScreen.Training));
-                    AddSubTab(pvpOpen ? "비무" : $"비무 <size=24>· {StageCatalog.PvpUnlockStageIndex} 스테이지 클리어 시</size>",
-                        screen == GameScreen.Sparring, pvpOpen, () => flow.GoTo(GameScreen.Sparring));
+                    topTitle.text = "비무";
                     break;
             }
         }
@@ -180,6 +180,7 @@ namespace Game.Client.Flow
             UiKit.Band(notch.rectTransform, true, -400f, 400f);
             Image bar = UiKit.Image(safe, "TopBar", InkTheme.Ink, raycast: true);
             UiKit.Band(bar.rectTransform, true, 0f, TopBarHeight);
+            topBar = bar.rectTransform;
             Image line = UiKit.Image(bar.transform, "GoldLine", InkTheme.GoldDim);
             UiKit.Band(line.rectTransform, false, 0f, 2f);
 
@@ -276,7 +277,6 @@ namespace Game.Client.Flow
         {
             if (flow.IsTransitioning)
                 return;
-            // 대련 remembers neither sub-tab: it opens on 수련, the one always open.
             GameScreen current = flow.Current;
             if (ScreenTransitionRules.TabIndex(current) == ScreenTransitionRules.TabIndex(screen))
                 return;

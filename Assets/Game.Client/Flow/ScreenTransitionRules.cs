@@ -22,9 +22,9 @@ namespace Game.Client.Flow
         // A screen whose first entry took longer than this gets the loading screen then.
         public const float LoadingThresholdSeconds = 0.3f;
 
-        // First entries measured over the threshold. The 2026-11-25 survey had 단련 1.7 s, 수련
-        // 1.0 s and 비무 0.34 s; in the new layout (bundled Korean faces, rebuilt 단련 screen) they
-        // measured 단련 0.59 s, 수련 0.005 s and 비무 0.013 s on 2026-11-26, so only 단련 stays.
+        // First entries measured over the threshold. The 2026-11-25 survey had 단련 1.7 s and
+        // 비무 0.34 s; in the new layout (bundled Korean faces, rebuilt 단련 screen) they measured
+        // 단련 0.59 s and 비무 0.013 s on 2026-11-26, so only 단련 stays.
         // Later entries take a few milliseconds and get the usual transition.
         public static bool IsSlowFirstEntry(GameScreen screen) => screen == GameScreen.Cultivation;
 
@@ -37,7 +37,6 @@ namespace Game.Client.Flow
                 case GameScreen.StoryChapters:
                 case GameScreen.Cultivation:
                 case GameScreen.Workshop:
-                case GameScreen.Training:
                 case GameScreen.Sparring:
                     return true;
                 default:
@@ -45,7 +44,13 @@ namespace Game.Client.Flow
             }
         }
 
-        // Position in the tab bar: 스토리 · 단련 · 로비 · 무공 · 대련 (수련 and 비무 share 대련).
+        // Whether the tab screen's top bar has a sub-tab row: only with two or more sub-tabs.
+        // Every tab has a single page now (비무 lost 수련), so none has the row.
+        public static bool HasSubTabRow(GameScreen screen) => SubTabCount(screen) > 1;
+
+        public static int SubTabCount(GameScreen screen) => HasTabBar(screen) && screen != GameScreen.Home ? 1 : 0;
+
+        // Position in the tab bar: 스토리 · 단련 · 로비 · 무공 · 비무.
         public static int TabIndex(GameScreen screen)
         {
             switch (screen)
@@ -54,7 +59,6 @@ namespace Game.Client.Flow
                 case GameScreen.Cultivation: return 1;
                 case GameScreen.Home: return 2;
                 case GameScreen.Workshop: return 3;
-                case GameScreen.Training:
                 case GameScreen.Sparring: return 4;
                 default: return -1;
             }
@@ -70,15 +74,12 @@ namespace Game.Client.Flow
         }
 
         // Which side the new screen slides in from: +1 from the right (moving to a tab further
-        // right), -1 from the left, 0 no slide (same tab, e.g. 수련 <-> 비무 slide by sub-tab).
+        // right), -1 from the left, 0 no slide.
         public static int SlideDirection(GameScreen from, GameScreen to)
         {
             int a = TabIndex(from), b = TabIndex(to);
-            if (a < 0 || b < 0)
+            if (a < 0 || b < 0 || a == b)
                 return 0;
-            if (a == b)
-                return from == GameScreen.Training && to == GameScreen.Sparring ? 1
-                    : from == GameScreen.Sparring && to == GameScreen.Training ? -1 : 0;
             return b > a ? 1 : -1;
         }
     }

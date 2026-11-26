@@ -334,7 +334,7 @@ namespace Game.Client.Character
         // ---- UI construction ---------------------------------------------------------------
 
         private static readonly Vector2 GainPosition = new Vector2(0f, -560f);
-        private const float BarsTop = Game.Client.Flow.NavShell.TopBarHeight;
+        private static float BarsTop => Game.Client.Flow.NavShell.TopBarHeightFor(Game.Client.Flow.GameScreen.Cultivation);
         private const float BarsBottom = Game.Client.Flow.NavShell.TabBarHeight;
 
         private void Build()

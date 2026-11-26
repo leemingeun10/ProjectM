@@ -53,7 +53,7 @@ namespace Game.Tests
         public void BetweenTabs_IsTheQuickTabTransition()
         {
             Assert.AreEqual(ScreenTransition.Tab, ScreenTransitionRules.Pick(GameScreen.Home, GameScreen.Workshop, false));
-            Assert.AreEqual(ScreenTransition.Tab, ScreenTransitionRules.Pick(GameScreen.Training, GameScreen.Sparring, false));
+            Assert.AreEqual(ScreenTransition.Tab, ScreenTransitionRules.Pick(GameScreen.Sparring, GameScreen.Home, false));
             Assert.AreEqual(ScreenTransition.Tab, ScreenTransitionRules.Pick(GameScreen.StoryChapters, GameScreen.Home, false));
         }
 
@@ -62,7 +62,7 @@ namespace Game.Tests
         {
             Assert.AreEqual(ScreenTransition.Brush, ScreenTransitionRules.Pick(GameScreen.Home, GameScreen.Story, false));
             Assert.AreEqual(ScreenTransition.Brush, ScreenTransitionRules.Pick(GameScreen.StoryChapters, GameScreen.Story, true));
-            Assert.AreEqual(ScreenTransition.Brush, ScreenTransitionRules.Pick(GameScreen.Training, GameScreen.Battle, true));
+            Assert.AreEqual(ScreenTransition.Brush, ScreenTransitionRules.Pick(GameScreen.Sparring, GameScreen.Battle, true));
             Assert.AreEqual(ScreenTransition.Brush, ScreenTransitionRules.Pick(GameScreen.Battle, GameScreen.Home, false));
             Assert.AreEqual(ScreenTransition.Brush, ScreenTransitionRules.Pick(GameScreen.Title, GameScreen.Home, true));
         }
@@ -71,7 +71,7 @@ namespace Game.Tests
         public void SlowScreens_GetTheLoadingScreenOnlyOnTheirFirstEntry()
         {
             Assert.AreEqual(ScreenTransition.Loading, ScreenTransitionRules.Pick(GameScreen.Home, GameScreen.Cultivation, true));
-            Assert.AreEqual(ScreenTransition.Tab, ScreenTransitionRules.Pick(GameScreen.Home, GameScreen.Training, true));
+            Assert.AreEqual(ScreenTransition.Tab, ScreenTransitionRules.Pick(GameScreen.Home, GameScreen.Sparring, true));
             Assert.AreEqual(ScreenTransition.Tab, ScreenTransitionRules.Pick(GameScreen.Home, GameScreen.Cultivation, false));
             Assert.AreEqual(ScreenTransition.Tab, ScreenTransitionRules.Pick(GameScreen.Home, GameScreen.Workshop, true));
         }
@@ -79,10 +79,24 @@ namespace Game.Tests
         [Test]
         public void TabBar_ShowsOnLobbyAndTabs_NotOnBattleStoryOrTitle()
         {
-            foreach (GameScreen s in new[] { GameScreen.Home, GameScreen.StoryChapters, GameScreen.Cultivation, GameScreen.Workshop, GameScreen.Training, GameScreen.Sparring })
+            foreach (GameScreen s in new[] { GameScreen.Home, GameScreen.StoryChapters, GameScreen.Cultivation, GameScreen.Workshop, GameScreen.Sparring })
                 Assert.IsTrue(ScreenTransitionRules.HasTabBar(s), s.ToString());
-            foreach (GameScreen s in new[] { GameScreen.Title, GameScreen.Battle, GameScreen.Story })
+            // Training is the retired 수련 screen.
+            foreach (GameScreen s in new[] { GameScreen.Title, GameScreen.Battle, GameScreen.Story, GameScreen.Training })
                 Assert.IsFalse(ScreenTransitionRules.HasTabBar(s), s.ToString());
+        }
+
+        [Test]
+        public void SubTabRow_OnlyWithTwoOrMoreSubTabs()
+        {
+            // Every tab has a single page now, 비무 included, so no tab screen shows the row.
+            foreach (GameScreen s in new[] { GameScreen.StoryChapters, GameScreen.Cultivation, GameScreen.Workshop, GameScreen.Sparring })
+            {
+                Assert.AreEqual(1, ScreenTransitionRules.SubTabCount(s), s.ToString());
+                Assert.IsFalse(ScreenTransitionRules.HasSubTabRow(s), s.ToString());
+                Assert.AreEqual(NavShell.TitleRowHeight, NavShell.TopBarHeightFor(s), s.ToString());
+            }
+            Assert.AreEqual(0, ScreenTransitionRules.SubTabCount(GameScreen.Home));
         }
 
         [Test]
@@ -92,8 +106,8 @@ namespace Game.Tests
             Assert.AreEqual(1, ScreenTransitionRules.TabIndex(GameScreen.Cultivation));
             Assert.AreEqual(2, ScreenTransitionRules.TabIndex(GameScreen.Home));
             Assert.AreEqual(3, ScreenTransitionRules.TabIndex(GameScreen.Workshop));
-            Assert.AreEqual(4, ScreenTransitionRules.TabIndex(GameScreen.Training));
             Assert.AreEqual(4, ScreenTransitionRules.TabIndex(GameScreen.Sparring));
+            Assert.AreEqual(-1, ScreenTransitionRules.TabIndex(GameScreen.Training));
             Assert.AreEqual(-1, ScreenTransitionRules.TabIndex(GameScreen.Battle));
         }
 
@@ -102,8 +116,7 @@ namespace Game.Tests
         {
             Assert.AreEqual(1, ScreenTransitionRules.SlideDirection(GameScreen.Home, GameScreen.Workshop));
             Assert.AreEqual(-1, ScreenTransitionRules.SlideDirection(GameScreen.Home, GameScreen.StoryChapters));
-            Assert.AreEqual(1, ScreenTransitionRules.SlideDirection(GameScreen.Training, GameScreen.Sparring));
-            Assert.AreEqual(-1, ScreenTransitionRules.SlideDirection(GameScreen.Sparring, GameScreen.Training));
+            Assert.AreEqual(-1, ScreenTransitionRules.SlideDirection(GameScreen.Sparring, GameScreen.Workshop));
             Assert.AreEqual(0, ScreenTransitionRules.SlideDirection(GameScreen.Battle, GameScreen.Home));
         }
 
