@@ -26,9 +26,10 @@ namespace Game.Client.Ui
         {
             RectTransform root = UiKit.Rect(parent, name);
             UiKit.Stretch(root);
+            // Built switched off, so the popup's opening (and its sound) only happens on Show.
+            root.gameObject.SetActive(false);
             InkPopup popup = root.gameObject.AddComponent<InkPopup>();
             popup.Build(root);
-            root.gameObject.SetActive(false);
             return popup;
         }
 

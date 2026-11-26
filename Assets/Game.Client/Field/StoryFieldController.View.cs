@@ -266,7 +266,8 @@ namespace Game.Client.Field
             inReach = IsBlocked ? null : FieldRules.InReach(fieldMap, walker.Position, cleared);
             if (inReach != null && inReach != reachBefore)
                 Sound.Play(SoundIds.FieldMarkerNear);
-            // The jail has its own air.
+            // The chapter's music (a chapter changed on the map changes it too); the jail has its own air.
+            Sound.Music(SoundRules.FieldMusicFor(fieldMap.ChapterLabel));
             Sound.Ambience(SoundRules.FieldAmbienceFor(fieldMap.ChapterLabel, FieldRules.InCutaway(fieldMap, walker.Position)));
             if (inReach == null)
             {

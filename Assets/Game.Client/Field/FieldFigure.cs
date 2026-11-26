@@ -18,7 +18,9 @@ namespace Game.Client.Field
         // Metres per second at which the walk and the jog clips are fully blended in.
         private const float WalkSpeed = 1.5f;
         // With a walk but no jog: metres per second at which the walk has fully replaced standing.
-        public const float WalkInSpeed = 0.8f;
+        // Below it the feet of the half-blended pose slide (measured 2026-11-27 at the 1.8 m/s pace:
+        // 0.8 left 43-75% slip at 0.3-0.5 m/s); a slow drag is better a slow-motion walk.
+        public const float WalkInSpeed = 0.3f;
         private const float BlendRate = 7f;
         private static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
         private static readonly int ColorId = Shader.PropertyToID("_Color");
