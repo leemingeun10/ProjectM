@@ -90,7 +90,10 @@ namespace Game.Tests
         [Test]
         public void EmptySlots_PlayNothingAndRaiseNothing()
         {
-            AudioManager manager = AudioManager.Create();
+            // A bank with every slot and no clip (the game's own bank is being filled).
+            var emptyBank = ScriptableObject.CreateInstance<SoundBank>();
+            emptyBank.AddMissing(SoundCatalog.All.Select(d => d.Id));
+            AudioManager manager = AudioManager.Create(emptyBank);
             try
             {
                 foreach (SoundDef d in SoundCatalog.All)
@@ -112,6 +115,7 @@ namespace Game.Tests
             finally
             {
                 Object.DestroyImmediate(manager.gameObject);
+                Object.DestroyImmediate(emptyBank);
             }
         }
 
