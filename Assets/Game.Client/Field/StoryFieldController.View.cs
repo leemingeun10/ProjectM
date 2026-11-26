@@ -78,7 +78,8 @@ namespace Game.Client.Field
             }
             heroAppearance = index;
             hero = new FieldFigure("Protagonist", world.Transform, row.prefab, row.tint, 1f, 0f,
-                breathingIdleClip != null ? breathingIdleClip : idleClip, walkClip, jogClip);
+                breathingIdleClip != null ? breathingIdleClip : idleClip, walkClip, jogClip, walkClipSpeed, jogClipSpeed);
+            hero.EnableFootPlacement((x, z) => fieldMap != null ? FieldRules.SurfaceAt(fieldMap, x, z) : 0f);
             AttachHeadband();
         }
 

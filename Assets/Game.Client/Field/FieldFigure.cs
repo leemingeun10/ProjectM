@@ -9,12 +9,16 @@ namespace Game.Client.Field
     // a stage. A copy of an existing model, recoloured through MaterialPropertyBlocks (the
     // material assets are not touched) and animated by a PlayableGraph of its own (no controller
     // asset): a standing clip, and, if given, a walk and a jog that are blended in by pace.
+    // A walk or jog plays at the rate that makes its stride match the ground covered, so the feet
+    // do not slide: rate = speed / (the clip's own speed x the model's size).
     // Without them the standing clip keeps playing while the figure moves, with a slight lean.
     // Nothing here is shared with the battle's fighters.
     public sealed class FieldFigure : IDisposable
     {
         // Metres per second at which the walk and the jog clips are fully blended in.
         private const float WalkSpeed = 1.5f;
+        // With a walk but no jog: metres per second at which the walk has fully replaced standing.
+        public const float WalkInSpeed = 0.8f;
         private const float BlendRate = 7f;
         private static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
         private static readonly int ColorId = Shader.PropertyToID("_Color");
@@ -29,15 +33,29 @@ namespace Game.Client.Field
         private readonly float heightOffset;
         private float pace;
         private float stride;
+        // The walk's and the jog's own speed, in humanoid units (metres for a model whose
+        // Animator.humanScale is 1) per second at rate 1. 0 = unknown: played at rate 1.
+        private readonly float[] clipSpeeds = new float[3];
+        private FieldFootPlacement feet;
+
+        public FieldFootPlacement Feet => feet;
 
         public Transform Transform => model.transform;
         public Animator Animator { get; }
         public bool HasWalkClips => clips[1] != null || clips[2] != null;
+        // The playback rates set by the last Place (walk, jog), for checks.
+        public float WalkRate => clips[1] != null ? (float)players[1].GetSpeed() : 0f;
+        public float JogRate => clips[2] != null ? (float)players[2].GetSpeed() : 0f;
+        // Metres per humanoid unit for this model: its avatar's scale times the copy's own scale.
+        public float BodyScale => Animator != null && Animator.isHuman ? Animator.humanScale * model.transform.lossyScale.y : 1f;
 
-        // stand: the looping standing clip. walk, jog: optional in-place clips.
+        // stand: the looping standing clip. walk, jog: optional in-place clips; walkSpeed and
+        // jogSpeed their own speeds in humanoid units per second (see clipSpeeds).
         public FieldFigure(string name, Transform parent, GameObject prefab, Color tint, float scale, float heightOffset,
-            AnimationClip stand, AnimationClip walk = null, AnimationClip jog = null)
+            AnimationClip stand, AnimationClip walk = null, AnimationClip jog = null, float walkSpeed = 0f, float jogSpeed = 0f)
         {
+            clipSpeeds[1] = walkSpeed;
+            clipSpeeds[2] = jogSpeed;
             this.heightOffset = heightOffset;
             model = UnityEngine.Object.Instantiate(prefab, parent);
             model.name = name;
@@ -74,6 +92,20 @@ namespace Game.Client.Field
             Tint(model, tint);
         }
 
+        // Feet on the surface under them where it is not the plane the body moves on (steps).
+        // surface: the parent frame's x, z -> the height there.
+        public void EnableFootPlacement(Func<float, float, float> surface)
+        {
+            if (feet == null)
+                feet = Animator.gameObject.AddComponent<FieldFootPlacement>();
+            feet.Init(Animator, surface);
+            for (int i = 0; i < clips.Length; i++)
+            {
+                if (clips[i] != null)
+                    players[i].SetApplyPlayableIK(true);
+            }
+        }
+
         public void SetActive(bool active)
         {
             if (model == null || model.activeSelf == active)
@@ -103,8 +135,10 @@ namespace Game.Client.Field
             else if (clips[2] != null)
                 jog = pace;
             else if (clips[1] != null)
-                walk = pace;
+                walk = Mathf.Clamp01(speed / WalkInSpeed);
             SetWeights(1f - Mathf.Clamp01(walk + jog), walk, jog);
+            SetRate(1, speed);
+            SetRate(2, speed);
             Loop();
 
             float lean = 0f, bob = 0f;
@@ -116,6 +150,8 @@ namespace Game.Client.Field
                 bob = Mathf.Abs(Mathf.Sin(stride)) * 0.035f * pace;
             }
             body.localPosition = position + Vector3.up * (heightOffset + bob);
+            if (feet != null)
+                feet.SetPlane(position.y);
             body.localRotation = Quaternion.Euler(lean, facing, 0f);
         }
 
@@ -131,12 +167,29 @@ namespace Game.Client.Field
             }
         }
 
-        // The clips are played as loops whatever their import settings say.
+        // Stride matched to the ground: the clip runs as fast as the figure moves over its own speed.
+        private void SetRate(int i, float speed)
+        {
+            if (clips[i] == null)
+                return;
+            players[i].SetSpeed(RateFor(speed, clipSpeeds[i], BodyScale));
+        }
+
+        // Pure, so it is tested. clipSpeed in humanoid units per second, bodyScale metres per unit.
+        public static float RateFor(float speed, float clipSpeed, float bodyScale)
+        {
+            if (clipSpeed <= 0f || bodyScale <= 0f)
+                return 1f;
+            return Mathf.Max(0f, speed) / (clipSpeed * bodyScale);
+        }
+
+        // The clips are played as loops whatever their import settings say. A clip imported as a
+        // loop wraps by itself; SetTime here would hold its pose for a frame at every wrap.
         private void Loop()
         {
             for (int i = 0; i < clips.Length; i++)
             {
-                if (clips[i] == null || clips[i].length <= 0f)
+                if (clips[i] == null || clips[i].length <= 0f || clips[i].isLooping)
                     continue;
                 double time = players[i].GetTime();
                 if (time >= clips[i].length)

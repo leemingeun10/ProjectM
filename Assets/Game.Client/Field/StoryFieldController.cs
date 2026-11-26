@@ -31,6 +31,12 @@ namespace Game.Client.Field
         [SerializeField] private AnimationClip breathingIdleClip;
         [SerializeField] private AnimationClip walkClip;
         [SerializeField] private AnimationClip jogClip;
+        // Walking.fbx: Unity reports an average root speed of 1.047 units/s, but the planted foot
+        // stood still only at 0.91 (measured in Play on the 1-3장 protagonist, 2026-11-27): the
+        // stride on the retargeted legs is shorter than the hips' travel says.
+        [Tooltip("The walk's and the jog's own speed: humanoid units per second at rate 1 at which a planted foot stays put. They are played faster or slower to match the move speed.")]
+        [SerializeField] private float walkClipSpeed = 0.91f;
+        [SerializeField] private float jogClipSpeed;
         [Header("Stage targets")]
         [SerializeField] private GameObject roninPrefab;
         [SerializeField] private GameObject blackSwordsmanPrefab;

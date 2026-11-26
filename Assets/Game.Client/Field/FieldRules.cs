@@ -248,6 +248,22 @@ namespace Game.Client.Field
             return found ? height : nearestHeight;
         }
 
+        // What a foot stands on: the floor's height, or on a flight of steps the top of the step
+        // under it (HeightAt there is the slope the body moves along).
+        public static float SurfaceAt(FieldMap map, float x, float z)
+        {
+            float height = HeightAt(map, x, z);
+            foreach (FieldZone zone in map.Zones)
+            {
+                foreach (FieldRect r in zone.Rects)
+                {
+                    if (r.Ground == FieldGround.Steps && r.Contains(x, z))
+                        height = Mathf.Max(height, r.StepTopAt(z));
+                }
+            }
+            return height;
+        }
+
         // Mountain maps: the hillside's height at a distance north (z), the height of the path's
         // floor there; it never stands higher than the floor one walks on at the same z, so the
         // ground south of the protagonist never rises into the camera's view of them.

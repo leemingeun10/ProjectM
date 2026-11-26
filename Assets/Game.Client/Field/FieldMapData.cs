@@ -47,6 +47,21 @@ namespace Game.Client.Field
 
         public float HeightAt(float z) => Mathf.Lerp(Y0, Y1, Mathf.InverseLerp(ZMin, ZMax, z));
 
+        // A flight of steps (FieldGround.Steps) is built as blocks about StepRun deep, each top
+        // StepLift above the slope at its middle; one walks on the slope, the feet on the tops.
+        public const float StepRun = 0.34f;
+        public const float StepLift = 0.06f;
+        public int StepCount => Mathf.Max(2, Mathf.RoundToInt(Depth / StepRun));
+
+        // The top of the step over z (clamped to the flight).
+        public float StepTopAt(float z)
+        {
+            int count = StepCount;
+            float run = Depth / count;
+            int i = Mathf.Clamp(Mathf.FloorToInt((z - ZMin) / run), 0, count - 1);
+            return HeightAt(ZMin + (i + 0.5f) * run) + StepLift;
+        }
+
         public Vector2 Clamp(float x, float z) => new Vector2(Mathf.Clamp(x, XMin, XMax), Mathf.Clamp(z, ZMin, ZMax));
     }
 

@@ -110,12 +110,12 @@ namespace Game.Client.Field
         // slope one walks on, with kerbs up both sides.
         private static void Steps(FieldMeshBuilder m, FieldRect r, int seed)
         {
-            int count = Mathf.Max(2, Mathf.RoundToInt(r.Depth / 0.34f));
+            int count = r.StepCount;
             float run = r.Depth / count;
             for (int i = 0; i < count; i++)
             {
                 float z0 = r.ZMin + i * run, z1 = z0 + run;
-                float top = r.HeightAt((z0 + z1) * 0.5f) + 0.06f;
+                float top = r.StepTopAt((z0 + z1) * 0.5f);
                 float bottom = r.Y0 - 0.6f;
                 m.Box(new Vector3(r.Center.x, (top + bottom) * 0.5f, (z0 + z1) * 0.5f), new Vector3(r.Width, top - bottom, run + 0.01f), V(FieldPalette.Paving, seed * 31 + i, 0.07f));
                 m.Box(new Vector3(r.Center.x, top + 0.005f, z0 + 0.05f), new Vector3(r.Width - 0.1f, 0.012f, 0.08f), FieldPalette.PavingDark);
