@@ -64,53 +64,53 @@ MonoBehaviour:
     pitchJitter: 0
     volumeJitter: 0
   - id: sfx.battle.turn_start
-    clip: {fileID: 8300000, guid: 724f219e34d866847980e887d2e44ba7, type: 3}
-    volume: 0.8
-    pitchJitter: 0.04
-    volumeJitter: 0.1
+    clip: {fileID: 0}
+    volume: 1
+    pitchJitter: 0
+    volumeJitter: 0
   - id: sfx.battle.stroke_drawn
     clip: {fileID: 8300000, guid: 45bdc7f87f0e2204c9d02ccbbcb685f0, type: 3}
     volume: 0.7
     pitchJitter: 0.08
     volumeJitter: 0.1
   - id: sfx.battle.lines_touch
-    clip: {fileID: 8300000, guid: b922fa93a31126441a73784192ff945c, type: 3}
-    volume: 0.75
-    pitchJitter: 0.06
-    volumeJitter: 0.1
+    clip: {fileID: 0}
+    volume: 1
+    pitchJitter: 0
+    volumeJitter: 0
   - id: sfx.battle.hit_slash
-    clip: {fileID: 8300000, guid: 43e375d2e537c0d469e79fd28f671f6d, type: 3}
-    volume: 0.9
-    pitchJitter: 0.06
-    volumeJitter: 0.1
+    clip: {fileID: 0}
+    volume: 1
+    pitchJitter: 0
+    volumeJitter: 0
   - id: sfx.battle.hit_thrust
-    clip: {fileID: 8300000, guid: 3ea5d93293a87e34c95b1b1618874ab1, type: 3}
-    volume: 0.9
-    pitchJitter: 0.06
-    volumeJitter: 0.1
+    clip: {fileID: 0}
+    volume: 1
+    pitchJitter: 0
+    volumeJitter: 0
   - id: sfx.battle.guard
-    clip: {fileID: 8300000, guid: 65476a142b5f4464aa3ed724165891c3, type: 3}
-    volume: 0.85
-    pitchJitter: 0.05
-    volumeJitter: 0.1
+    clip: {fileID: 0}
+    volume: 1
+    pitchJitter: 0
+    volumeJitter: 0
   - id: sfx.battle.counter
-    clip: {fileID: 8300000, guid: 27bf8718060e36d429c58ae2707083c9, type: 3}
-    volume: 0.9
-    pitchJitter: 0.04
-    volumeJitter: 0.1
+    clip: {fileID: 0}
+    volume: 1
+    pitchJitter: 0
+    volumeJitter: 0
   - id: sfx.battle.verdict
     clip: {fileID: 8300000, guid: f25f7eb0611526147ae194d6c9236813, type: 3}
     volume: 0.85
     pitchJitter: 0.03
     volumeJitter: 0.1
   - id: sfx.battle.win
-    clip: {fileID: 8300000, guid: 3712f04b21b561a498a0aa11c64ba8f9, type: 3}
-    volume: 0.85
+    clip: {fileID: 0}
+    volume: 1
     pitchJitter: 0
     volumeJitter: 0
   - id: sfx.battle.lose
-    clip: {fileID: 8300000, guid: d3cb9375e04e1f2419db0d3f67fca79a, type: 3}
-    volume: 0.85
+    clip: {fileID: 0}
+    volume: 1
     pitchJitter: 0
     volumeJitter: 0
   - id: sfx.workshop.drawing
@@ -164,8 +164,8 @@ MonoBehaviour:
     pitchJitter: 0.08
     volumeJitter: 0.1
   - id: sfx.field.marker_near
-    clip: {fileID: 8300000, guid: b9a2a86331c3ed94c9961951e766e3b9, type: 3}
-    volume: 0.6
+    clip: {fileID: 0}
+    volume: 1
     pitchJitter: 0
     volumeJitter: 0
   - id: sfx.field.stage_start
@@ -174,8 +174,8 @@ MonoBehaviour:
     pitchJitter: 0
     volumeJitter: 0
   - id: sfx.field.jail_door
-    clip: {fileID: 8300000, guid: c48443a32d293654583ead2fa7c1faf8, type: 3}
-    volume: 0.75
+    clip: {fileID: 0}
+    volume: 1
     pitchJitter: 0
     volumeJitter: 0
   - id: sfx.field.chapter_clear
@@ -184,10 +184,10 @@ MonoBehaviour:
     pitchJitter: 0
     volumeJitter: 0
   - id: ui.button
-    clip: {fileID: 8300000, guid: b1ad25e283a6a0d4ab191d0c9da22dc6, type: 3}
-    volume: 0.45
-    pitchJitter: 0.06
-    volumeJitter: 0.1
+    clip: {fileID: 0}
+    volume: 1
+    pitchJitter: 0
+    volumeJitter: 0
   - id: ui.tab
     clip: {fileID: 0}
     volume: 1
@@ -204,10 +204,10 @@ MonoBehaviour:
     pitchJitter: 0
     volumeJitter: 0
   - id: ui.locked
-    clip: {fileID: 8300000, guid: 421aad0974e6f894e815881f484d5b9d, type: 3}
-    volume: 0.45
-    pitchJitter: 0.04
-    volumeJitter: 0.1
+    clip: {fileID: 0}
+    volume: 1
+    pitchJitter: 0
+    volumeJitter: 0
   - id: sfx.pvp.searching
     clip: {fileID: 8300000, guid: 5c88257ec5d9b3647b90fa01a29fa319, type: 3}
     volume: 0.5
@@ -229,10 +229,10 @@ MonoBehaviour:
     pitchJitter: 0
     volumeJitter: 0
   - id: cue.sword_drop
-    clip: {fileID: 8300000, guid: 36050499b04e2f64e8f0361fa6ae3b92, type: 3}
-    volume: 0.75
-    pitchJitter: 0.04
-    volumeJitter: 0.1
+    clip: {fileID: 0}
+    volume: 1
+    pitchJitter: 0
+    volumeJitter: 0
   - id: cue.clap
     clip: {fileID: 8300000, guid: 504713da42eea1b4faf14a3be186b149, type: 3}
     volume: 0.7
@@ -249,8 +249,8 @@ MonoBehaviour:
     pitchJitter: 0
     volumeJitter: 0
   - id: cue.coin
-    clip: {fileID: 8300000, guid: 0a929e21b6dca22469fcff0119459b54, type: 3}
-    volume: 0.65
+    clip: {fileID: 0}
+    volume: 1
     pitchJitter: 0
     volumeJitter: 0
   - id: cue.window_shut

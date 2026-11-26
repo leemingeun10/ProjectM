@@ -23,18 +23,22 @@ Unity AI 생성기의 모델 목록을 조회만 했다. 창을 열어 Generate�
 - 음악은 90초·60초 목표라 Lyria 3 Pro가 맞다. Lyria 3 Clip을 쓰면 30초 반복이 된다.
 - 음성(ElevenLabs Multilingual V2)은 이번 목록에 쓰지 않는다. 대사에는 목소리를 넣지 않는다.
 
-## 소리 방향 (2026-11-27 갱신)
+## 소리 방향 (2026-11-27 2차: 쇳소리 금지)
 
-- 전투: 진검(강철 칼날)으로 서로 싸우는 소리. 베기는 공기를 가르고 베어 들어가고, 찌르기는 짧고 날카롭게, 막기는 칼날끼리 정면으로 부딪혀 울리고, 카운터는 막아 흘린 뒤 되받아 베는 두 박자, 두 선이 닿음은 칼날이 스치며 긁히는 소리. 턴 시작은 칼을 고쳐 쥐는 소리와 낮은 북 한 번, 판정 글자는 도장, 승리·패배는 칼을 칼집에 넣는 소리에 징(승리는 밝게, 패배는 낮게).
-- UI: 자주 들으니 작고 짧게. 버튼은 칼집과 코등이가 딸깍 맞물리는 소리, 탭은 칼을 반쯤 뽑았다 넣는 소리, 팝업은 한지 펼치는 소리, 붓 획 전환은 칼을 크게 휘두르는 바람 소리, 잠긴 버튼은 칼집이 걸려 안 빠지는 둔한 소리.
-- 그 밖(무공 제작의 붓, 단련, 발소리, 환경음, 컷)은 아래의 국악기·먹·종이·자연 질감 방향을 따른다.
-- 공통: 실제 칼과 자연의 소리만. 전자음과 SF풍 금속 소리 금지. 휴대폰 스피커를 생각해 중음역 중심. 칼날이 울리는 고음은 짧게 끊는다.
+들어 본 의견: 칼소리가 귀에 날카롭다. 쇳소리 계열을 모두 없앤다.
+
+- 전투: 목검이나 나무 봉으로 겨루는 소리. 베기는 휘둘러 맞는 소리, 찌르기는 짧게 찌르는 소리, 막기는 정면으로 맞부딪히는 단단한 나무 소리, 카운터는 막고 되받아치는 두 번, 두 선이 닿음은 나무끼리 스치는 소리. 획이 그려짐은 굵은 붓이 한지를 한 번에 긋는 소리. 턴 시작은 낮은 북 한 번, 승리는 밝은 북 두 번, 패배는 낮고 긴 북 한 번. 판정 글자는 나무 도장(그대로).
+- 그리기(무공 제작): 가는 붓과 한지. 그리는 동안은 조용히 계속되는 붓 소리(손을 떼면 바로 끊겨도 어색하지 않게), 획 완성은 붓을 떼는 소리, 턴 삭제는 한지를 가볍게 구기는 소리, 저장은 나무 도장.
+- 상호작용(UI): 칼을 나무 칼집에 끝까지 넣을 때의 부드럽고 낮은 "딸깍" 하나를 버튼·탭·붓 획 전환(로딩 전환)이 함께 쓴다. 잠긴 버튼은 같은 칼집이 걸려 더 들어가지 않는 둔한 소리. 팝업은 한지 펼침(그대로). 효과음보다 작게, 고음을 깎아 날카롭지 않게.
+- 음악과 의식음: 북, 목탁 같은 나무·가죽 소리. 징, 종, 심벌 금지.
+- 쇳소리 금지: 칼날 부딪힘, 칼날 울림, 칼 휘두르는 쇳소리, 징, 종, 금속 물건. 대본 지문이 금속 물건 자체를 가리키는 컷 소리(종, 동전, 바닥에 떨어지는 검)는 나무로 흉내 내지 않고 칸을 비운다. 목록은 코드의 `SoundMetalAudit`에 있고, 테스트가 사운드뱅크에 그 파일이 남지 않았는지 본다.
+- 공통: 전자음 금지. 휴대폰 스피커를 생각해 중음역 중심.
 
 ## 공통 방향 (모든 문구 끝에 붙인다)
 
-> 전투·UI: Real steel swords only, no electronic, synth or sci-fi metal sounds. Mid-range, dry, close; any blade ring is cut short, never shrill.
+> 효과음: Wood, leather, brush and paper only; no metal, no blade ring, no gong or bell, no electronic sounds. Mid-range, dry, close.
 >
-> 그 밖: Korean traditional instruments and textures only (daegeum, haegeum, gayageum, buk, janggu, jing; ink, hanji paper, wood, nature). No electronic sounds, no synths, no metallic sci-fi sounds. Mid-range focused so it reads on a phone speaker. Dry, close, natural room.
+> 음악: Korean traditional instruments only (daegeum, gayageum, soft strings, buk). No gong, cymbal, bell or other metal percussion, no electronic sounds, no vocals.
 
 음악 문구에는 다음을 붙인다: `No vocals. Seamless loop.` 실제 곡이나 작곡가 이름은 넣지 않는다.
 
