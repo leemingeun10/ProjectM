@@ -1,0 +1,15 @@
+{
+    "asset": "c23a7321229f34d4bafcc7b72a9798f3",
+    "fileName": "01a2197f-1bf7-75b0-aee7-b3ffdecfaca7.wav",
+    "prompt": "Three separate sounds with 0.6 seconds of silence between each: 1) a paper and wood lattice window sliding shut quietly, 2) a large temple bell struck once far away, long low decay, 3) a small child's quick footsteps running away over stone. Real acoustic sounds, no electronic sounds. Mid-range, dry, close.",
+    "negativePrompt": "",
+    "model": "elevenlabs-sound-effects-v3",
+    "modelName": "ElevenLabs Sound Effects V3",
+    "customSeed": -1,
+    "w3CTraceId": "",
+    "feedback": 0,
+    "duration": 9.0,
+    "autoTrim": false,
+    "hasReference": false,
+    "voice": ""
+}

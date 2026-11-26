@@ -29,15 +29,39 @@ namespace Game.Editor.Sound
             return SoundSlicing.Analyze(mono, clip.frequency);
         }
 
-        public static string Process(SoundGenerationPlan.Take take, AudioClip source)
+        // guessed: the IDs filled by a guess (the take had more or fewer pieces than asked for),
+        // for the 다시 만들기 marks. empty: IDs left without a clip.
+        public static string Process(SoundGenerationPlan.Take take, AudioClip source, List<string> guessed, List<string> empty)
         {
-            var report = new StringBuilder($"take {take.Number}: ");
+            var report = new StringBuilder($"take {take.Number} ({source.name}): ");
             float[] mono = Samples(source);
             int rate = source.frequency;
             SoundSlicing.Analysis whole = SoundSlicing.Analyze(mono, rate);
             report.Append($"{whole}; ");
             List<(int start, int end)> parts = SoundSlicing.Segments(mono, rate);
-            report.Append($"{parts.Count} pieces (asked {take.Expected}); ");
+            report.Append($"{parts.Count} pieces (asked {take.Expected})");
+            // Which stretch is which asked-for sound.
+            var bySound = new Dictionary<int, (int start, int end)>();
+            bool guess = parts.Count != take.Expected;
+            if (parts.Count >= take.Expected)
+            {
+                List<(int start, int end)> groups = SoundSlicing.Group(parts, take.Expected);
+                for (int i = 0; i < groups.Count; i++)
+                    bySound[i] = groups[i];
+                if (guess)
+                    report.Append(" -> grouped at the widest gaps");
+            }
+            else
+            {
+                int[] slots = SoundSlicing.Slots(parts, mono.Length, take.Expected);
+                for (int i = 0; i < parts.Count; i++)
+                {
+                    if (slots[i] >= 0)
+                        bySound[slots[i]] = parts[i];
+                }
+                report.Append($" -> placed by position as sounds [{string.Join(",", slots)}]");
+            }
+            report.Append("; ");
 
             var bank = AssetDatabase.LoadAssetAtPath<SoundBank>(BankPath);
             foreach (SoundGenerationPlan.Piece piece in take.Pieces)
@@ -45,11 +69,16 @@ namespace Game.Editor.Sound
                 float[] samples;
                 if (piece.Index < 0)
                     samples = take.Loop ? (float[])mono.Clone() : SoundSlicing.Trim(mono, rate);
-                else if (piece.Index < parts.Count)
-                    samples = SoundSlicing.Slice(mono, parts[piece.Index].start, parts[piece.Index].end);
+                else if (bySound.TryGetValue(piece.Index, out (int start, int end) span))
+                {
+                    samples = SoundSlicing.Slice(mono, span.start, span.end);
+                    if (guess)
+                        guessed.AddRange(piece.Ids);
+                }
                 else
                 {
-                    report.Append($"[piece {piece.Index} missing: {string.Join(",", piece.Ids)} left empty] ");
+                    report.Append($"[sound {piece.Index + 1} not found: {string.Join(",", piece.Ids)} left empty] ");
+                    empty.AddRange(piece.Ids);
                     continue;
                 }
                 samples = SoundSlicing.Level(samples, TargetRms);

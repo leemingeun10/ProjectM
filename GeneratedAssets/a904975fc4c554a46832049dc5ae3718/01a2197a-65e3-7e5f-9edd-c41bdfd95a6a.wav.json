@@ -1,0 +1,15 @@
+{
+    "asset": "a904975fc4c554a46832049dc5ae3718",
+    "fileName": "01a2197a-65e3-7e5f-9edd-c41bdfd95a6a.wav",
+    "prompt": "Five separate sword sounds, 0.6 s of silence between each: 1) a steel blade slicing through the air and cutting into cloth, 2) a short sharp sword thrust piercing in, 3) two steel blades clashing head-on with a short ring, 4) a parry that deflects a blade then a quick return slash, two beats, 5) one steel blade grazing and scraping along another. Real steel swords, no electronic or sci-fi sounds. Mid-range, dry; blade ring cut short.",
+    "negativePrompt": "",
+    "model": "elevenlabs-sound-effects-v3",
+    "modelName": "ElevenLabs Sound Effects V3",
+    "customSeed": -1,
+    "w3CTraceId": "",
+    "feedback": 0,
+    "duration": 10.0,
+    "autoTrim": false,
+    "hasReference": false,
+    "voice": ""
+}

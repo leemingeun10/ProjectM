@@ -1,0 +1,15 @@
+{
+    "asset": "565e8908ee1b0b64ab63860c5662a5a4",
+    "fileName": "01a2197c-60ee-7b3a-83e3-8df9fce4fb32.wav",
+    "prompt": "A continuous soft ink brush moving on hanji paper, a steady faint scratch with no rhythm, seamless loop. Real acoustic sounds, no electronic sounds. Mid-range, dry, close.",
+    "negativePrompt": "",
+    "model": "elevenlabs-sound-effects-v3",
+    "modelName": "ElevenLabs Sound Effects V3",
+    "customSeed": -1,
+    "w3CTraceId": "",
+    "feedback": 0,
+    "duration": 3.0,
+    "autoTrim": false,
+    "hasReference": false,
+    "voice": ""
+}

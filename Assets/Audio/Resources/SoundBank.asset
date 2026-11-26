@@ -16,162 +16,270 @@ MonoBehaviour:
   - id: bgm.lobby
     clip: {fileID: 0}
     volume: 1
+    pitchJitter: 0
+    volumeJitter: 0
   - id: bgm.field.ch1
     clip: {fileID: 0}
     volume: 1
+    pitchJitter: 0
+    volumeJitter: 0
   - id: bgm.field.ch2
     clip: {fileID: 0}
     volume: 1
+    pitchJitter: 0
+    volumeJitter: 0
   - id: bgm.field.ch3
     clip: {fileID: 0}
     volume: 1
+    pitchJitter: 0
+    volumeJitter: 0
   - id: bgm.battle
     clip: {fileID: 0}
     volume: 1
+    pitchJitter: 0
+    volumeJitter: 0
   - id: bgm.battle.boss
     clip: {fileID: 0}
     volume: 1
+    pitchJitter: 0
+    volumeJitter: 0
   - id: amb.ch1.river
-    clip: {fileID: 0}
-    volume: 1
+    clip: {fileID: 8300000, guid: 431cca908a852f24db021cd462d92edc, type: 3}
+    volume: 0.35
+    pitchJitter: 0
+    volumeJitter: 0
   - id: amb.ch2.wind
-    clip: {fileID: 0}
-    volume: 1
+    clip: {fileID: 8300000, guid: 369b1d309eaf0cb438103d24d1d7de0d, type: 3}
+    volume: 0.35
+    pitchJitter: 0
+    volumeJitter: 0
   - id: amb.ch3.mountain
-    clip: {fileID: 0}
-    volume: 1
+    clip: {fileID: 8300000, guid: 2061aca1200ec934189a61d660a44b7b, type: 3}
+    volume: 0.35
+    pitchJitter: 0
+    volumeJitter: 0
   - id: amb.jail
-    clip: {fileID: 0}
-    volume: 1
+    clip: {fileID: 8300000, guid: c6a0122b878928543ae6c086616d1d54, type: 3}
+    volume: 0.35
+    pitchJitter: 0
+    volumeJitter: 0
   - id: sfx.battle.turn_start
-    clip: {fileID: 0}
-    volume: 1
+    clip: {fileID: 8300000, guid: 724f219e34d866847980e887d2e44ba7, type: 3}
+    volume: 0.8
+    pitchJitter: 0.04
+    volumeJitter: 0.1
   - id: sfx.battle.stroke_drawn
-    clip: {fileID: 0}
-    volume: 1
+    clip: {fileID: 8300000, guid: 45bdc7f87f0e2204c9d02ccbbcb685f0, type: 3}
+    volume: 0.7
+    pitchJitter: 0.08
+    volumeJitter: 0.1
   - id: sfx.battle.lines_touch
-    clip: {fileID: 0}
-    volume: 1
+    clip: {fileID: 8300000, guid: b922fa93a31126441a73784192ff945c, type: 3}
+    volume: 0.75
+    pitchJitter: 0.06
+    volumeJitter: 0.1
   - id: sfx.battle.hit_slash
-    clip: {fileID: 0}
-    volume: 1
+    clip: {fileID: 8300000, guid: 43e375d2e537c0d469e79fd28f671f6d, type: 3}
+    volume: 0.9
+    pitchJitter: 0.06
+    volumeJitter: 0.1
   - id: sfx.battle.hit_thrust
-    clip: {fileID: 0}
-    volume: 1
+    clip: {fileID: 8300000, guid: 3ea5d93293a87e34c95b1b1618874ab1, type: 3}
+    volume: 0.9
+    pitchJitter: 0.06
+    volumeJitter: 0.1
   - id: sfx.battle.guard
-    clip: {fileID: 0}
-    volume: 1
+    clip: {fileID: 8300000, guid: 65476a142b5f4464aa3ed724165891c3, type: 3}
+    volume: 0.85
+    pitchJitter: 0.05
+    volumeJitter: 0.1
   - id: sfx.battle.counter
-    clip: {fileID: 0}
-    volume: 1
+    clip: {fileID: 8300000, guid: 27bf8718060e36d429c58ae2707083c9, type: 3}
+    volume: 0.9
+    pitchJitter: 0.04
+    volumeJitter: 0.1
   - id: sfx.battle.verdict
-    clip: {fileID: 0}
-    volume: 1
+    clip: {fileID: 8300000, guid: f25f7eb0611526147ae194d6c9236813, type: 3}
+    volume: 0.85
+    pitchJitter: 0.03
+    volumeJitter: 0.1
   - id: sfx.battle.win
-    clip: {fileID: 0}
-    volume: 1
+    clip: {fileID: 8300000, guid: 3712f04b21b561a498a0aa11c64ba8f9, type: 3}
+    volume: 0.85
+    pitchJitter: 0
+    volumeJitter: 0
   - id: sfx.battle.lose
-    clip: {fileID: 0}
-    volume: 1
+    clip: {fileID: 8300000, guid: d3cb9375e04e1f2419db0d3f67fca79a, type: 3}
+    volume: 0.85
+    pitchJitter: 0
+    volumeJitter: 0
   - id: sfx.workshop.drawing
-    clip: {fileID: 0}
-    volume: 1
+    clip: {fileID: 8300000, guid: 4bdff05c184baff438a57200fc79b7c4, type: 3}
+    volume: 0.5
+    pitchJitter: 0
+    volumeJitter: 0
   - id: sfx.workshop.stroke_done
-    clip: {fileID: 0}
-    volume: 1
+    clip: {fileID: 8300000, guid: 2f7fa4987b4c11c40b7b0cf5885a20ac, type: 3}
+    volume: 0.7
+    pitchJitter: 0.05
+    volumeJitter: 0.1
   - id: sfx.workshop.turn_delete
-    clip: {fileID: 0}
-    volume: 1
+    clip: {fileID: 8300000, guid: b7d8ad3d69edb0b4a943c0a26957e8b9, type: 3}
+    volume: 0.7
+    pitchJitter: 0.05
+    volumeJitter: 0.1
   - id: sfx.workshop.save
-    clip: {fileID: 0}
-    volume: 1
+    clip: {fileID: 8300000, guid: 1842e5960e3a78e41a3252da79d03a0f, type: 3}
+    volume: 0.8
+    pitchJitter: 0
+    volumeJitter: 0
   - id: sfx.cultivation.internal
-    clip: {fileID: 0}
-    volume: 1
+    clip: {fileID: 8300000, guid: 811af960d3665f44699fc803a7d15131, type: 3}
+    volume: 0.75
+    pitchJitter: 0
+    volumeJitter: 0
   - id: sfx.cultivation.external
     clip: {fileID: 0}
     volume: 1
+    pitchJitter: 0
+    volumeJitter: 0
   - id: sfx.cultivation.stat_up
     clip: {fileID: 0}
     volume: 1
+    pitchJitter: 0
+    volumeJitter: 0
   - id: sfx.field.step.earth
-    clip: {fileID: 0}
-    volume: 1
+    clip: {fileID: 8300000, guid: 5247799a2d4d6d64cb9f64e3f8e93660, type: 3}
+    volume: 0.55
+    pitchJitter: 0.08
+    volumeJitter: 0.1
   - id: sfx.field.step.stone
-    clip: {fileID: 0}
-    volume: 1
+    clip: {fileID: 8300000, guid: ae797f70c813b7543a17c727faa53f73, type: 3}
+    volume: 0.55
+    pitchJitter: 0.08
+    volumeJitter: 0.1
   - id: sfx.field.step.wood
-    clip: {fileID: 0}
-    volume: 1
+    clip: {fileID: 8300000, guid: cf07b2fb574fbf24b9b0908f3d84fb1e, type: 3}
+    volume: 0.55
+    pitchJitter: 0.08
+    volumeJitter: 0.1
   - id: sfx.field.marker_near
-    clip: {fileID: 0}
-    volume: 1
+    clip: {fileID: 8300000, guid: b9a2a86331c3ed94c9961951e766e3b9, type: 3}
+    volume: 0.6
+    pitchJitter: 0
+    volumeJitter: 0
   - id: sfx.field.stage_start
     clip: {fileID: 0}
     volume: 1
+    pitchJitter: 0
+    volumeJitter: 0
   - id: sfx.field.jail_door
-    clip: {fileID: 0}
-    volume: 1
+    clip: {fileID: 8300000, guid: c48443a32d293654583ead2fa7c1faf8, type: 3}
+    volume: 0.75
+    pitchJitter: 0
+    volumeJitter: 0
   - id: sfx.field.chapter_clear
     clip: {fileID: 0}
     volume: 1
+    pitchJitter: 0
+    volumeJitter: 0
   - id: ui.button
-    clip: {fileID: 0}
-    volume: 1
+    clip: {fileID: 8300000, guid: b1ad25e283a6a0d4ab191d0c9da22dc6, type: 3}
+    volume: 0.45
+    pitchJitter: 0.06
+    volumeJitter: 0.1
   - id: ui.tab
     clip: {fileID: 0}
     volume: 1
+    pitchJitter: 0
+    volumeJitter: 0
   - id: ui.popup
-    clip: {fileID: 0}
-    volume: 1
+    clip: {fileID: 8300000, guid: a5f93443288745449b43ea5550c0ca41, type: 3}
+    volume: 0.45
+    pitchJitter: 0.08
+    volumeJitter: 0.1
   - id: ui.brush_wipe
     clip: {fileID: 0}
     volume: 1
+    pitchJitter: 0
+    volumeJitter: 0
   - id: ui.locked
-    clip: {fileID: 0}
-    volume: 1
+    clip: {fileID: 8300000, guid: 421aad0974e6f894e815881f484d5b9d, type: 3}
+    volume: 0.45
+    pitchJitter: 0.04
+    volumeJitter: 0.1
   - id: sfx.pvp.searching
-    clip: {fileID: 0}
-    volume: 1
+    clip: {fileID: 8300000, guid: 5c88257ec5d9b3647b90fa01a29fa319, type: 3}
+    volume: 0.5
+    pitchJitter: 0
+    volumeJitter: 0
   - id: sfx.pvp.matched
     clip: {fileID: 0}
     volume: 1
+    pitchJitter: 0
+    volumeJitter: 0
   - id: cue.snow_steps
-    clip: {fileID: 0}
-    volume: 1
+    clip: {fileID: 8300000, guid: 68ad32e5c40f38e49aab4110e8f8e575, type: 3}
+    volume: 0.7
+    pitchJitter: 0
+    volumeJitter: 0
   - id: cue.cough
-    clip: {fileID: 0}
-    volume: 1
+    clip: {fileID: 8300000, guid: 673f74be1a5b5204699e7d1504794afa, type: 3}
+    volume: 0.7
+    pitchJitter: 0
+    volumeJitter: 0
   - id: cue.sword_drop
-    clip: {fileID: 0}
-    volume: 1
+    clip: {fileID: 8300000, guid: 36050499b04e2f64e8f0361fa6ae3b92, type: 3}
+    volume: 0.75
+    pitchJitter: 0.04
+    volumeJitter: 0.1
   - id: cue.clap
-    clip: {fileID: 0}
-    volume: 1
+    clip: {fileID: 8300000, guid: 504713da42eea1b4faf14a3be186b149, type: 3}
+    volume: 0.7
+    pitchJitter: 0.04
+    volumeJitter: 0.1
   - id: cue.dull_thud
-    clip: {fileID: 0}
-    volume: 1
+    clip: {fileID: 8300000, guid: 0aaee7d3c19be2a45aa9ce6850e37819, type: 3}
+    volume: 0.75
+    pitchJitter: 0
+    volumeJitter: 0
   - id: cue.whistle
-    clip: {fileID: 0}
-    volume: 1
+    clip: {fileID: 8300000, guid: 3b908b0630419214b95bba997540832f, type: 3}
+    volume: 0.65
+    pitchJitter: 0
+    volumeJitter: 0
   - id: cue.coin
-    clip: {fileID: 0}
-    volume: 1
+    clip: {fileID: 8300000, guid: 0a929e21b6dca22469fcff0119459b54, type: 3}
+    volume: 0.65
+    pitchJitter: 0
+    volumeJitter: 0
   - id: cue.window_shut
-    clip: {fileID: 0}
-    volume: 1
+    clip: {fileID: 8300000, guid: a140fa02663e26e489c07b962a095ba6, type: 3}
+    volume: 0.6
+    pitchJitter: 0
+    volumeJitter: 0
   - id: cue.water_drip
-    clip: {fileID: 0}
-    volume: 1
+    clip: {fileID: 8300000, guid: c6a0122b878928543ae6c086616d1d54, type: 3}
+    volume: 0.35
+    pitchJitter: 0
+    volumeJitter: 0
   - id: cue.bell
     clip: {fileID: 0}
     volume: 1
+    pitchJitter: 0
+    volumeJitter: 0
   - id: cue.paper_rustle
-    clip: {fileID: 0}
-    volume: 1
+    clip: {fileID: 8300000, guid: a5f93443288745449b43ea5550c0ca41, type: 3}
+    volume: 0.45
+    pitchJitter: 0.08
+    volumeJitter: 0.1
   - id: cue.running_steps
-    clip: {fileID: 0}
-    volume: 1
+    clip: {fileID: 8300000, guid: be70cb908b699f047b0f8f1a489a93b2, type: 3}
+    volume: 0.65
+    pitchJitter: 0
+    volumeJitter: 0
   - id: cue.limping_steps
-    clip: {fileID: 0}
-    volume: 1
+    clip: {fileID: 8300000, guid: c744c2d9c929024468735557409d1bf1, type: 3}
+    volume: 0.65
+    pitchJitter: 0
+    volumeJitter: 0

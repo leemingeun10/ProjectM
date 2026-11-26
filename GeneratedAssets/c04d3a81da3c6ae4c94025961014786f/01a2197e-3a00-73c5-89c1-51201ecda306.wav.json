@@ -1,0 +1,15 @@
+{
+    "asset": "c04d3a81da3c6ae4c94025961014786f",
+    "fileName": "01a2197e-3a00-73c5-89c1-51201ecda306.wav",
+    "prompt": "High mountain wind through a pine forest, soft needle rustle, distant birds, thin clean air, seamless loop. Real acoustic sounds, no electronic sounds. Mid-range, dry, close.",
+    "negativePrompt": "",
+    "model": "elevenlabs-sound-effects-v3",
+    "modelName": "ElevenLabs Sound Effects V3",
+    "customSeed": -1,
+    "w3CTraceId": "",
+    "feedback": 0,
+    "duration": 10.0,
+    "autoTrim": false,
+    "hasReference": false,
+    "voice": ""
+}

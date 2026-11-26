@@ -1,0 +1,15 @@
+{
+    "asset": "87cb66467e6b6f646890444626659c5d",
+    "fileName": "01a2197c-2af9-73a7-8e41-101a3c305ce8.wav",
+    "prompt": "Four separate sounds with 0.6 seconds of silence between each: 1) a soft gayageum harmonic, 2) a single janggu stroke then a quick brush sweep, 3) a heavy wooden door with iron bars dragged open over stone, 4) a short resolved phrase of daegeum and gayageum ending on a soft gong. Real acoustic sounds, no electronic sounds. Mid-range, dry, close.",
+    "negativePrompt": "",
+    "model": "elevenlabs-sound-effects-v3",
+    "modelName": "ElevenLabs Sound Effects V3",
+    "customSeed": -1,
+    "w3CTraceId": "",
+    "feedback": 0,
+    "duration": 10.0,
+    "autoTrim": false,
+    "hasReference": false,
+    "voice": ""
+}

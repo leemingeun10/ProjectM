@@ -1,0 +1,15 @@
+{
+    "asset": "4b23b0b464133754f8e1f7f0e4bc29a6",
+    "fileName": "01a2197b-80ed-72f5-97ac-bb96ab5e701d.wav",
+    "prompt": "Two separate sounds with one second of silence between: 1) a sword slid firmly into its wooden scabbard, then a bright gong ring, triumphant, 2) a sword slid slowly into its scabbard, then a low dark gong, defeated. Real steel swords, no electronic or sci-fi sounds. Mid-range, dry; blade ring cut short.",
+    "negativePrompt": "",
+    "model": "elevenlabs-sound-effects-v3",
+    "modelName": "ElevenLabs Sound Effects V3",
+    "customSeed": -1,
+    "w3CTraceId": "",
+    "feedback": 0,
+    "duration": 8.0,
+    "autoTrim": false,
+    "hasReference": false,
+    "voice": ""
+}

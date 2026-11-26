@@ -1,0 +1,15 @@
+{
+    "asset": "113153f45ef309f48b5d7a72c1c17c6d",
+    "fileName": "01a2197d-0994-76b0-a501-fa91554a9f87.wav",
+    "prompt": "A slow patient janggu pulse under a soft haegeum drone, waiting, seamless loop. Real acoustic sounds, no electronic sounds. Mid-range, dry, close.",
+    "negativePrompt": "",
+    "model": "elevenlabs-sound-effects-v3",
+    "modelName": "ElevenLabs Sound Effects V3",
+    "customSeed": -1,
+    "w3CTraceId": "",
+    "feedback": 0,
+    "duration": 4.0,
+    "autoTrim": false,
+    "hasReference": false,
+    "voice": ""
+}

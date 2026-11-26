@@ -1,0 +1,15 @@
+{
+    "asset": "55e2e74e026a59f4b9c1c4d8a947f565",
+    "fileName": "01a2197e-812d-7709-aa93-b650e49f8b5c.wav",
+    "prompt": "An underground stone cell, damp silence, slow water drops echoing, a faint draft, seamless loop. Real acoustic sounds, no electronic sounds. Mid-range, dry, close.",
+    "negativePrompt": "",
+    "model": "elevenlabs-sound-effects-v3",
+    "modelName": "ElevenLabs Sound Effects V3",
+    "customSeed": -1,
+    "w3CTraceId": "",
+    "feedback": 0,
+    "duration": 10.0,
+    "autoTrim": false,
+    "hasReference": false,
+    "voice": ""
+}

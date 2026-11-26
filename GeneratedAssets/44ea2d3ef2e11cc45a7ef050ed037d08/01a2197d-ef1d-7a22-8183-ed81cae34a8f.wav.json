@@ -1,0 +1,15 @@
+{
+    "asset": "44ea2d3ef2e11cc45a7ef050ed037d08",
+    "fileName": "01a2197d-ef1d-7a22-8183-ed81cae34a8f.wav",
+    "prompt": "Wind moving through a narrow rocky valley, low hollow gusts, an occasional loose pebble, cold and empty, seamless loop. Real acoustic sounds, no electronic sounds. Mid-range, dry, close.",
+    "negativePrompt": "",
+    "model": "elevenlabs-sound-effects-v3",
+    "modelName": "ElevenLabs Sound Effects V3",
+    "customSeed": -1,
+    "w3CTraceId": "",
+    "feedback": 0,
+    "duration": 10.0,
+    "autoTrim": false,
+    "hasReference": false,
+    "voice": ""
+}

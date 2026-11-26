@@ -1,0 +1,15 @@
+{
+    "asset": "7b338f5e031c69b4db5eb2b85efd52ec",
+    "fileName": "01a2197c-c297-7b29-bc56-b1490b37479d.wav",
+    "prompt": "Three separate sounds with 0.6 seconds of silence between each: 1) deep calm meditative breathing with a low sustained daegeum tone swelling, 2) three solid strikes on a wooden training dummy, 3) a bright gayageum glissando ending on a soft gong shimmer. Real acoustic sounds, no electronic sounds. Mid-range, dry, close.",
+    "negativePrompt": "",
+    "model": "elevenlabs-sound-effects-v3",
+    "modelName": "ElevenLabs Sound Effects V3",
+    "customSeed": -1,
+    "w3CTraceId": "",
+    "feedback": 0,
+    "duration": 10.0,
+    "autoTrim": false,
+    "hasReference": false,
+    "voice": ""
+}

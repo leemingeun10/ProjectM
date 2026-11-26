@@ -1,0 +1,15 @@
+{
+    "asset": "35a4c67f7d7913a48bcd49ebda790d98",
+    "fileName": "01a2197e-e850-7c08-9f50-80a928d95d73.wav",
+    "prompt": "Four separate sounds with 0.6 seconds of silence between each: 1) one person slowly clapping a few times outdoors, 2) a dull heavy blow of a wooden club, muffled, 3) a short two-note whistle across water, 4) one old brass coin landing and rolling on wooden planks. Real acoustic sounds, no electronic sounds. Mid-range, dry, close.",
+    "negativePrompt": "",
+    "model": "elevenlabs-sound-effects-v3",
+    "modelName": "ElevenLabs Sound Effects V3",
+    "customSeed": -1,
+    "w3CTraceId": "",
+    "feedback": 0,
+    "duration": 8.0,
+    "autoTrim": false,
+    "hasReference": false,
+    "voice": ""
+}

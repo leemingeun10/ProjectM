@@ -13,8 +13,10 @@ namespace Game.Editor.Sound
         public const int Budget = 20;
         public const string GeneratedFolder = "Assets/Audio/Generated";
 
-        public const string Steel = " Real steel swords only, no electronic, synth or sci-fi metal sounds. Mid-range, dry, close; any blade ring is cut short, never shrill.";
-        public const string Natural = " Real acoustic sounds only (Korean traditional instruments, ink, paper, wood, nature), no electronic or synth sounds. Mid-range, dry, close.";
+        // The generator takes prompts of at most 450 characters, so the common endings are short.
+        public const int MaxPrompt = 450;
+        public const string Steel = " Real steel swords, no electronic or sci-fi sounds. Mid-range, dry; blade ring cut short.";
+        public const string Natural = " Real acoustic sounds, no electronic sounds. Mid-range, dry, close.";
 
         public readonly struct Piece
         {
@@ -60,7 +62,7 @@ namespace Game.Editor.Sound
         // UI 0.45 (heard often), ambience 0.35, battle hits 0.9.
         public static readonly Take[] Takes =
         {
-            new Take(1, "Five separate sword combat sounds with 0.6 seconds of silence between each: 1) a steel blade slicing through the air and cutting into cloth, 2) a short sharp sword thrust piercing in, 3) two steel blades clashing head-on with a short ring, 4) a parry that deflects a blade then a quick return slash, two beats, 5) one steel blade grazing and scraping along another." + Steel,
+            new Take(1, "Five separate sword sounds, 0.6 s of silence between each: 1) a steel blade slicing through the air and cutting into cloth, 2) a short sharp sword thrust piercing in, 3) two steel blades clashing head-on with a short ring, 4) a parry that deflects a blade then a quick return slash, two beats, 5) one steel blade grazing and scraping along another." + Steel,
                 10f, false, 5,
                 new Piece(0, 0.9f, 0.06f, SoundIds.BattleHitSlash),
                 new Piece(1, 0.9f, 0.06f, SoundIds.BattleHitThrust),

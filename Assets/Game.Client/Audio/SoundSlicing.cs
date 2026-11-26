@@ -80,7 +80,7 @@ namespace Game.Client.Audio
 
         // The sounding stretches of a take: runs of non-silent windows, joined across gaps
         // shorter than minGap, dropped if shorter than minLength, padded by pad on each side.
-        public static List<(int start, int end)> Segments(float[] samples, int rate, float minGap = 0.2f, float minLength = 0.04f, float pad = 0.01f)
+        public static List<(int start, int end)> Segments(float[] samples, int rate, float minGap = 0.2f, float minLength = 0.04f, float pad = 0.01f, float silenceDb = SilenceDb)
         {
             var found = new List<(int, int)>();
             float[] rms = WindowRms(samples, rate);
@@ -89,7 +89,7 @@ namespace Game.Client.Audio
             int start = -1, lastLoud = -1;
             for (int w = 0; w <= rms.Length; w++)
             {
-                bool loud = w < rms.Length && Db(rms[w]) >= SilenceDb;
+                bool loud = w < rms.Length && Db(rms[w]) >= silenceDb;
                 if (loud)
                 {
                     if (start < 0)
@@ -106,6 +106,49 @@ namespace Game.Client.Audio
                 }
             }
             return found;
+        }
+
+        // A take cut into more stretches than it was asked for (footsteps, claps of one sound):
+        // joined into `count` groups at the count - 1 widest gaps.
+        public static List<(int start, int end)> Group(List<(int start, int end)> parts, int count)
+        {
+            if (count <= 0 || parts.Count <= count)
+                return new List<(int, int)>(parts);
+            var gaps = new List<(int gap, int after)>();
+            for (int i = 0; i + 1 < parts.Count; i++)
+                gaps.Add((parts[i + 1].start - parts[i].end, i));
+            gaps.Sort((x, y) => y.gap.CompareTo(x.gap));
+            var cuts = new List<int>();
+            for (int i = 0; i < count - 1; i++)
+                cuts.Add(gaps[i].after);
+            cuts.Sort();
+            var groups = new List<(int, int)>();
+            int first = 0;
+            foreach (int cut in cuts)
+            {
+                groups.Add((parts[first].start, parts[cut].end));
+                first = cut + 1;
+            }
+            groups.Add((parts[first].start, parts[parts.Count - 1].end));
+            return groups;
+        }
+
+        // A take cut into fewer stretches than asked for: which of the `count` asked-for sounds
+        // each stretch most likely is, from where it lies in the take (the sounds were asked for
+        // in order, evenly spaced). -1 where two stretches would claim the same sound.
+        public static int[] Slots(List<(int start, int end)> parts, int totalSamples, int count)
+        {
+            var slots = new int[parts.Count];
+            var used = new bool[count];
+            float width = totalSamples / (float)count;
+            for (int i = 0; i < parts.Count; i++)
+            {
+                int slot = Mathf.Clamp(Mathf.FloorToInt((parts[i].start + parts[i].end) * 0.5f / width), 0, count - 1);
+                slots[i] = used[slot] ? -1 : slot;
+                if (slot >= 0 && !used[slot])
+                    used[slot] = true;
+            }
+            return slots;
         }
 
         public static float[] Slice(float[] samples, int start, int end)

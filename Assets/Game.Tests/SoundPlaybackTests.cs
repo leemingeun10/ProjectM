@@ -150,6 +150,26 @@ namespace Game.Tests
         }
 
         [Test]
+        public void Group_JoinsOverCutPiecesAtTheWidestGaps()
+        {
+            var parts = new List<(int start, int end)> { (0, 10), (15, 25), (100, 110), (115, 120), (300, 310) };
+            List<(int start, int end)> groups = SoundSlicing.Group(parts, 3);
+            CollectionAssert.AreEqual(new[] { (0, 25), (100, 120), (300, 310) }, groups);
+            Assert.AreEqual(parts.Count, SoundSlicing.Group(parts, 9).Count);
+        }
+
+        [Test]
+        public void Slots_PlaceTooFewPiecesByWhereTheyLie()
+        {
+            // Five sounds asked for over 1000 samples; three found, around sounds 1, 3 and 5.
+            var parts = new List<(int start, int end)> { (20, 120), (450, 520), (850, 950) };
+            CollectionAssert.AreEqual(new[] { 0, 2, 4 }, SoundSlicing.Slots(parts, 1000, 5));
+            // Two pieces in the same slot: the second is not placed.
+            var crowded = new List<(int start, int end)> { (10, 50), (60, 90) };
+            CollectionAssert.AreEqual(new[] { 0, -1 }, SoundSlicing.Slots(crowded, 1000, 5));
+        }
+
+        [Test]
         public void Fade_EndsAtZero()
         {
             var s = new float[1000];

@@ -1,0 +1,15 @@
+{
+    "asset": "ff0cc3eb846970643a9e30ae9c068a2c",
+    "fileName": "01a2197c-8ec1-78c1-9b0b-b8a49984bcc1.wav",
+    "prompt": "Four separate sounds with 0.6 seconds of silence between each: 1) a brush lifting off paper with a light ink flick, 2) a sheet of hanji paper torn once, 3) a wooden seal pressed onto paper then a soft gayageum pluck, 4) two sharp barrel drum hits and a short gong. Real acoustic sounds, no electronic sounds. Mid-range, dry, close.",
+    "negativePrompt": "",
+    "model": "elevenlabs-sound-effects-v3",
+    "modelName": "ElevenLabs Sound Effects V3",
+    "customSeed": -1,
+    "w3CTraceId": "",
+    "feedback": 0,
+    "duration": 7.0,
+    "autoTrim": false,
+    "hasReference": false,
+    "voice": ""
+}
