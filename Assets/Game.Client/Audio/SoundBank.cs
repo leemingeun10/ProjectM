@@ -17,6 +17,15 @@ namespace Game.Client.Audio
             public string id;
             public AudioClip clip;
             [Range(0f, 1f)] public float volume;
+            // Each play varies by up to this much (0.05-0.1 = +-5-10%), so an ID that shares its
+            // clip with another, or one heard often, does not sound like a copy.
+            [Range(0f, 0.2f)] public float pitchJitter;
+            [Range(0f, 0.3f)] public float volumeJitter;
+
+            // r1, r2 in [0, 1) (random numbers): the pitch and the volume of one play.
+            public float PitchFor(float r) => 1f + pitchJitter * (2f * r - 1f);
+
+            public float VolumeFor(float r) => Mathf.Clamp01(volume * (1f - volumeJitter * r));
         }
 
         [SerializeField] private List<Entry> entries = new List<Entry>();
@@ -40,6 +49,18 @@ namespace Game.Client.Audio
                 return true;
             entry = default;
             return false;
+        }
+
+        // Fills (or adds) one slot (the editor's take processor).
+        public void SetSlot(string id, AudioClip clip, float volume, float pitchJitter, float volumeJitter)
+        {
+            var entry = new Entry { id = id, clip = clip, volume = volume, pitchJitter = pitchJitter, volumeJitter = volumeJitter };
+            int at = entries.FindIndex(e => e.id == id);
+            if (at >= 0)
+                entries[at] = entry;
+            else
+                entries.Add(entry);
+            byId = null;
         }
 
         // Adds a slot (empty, full volume) for every catalog ID that has none; keeps the rest.

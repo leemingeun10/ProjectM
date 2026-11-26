@@ -32,20 +32,25 @@ namespace Game.Client.Audio
         public string CurrentAmbience => ambience?.Id;
         public bool IsDucked => ducked;
 
-        public static AudioManager Create()
+        // The clock the repeat gap is measured on (tests set their own).
+        public System.Func<float> Clock = () => Time.unscaledTime;
+        public float MusicDuck => duck;
+
+        // bank: tests pass their own; null = the game's (Resources/SoundBank).
+        public static AudioManager Create(SoundBank bankOverride = null)
         {
             var go = new GameObject("AudioManager");
             if (Application.isPlaying)
                 DontDestroyOnLoad(go);
             var manager = go.AddComponent<AudioManager>();
-            manager.Init();
+            manager.Init(bankOverride);
             return manager;
         }
 
-        private void Init()
+        private void Init(SoundBank bankOverride)
         {
             mixer = Resources.Load<AudioMixer>("GameMixer");
-            bank = Resources.Load<SoundBank>(SoundBank.ResourceName);
+            bank = bankOverride != null ? bankOverride : Resources.Load<SoundBank>(SoundBank.ResourceName);
             musicGroup = Group("Music");
             ambienceGroup = Group("Ambience");
             effectsGroup = Group("Effects");
@@ -107,7 +112,7 @@ namespace Game.Client.Audio
                 return false;
             SoundCatalog.TryGet(id, out SoundDef def);
             int maxVoices = def.MaxVoices > 0 ? def.MaxVoices : 2;
-            float now = Time.unscaledTime;
+            float now = Clock();
             if (lastPlayed.TryGetValue(id, out float last) && now - last < SoundRules.SameSoundGap)
                 return false;
 
@@ -133,7 +138,8 @@ namespace Game.Client.Audio
             lastPlayed[id] = now;
             playingId[free] = id;
             free.clip = entry.clip;
-            free.volume = entry.volume * volume;
+            free.volume = entry.VolumeFor(Random.value) * volume;
+            free.pitch = entry.PitchFor(Random.value);
             free.loop = false;
             free.Play();
             return true;
@@ -171,12 +177,23 @@ namespace Game.Client.Audio
 
         public void Duck(bool on) => ducked = on;
 
-        private void Update()
+        private void Update() => Tick(Time.unscaledDeltaTime);
+
+        public void Tick(float dt)
         {
             float want = ducked ? SoundRules.DuckLevel : 1f;
-            duck = Mathf.MoveTowards(duck, want, Time.unscaledDeltaTime * (1f - SoundRules.DuckLevel) / SoundRules.DuckSeconds);
-            music.Tick(Time.unscaledDeltaTime, duck);
-            ambience.Tick(Time.unscaledDeltaTime, 1f);
+            duck = Mathf.MoveTowards(duck, want, dt * (1f - SoundRules.DuckLevel) / SoundRules.DuckSeconds);
+            music.Tick(dt, duck);
+            ambience.Tick(dt, 1f);
+        }
+
+        // How many copies of id sound right now.
+        public int Sounding(string id)
+        {
+            int n = 0;
+            foreach (KeyValuePair<AudioSource, string> p in playingId)
+                n += p.Value == id && p.Key.isPlaying ? 1 : 0;
+            return n;
         }
 
         // Two sources: the one fading in and the one fading out.
