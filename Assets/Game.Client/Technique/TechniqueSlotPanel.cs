@@ -7,7 +7,8 @@ using UnityEngine.UI;
 namespace Game.Client.Technique
 {
     // Drawing-screen slot bar: picks which of the 5 technique slots is being edited, loads its
-    // saved steps into the builder, saves the builder back to it, and deletes slots.
+    // saved steps into the builder, saves the builder back to it, and deletes the selected slot
+    // (one full-size button rather than a small one under each slot).
     // Lives on the 무공 제작 screen, the only place techniques are drawn.
     public class TechniqueSlotPanel : MonoBehaviour
     {
@@ -16,7 +17,8 @@ namespace Game.Client.Technique
         [SerializeField] private Text saveButtonLabel;
         // One entry per slot (index 0 = slot 1); each select button needs a Text child.
         [SerializeField] private Button[] slotButtons = new Button[TechniqueSlotStore.SlotCount];
-        [SerializeField] private Button[] deleteButtons = new Button[TechniqueSlotStore.SlotCount];
+        // Deletes the selected slot; needs a Text child.
+        [SerializeField] private Button deleteButton;
         [SerializeField] private Color selectedSlotColor = InkTheme.Vermilion;
 
         private Color normalSlotColor;
@@ -30,8 +32,8 @@ namespace Game.Client.Technique
             {
                 int slot = i + 1;
                 slotButtons[i].onClick.AddListener(() => SelectSlot(slot));
-                deleteButtons[i].onClick.AddListener(() => DeleteSlot(slot));
             }
+            deleteButton.onClick.AddListener(() => DeleteSlot(selectedSlot));
         }
 
         private void Start()
@@ -97,8 +99,9 @@ namespace Game.Client.Technique
                 TechniqueSlotStatus status = TechniqueSlotStore.GetStatus(slot);
                 slotButtons[i].GetComponentInChildren<Text>(true).text = $"슬롯 {slot}\n<size=22>{status.Describe()}</size>";
                 InkStyle.SetFill(slotButtons[i], slot == selectedSlot ? selectedSlotColor : normalSlotColor);
-                deleteButtons[i].interactable = status.State != TechniqueSlotState.Empty;
             }
+            deleteButton.interactable = TechniqueSlotStore.GetStatus(selectedSlot).State != TechniqueSlotState.Empty;
+            deleteButton.GetComponentInChildren<Text>(true).text = $"슬롯 {selectedSlot} 삭제";
             saveButtonLabel.text = $"슬롯 {selectedSlot} 저장";
         }
     }

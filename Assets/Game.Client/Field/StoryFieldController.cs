@@ -66,6 +66,8 @@ namespace Game.Client.Field
 
         private RectTransform hudRoot;
         private FieldTouchInput input;
+        // A chapter asked for from outside (the 스토리 tab) for the next time the screen opens.
+        private int requestedChapter;
 
         public bool IsFieldMode => fieldMode;
         public bool IsShown => shown;
@@ -115,11 +117,27 @@ namespace Game.Client.Field
                 Destroy(skyMaterial);
         }
 
+        // The next time the story screen opens, it shows this chapter (its walkable map, or the
+        // node map for a chapter without one) instead of the one the story is in.
+        public void RequestChapter(int ch) => requestedChapter = ch;
+
         // The story screen was opened (not: come back to from a stage's battle).
         private void OnScreenEntered(GameScreen screen)
         {
             if (screen != GameScreen.Story || player.IsRunning || map.Book == null)
                 return;
+
+            int requested = requestedChapter;
+            requestedChapter = 0;
+            if (requested > 0 && map.Progress.Cleared > 0)
+            {
+                if (!EnterField(requested))
+                {
+                    LeaveField();
+                    map.ShowChapter(requested);
+                }
+                return;
+            }
 
             // The prologue has no map: it plays as soon as the story is opened for the first time.
             if (map.Progress.Cleared == 0)

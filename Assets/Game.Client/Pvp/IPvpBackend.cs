@@ -17,5 +17,22 @@ namespace Game.Client.Pvp
         void ReportResult(BattleOutcome outcome);
 
         PvpRecord GetRecord();
+
+        // Who FetchRandomOpponent last returned, for the opponent card (number and strength).
+        PvpOpponentInfo LastOpponent { get; }
+    }
+
+    // What the 비무 screen shows of an opponent before the battle.
+    public readonly struct PvpOpponentInfo
+    {
+        // 1-based place in the opponent pool; 0 = none fetched yet.
+        public readonly int Number;
+        public readonly string Strength;
+
+        public PvpOpponentInfo(int number, string strength)
+        {
+            Number = number;
+            Strength = strength;
+        }
     }
 }

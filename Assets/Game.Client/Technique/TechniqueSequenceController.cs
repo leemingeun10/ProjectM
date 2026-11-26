@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Text;
 using Game.Client.Cultivation;
 using Game.Client.Stroke;
+using Game.Client.Ui;
 using Game.Sim.Cultivation;
 using Game.Sim.Shape;
 using Game.Sim.Stroke;
@@ -15,7 +16,8 @@ namespace Game.Client.Technique
     // Bridges the counter UI to StrokeInputController's completed strokes and Game.sim's
     // TechniqueBuilder. A finished stroke is only a pending preview; it becomes a turn when the
     // player presses the save-turn button, using the counter toggle state at that moment.
-    // Saved turns are listed with a delete button each.
+    // Saved turns are listed as a row of chips; tapping one selects it, and the remove button
+    // deletes the selected turn (the last one when none is selected).
     //
     // Cultivation: the trained 내공 is the builder's per-sequence budget for hidden techniques
     // (TechniqueBuilder.InternalPower), never written back to the save. The stroke length cap is
@@ -37,13 +39,19 @@ namespace Game.Client.Technique
         [SerializeField] private Button saveTurnButton;
         [SerializeField] private Text pendingText;
         [SerializeField] private RectTransform turnListContainer;
-        // Inactive template cloned once per possible turn; needs a "Label" Text child and a Button child.
+        // Inactive template cloned once per possible turn: a Button (selects the turn) with a
+        // "Label" Text child.
         [SerializeField] private RectTransform turnRowTemplate;
+        // Deletes the selected turn, or the last one; needs a Text child.
+        [SerializeField] private Button removeTurnButton;
         [SerializeField] private HiddenTechniqueChoicePanel hiddenChoicePanel;
 
         private readonly TechniqueBuilder builder = new TechniqueBuilder();
         private readonly List<Text> turnRowLabels = new List<Text>();
         private readonly List<GameObject> turnRows = new List<GameObject>();
+
+        // Turn picked in the chip row, or -1.
+        private int selectedTurn = -1;
 
         private bool hasPending;
         private StrokeResult pendingStroke;
@@ -76,7 +84,7 @@ namespace Game.Client.Technique
                 RectTransform row = Instantiate(turnRowTemplate, turnListContainer);
                 row.name = $"TurnRow{i + 1}";
                 int turnIndex = i;
-                row.GetComponentInChildren<Button>(true).onClick.AddListener(() => RemoveTurn(turnIndex));
+                row.GetComponentInChildren<Button>(true).onClick.AddListener(() => SelectTurn(turnIndex));
                 turnRowLabels.Add(row.Find("Label").GetComponent<Text>());
                 turnRows.Add(row.gameObject);
             }
@@ -87,6 +95,7 @@ namespace Game.Client.Technique
             strokeInput.StrokeCompleted += OnStrokeCompleted;
             resetButton.onClick.AddListener(ClearPending);
             saveTurnButton.onClick.AddListener(SavePendingTurn);
+            removeTurnButton.onClick.AddListener(RemoveSelectedTurn);
             counterToggle.onValueChanged.AddListener(OnCounterToggled);
             hiddenChoicePanel.MoveChosen += OnHiddenMoveChosen;
             hiddenChoicePanel.Cancelled += OnHiddenCancelled;
@@ -100,6 +109,7 @@ namespace Game.Client.Technique
             strokeInput.StrokeCompleted -= OnStrokeCompleted;
             resetButton.onClick.RemoveListener(ClearPending);
             saveTurnButton.onClick.RemoveListener(SavePendingTurn);
+            removeTurnButton.onClick.RemoveListener(RemoveSelectedTurn);
             counterToggle.onValueChanged.RemoveListener(OnCounterToggled);
             hiddenChoicePanel.MoveChosen -= OnHiddenMoveChosen;
             hiddenChoicePanel.Cancelled -= OnHiddenCancelled;
@@ -117,6 +127,7 @@ namespace Game.Client.Technique
         public void ResetSequence()
         {
             builder.Reset();
+            selectedTurn = -1;
             DiscardPending();
             counterToggle.isOn = false;
             notice = null;
@@ -130,6 +141,7 @@ namespace Game.Client.Technique
         public void LoadSteps(IReadOnlyList<TechniqueStep> steps)
         {
             builder.Reset();
+            selectedTurn = -1;
             DiscardPending();
             counterToggle.isOn = false;
             foreach (TechniqueStep step in steps)
@@ -284,10 +296,18 @@ namespace Game.Client.Technique
         private static string DescribeRefusal(TechniqueAddResult result)
             => result == TechniqueAddResult.NotEnoughInternalPower ? "내공 부족" : "사용할 수 없음";
 
-        private void RemoveTurn(int turnIndex)
+        private void SelectTurn(int turnIndex)
         {
-            if (!builder.RemoveAt(turnIndex))
+            selectedTurn = selectedTurn == turnIndex ? -1 : turnIndex;
+            UpdateUi();
+        }
+
+        private void RemoveSelectedTurn()
+        {
+            int turnIndex = selectedTurn >= 0 && selectedTurn < builder.TurnCount ? selectedTurn : builder.TurnCount - 1;
+            if (turnIndex < 0 || !builder.RemoveAt(turnIndex))
                 return;
+            selectedTurn = -1;
             Debug.Log($"[Technique] 턴 {turnIndex + 1} 삭제");
             UpdateUi();
         }
@@ -335,7 +355,7 @@ namespace Game.Client.Technique
 
         private void UpdateUi()
         {
-            statusText.text = $"턴 {builder.TurnCount} / {TechniqueBuilder.MaxTurns}\n카운터 남음: {builder.RemainingCounters}";
+            statusText.text = $"턴 {builder.TurnCount} / {TechniqueBuilder.MaxTurns}  ·  카운터 남음 {builder.RemainingCounters}";
             // Leave an already-on toggle switchable off even when no counters remain.
             counterToggle.interactable = counterToggle.isOn || (builder.RemainingCounters > 0 && !builder.IsFull);
             resetButton.interactable = hasPending;
@@ -346,7 +366,14 @@ namespace Game.Client.Technique
                 ? $" · {HiddenTechniqueNames.Of(offeredHiddenId)}·{HiddenTechniqueNames.MoveName(hiddenChoicePanel.Selected)}"
                 : waitingForMove ? " · 동작을 고르세요" : "";
             // The status box only fits two lines, so the cultivation numbers ride on this bar.
-            pendingText.text = !hasPending
+            bool turnPicked = selectedTurn >= 0 && selectedTurn < builder.TurnCount;
+            if (!turnPicked)
+                selectedTurn = -1;
+            removeTurnButton.interactable = builder.TurnCount > 0;
+            removeTurnButton.GetComponentInChildren<Text>(true).text = turnPicked ? $"턴 {selectedTurn + 1} 삭제" : "마지막 턴 삭제";
+            pendingText.text = !hasPending && turnPicked
+                ? FormatTurn(builder.Steps[selectedTurn])
+                : !hasPending
                 ? (notice ?? "틀 안에 선을 그리세요") + $"  ·  한도 {StrokeInputController.MaxStrokeLengthCm:0.##}cm · 내공 {builder.RemainingInternalPower}"
                 : builder.IsFull ? $"{FormatStroke(pendingStroke)} · {pendingShapeSummary} (10턴 가득 참)"
                 : $"{(notice != null ? notice + " · " : "")}{FormatStroke(pendingStroke)} · {pendingShapeSummary}{chosen}";
@@ -356,9 +383,17 @@ namespace Game.Client.Technique
                 bool used = i < builder.TurnCount;
                 turnRows[i].SetActive(used);
                 if (used)
-                    turnRowLabels[i].text = FormatTurn(builder.Steps[i]);
+                {
+                    turnRowLabels[i].text = FormatChip(builder.Steps[i]);
+                    Button chip = turnRows[i].GetComponentInChildren<Button>(true);
+                    InkStyle.SetFill(chip, i == selectedTurn ? InkTheme.Vermilion : InkTheme.InkPanelLight);
+                }
             }
         }
+
+        // A chip: the turn number over what it is.
+        private static string FormatChip(TechniqueStep step)
+            => $"{step.TurnIndex + 1}\n<size=22>{(step.IsHidden ? HiddenTechniqueNames.MoveName(step.HiddenMove) : step.IsCounter ? "카운터" : step.Stroke.Type == StrokeType.Slash ? "베기" : "찌르기")}</size>";
 
         // A hidden turn shows only its technique and move: the stroke behind it no longer decides
         // how it fights, and long labels would run under the row's delete button.

@@ -45,6 +45,8 @@ namespace Game.Client.Pvp
 
         public static string FilePath => SaveLocation.PathFor(FileName);
 
+        public PvpOpponentInfo LastOpponent { get; private set; }
+
         // Never the same opponent twice in a row: draw from the other N-1 entries and skip over
         // the last pick. Non-deterministic on purpose; matchmaking is outside the simulation.
         public IReadOnlyList<TechniqueStep> FetchRandomOpponent()
@@ -55,6 +57,7 @@ namespace Game.Client.Pvp
             lastPickedIndex = index;
 
             (AiDifficulty difficulty, ulong seed) = PoolDefinitions[index];
+            LastOpponent = new PvpOpponentInfo(index + 1, difficulty == AiDifficulty.Easy ? "쉬움" : difficulty == AiDifficulty.Normal ? "보통" : "어려움");
             Debug.Log($"[Pvp] 가짜 상대 #{index + 1} ({difficulty}, seed {seed:X16})");
             return pool[index];
         }

@@ -6,14 +6,16 @@ using Game.Client.Story;
 using Game.Client.Ui;
 using Game.Sim.Battle;
 using Game.Sim.Cultivation;
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
 namespace Game.Client.Character
 {
-    // 캐릭터 screen (prototype; takes the place of the 단련 screen): the character in 3D, the combat
-    // power with the 내공/외공 used in battle (100 + trained) and what each one decides, the two
-    // once-a-day training buttons, and the appearance (외형) that follows story progress.
+    // 단련 tab (the character screen): the character in 3D, the combat power with the 내공/외공
+    // used in battle (100 + trained) and what each one decides, the two once-a-day training
+    // buttons, and the appearance (외형) that follows story progress. The top bar and the tab
+    // bar around it are NavShell's.
     //
     // Training: the result is saved the moment a button is pressed (so leaving mid-motion can
     // neither lose it nor apply it twice); the character plays the training show of the old 단련
@@ -21,8 +23,8 @@ namespace Game.Client.Character
     // current 내공 tier), the numbers go up when it is back in its idle, and a banner follows if
     // the training reached a new tier.
     //
-    // The screen's UI is built in code under this object on first enable, so the scene only holds
-    // the root, this component and its references.
+    // The screen's UI is built in code (TextMeshPro, UiKit) under this object on first enable, so
+    // the scene only holds the root, this component and its references.
     public class CharacterInfoScreenController : MonoBehaviour
     {
         [SerializeField] private GameFlowController flow;
@@ -37,40 +39,35 @@ namespace Game.Client.Character
         [SerializeField] private AnimationClip[] externalDrills = new AnimationClip[3];
         [Tooltip("Per drill: apply foot IK. On for AI-generated clips (they carry IK goal curves), off for hand-keyed ones.")]
         [SerializeField] private bool[] externalDrillFootIK = new bool[3];
-        [Tooltip("Leave empty to use the built-in legacy font.")]
-        [SerializeField] private Font font;
 
         private const float GainSeconds = 1.4f;
         private const float PulseSeconds = 0.9f;
-        private const int PreviewWidth = 880;
+        private const int PreviewWidth = 1000;
         private const int PreviewHeight = 760;
 
         private CharacterInfoStage stage;
         private RectTransform root;
-        private Text powerText;
-        private Text internalValue;
-        private Text internalDetail;
-        private Text internalTier;
-        private Text internalEffect;
-        private Text externalValue;
-        private Text externalDetail;
-        private Text externalTier;
-        private Text externalEffect;
+        private TextMeshProUGUI powerText;
+        private TextMeshProUGUI internalValue;
+        private TextMeshProUGUI internalDetail;
+        private TextMeshProUGUI internalTier;
+        private TextMeshProUGUI internalEffect;
+        private TextMeshProUGUI externalValue;
+        private TextMeshProUGUI externalDetail;
+        private TextMeshProUGUI externalTier;
+        private TextMeshProUGUI externalEffect;
         private Button internalButton;
         private Button externalButton;
-        private Button previewButton;
-        private Text statusText;
-        private Text appearanceText;
-        private Text gainText;
+        private TextMeshProUGUI statusText;
+        private TextMeshProUGUI appearanceText;
+        private TextMeshProUGUI gainText;
         private GameObject tierUpBanner;
-        private Text tierUpText;
+        private TextMeshProUGUI tierUpText;
         private Image flash;
         private Coroutine show;
 
-        // Row of the appearance table the save calls for, and the one on screen (the temp preview
-        // button moves only the second).
+        // Row of the appearance table the save calls for.
         private int ownedAppearance;
-        private int shownAppearance;
 
         public bool IsTraining => show != null;
 
@@ -140,7 +137,6 @@ namespace Game.Client.Character
         {
             internalButton.interactable = false;
             externalButton.interactable = false;
-            previewButton.interactable = false;
             statusText.text = external ? "외공을 단련하는 중…" : "내공을 단련하는 중…";
             // The gain is revealed after the motion, so keep the pre-training numbers up.
             ShowNumbers(before);
@@ -209,7 +205,7 @@ namespace Game.Client.Character
         }
 
         // The changed numbers swell and flash gold, then settle.
-        private static IEnumerator Pulse(Text[] texts)
+        private static IEnumerator Pulse(TextMeshProUGUI[] texts)
         {
             var colors = new Color[texts.Length];
             for (int i = 0; i < texts.Length; i++)
@@ -239,7 +235,7 @@ namespace Game.Client.Character
         private IEnumerator FloatUp(RectTransform rt, float seconds)
         {
             Vector2 start = GainPosition;
-            var text = rt.GetComponent<Text>();
+            var text = rt.GetComponent<TextMeshProUGUI>();
             for (float t = 0f; t < seconds; t += Time.deltaTime)
             {
                 float k = t / seconds;
@@ -257,12 +253,12 @@ namespace Game.Client.Character
             gainText.rectTransform.anchoredPosition = GainPosition;
             gainText.rectTransform.localScale = Vector3.one;
             gainText.color = InkTheme.Gold;
-            foreach (Text text in new[] { internalValue, externalValue })
+            foreach (TextMeshProUGUI text in new[] { internalValue, externalValue })
             {
                 text.rectTransform.localScale = Vector3.one;
                 text.color = InkTheme.TextLight;
             }
-            foreach (Text text in new[] { powerText, internalEffect, externalEffect })
+            foreach (TextMeshProUGUI text in new[] { powerText, internalEffect, externalEffect })
             {
                 text.rectTransform.localScale = Vector3.one;
                 text.color = InkTheme.Gold;
@@ -278,7 +274,6 @@ namespace Game.Client.Character
             bool trained = CultivationRules.HasTrainedToday(stats, CultivationStore.Today());
             internalButton.interactable = !trained;
             externalButton.interactable = !trained;
-            previewButton.interactable = true;
             statusText.text = trained
                 ? "오늘의 단련: 완료 · 내일 다시 단련할 수 있습니다"
                 : "오늘의 단련: 아직 하지 않음 · 하루 한 번, 내공과 외공 중 하나";
@@ -325,7 +320,6 @@ namespace Game.Client.Character
 
         private void ShowAppearance(int index)
         {
-            shownAppearance = index;
             if (appearances == null || appearances.Count == 0)
             {
                 appearanceText.text = "외형 없음";
@@ -334,158 +328,94 @@ namespace Game.Client.Character
 
             CharacterAppearanceTable.Row row = appearances[index];
             stage.SetModel(row.prefab, row.tint);
-            appearanceText.text = index == ownedAppearance
-                ? $"외형 · {row.displayName}"
-                : $"외형 · {row.displayName} <size=24>(미리보기)</size>";
-        }
-
-        // TEMP: steps through every appearance. Display only; nothing is saved, and the screen
-        // goes back to the owned appearance the next time it opens.
-        public void PreviewNextAppearance()
-        {
-            if (show != null || appearances == null || appearances.Count == 0)
-                return;
-            ShowAppearance((shownAppearance + 1) % appearances.Count);
+            appearanceText.text = $"외형 · {row.displayName}";
         }
 
         // ---- UI construction ---------------------------------------------------------------
 
         private static readonly Vector2 GainPosition = new Vector2(0f, -560f);
+        private const float BarsTop = Game.Client.Flow.NavShell.TopBarHeight;
+        private const float BarsBottom = Game.Client.Flow.NavShell.TabBarHeight;
 
         private void Build()
         {
-            if (font == null)
-                font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-
             root = (RectTransform)transform;
             stage = new CharacterInfoStage(idleClip, InkTheme.Charcoal, 1024, 1024 * PreviewHeight / PreviewWidth);
 
-            Image background = MakeImage(root, "Background", InkTheme.Ink);
-            Stretch(background.rectTransform);
+            // The content lies between the bars; its background reaches under them.
+            Image background = UiKit.Image(root, "Background", InkTheme.Ink);
+            UiKit.Stretch(background.rectTransform, 0f, -BarsBottom, 0f, -BarsTop);
 
-            Button home = MakeButton(root, "〈 홈으로", InkButtonKind.Chip, 30, () => flow.GoTo(GameScreen.Home));
-            Place((RectTransform)home.transform, new Vector2(0f, 1f), new Vector2(150f, -200f), new Vector2(220f, 84f));
-
-            Text title = MakeText(root, "Title", "캐릭터", 56, InkTheme.TextLight, TextAnchor.MiddleCenter);
-            InkStyle.StyleTitle(title, 56, InkTheme.TextLight, 14f);
-            Place(title.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -200f), new Vector2(400f, 90f));
-
-            var preview = new GameObject("Stage", typeof(RectTransform), typeof(RawImage)).GetComponent<RawImage>();
+            var preview = new GameObject("Stage", typeof(RectTransform), typeof(CanvasRenderer), typeof(RawImage)).GetComponent<RawImage>();
             preview.transform.SetParent(root, false);
             preview.texture = stage.Texture;
             preview.raycastTarget = false;
-            Place(preview.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -650f), new Vector2(PreviewWidth, PreviewHeight));
+            Place(preview.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -400f), new Vector2(PreviewWidth, PreviewHeight));
             InkStyle.EnsureBorder(preview.rectTransform, InkTheme.Gold, -4f);
 
-            Image nameBand = MakeImage(root, "AppearanceBand", InkTheme.Dim);
-            nameBand.raycastTarget = false;
-            Place(nameBand.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -990f), new Vector2(PreviewWidth - 8f, 72f));
-            appearanceText = MakeText(nameBand.rectTransform, "Appearance", "", 34, InkTheme.TextLight, TextAnchor.MiddleCenter);
+            Image nameBand = UiKit.Image(root, "AppearanceBand", InkTheme.Dim);
+            Place(nameBand.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -744f), new Vector2(PreviewWidth - 8f, 72f));
+            appearanceText = UiKit.Label(nameBand.transform, "Appearance", "", 32, InkTheme.TextLight);
             Stretch(appearanceText.rectTransform);
 
-            previewButton = MakeButton(root, "외형 미리보기(임시)", InkButtonKind.Chip, 26, PreviewNextAppearance);
-            Place((RectTransform)previewButton.transform, new Vector2(0.5f, 1f), new Vector2(270f, -320f), new Vector2(310f, 72f));
+            powerText = UiKit.Label(root, "CombatPower", "", 56, InkTheme.Gold, UiFace.Title);
+            Place(powerText.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -70f), new Vector2(PreviewWidth, 90f));
+            powerText.outlineWidth = 0.15f;
+            powerText.outlineColor = new Color32(0, 0, 0, 200);
 
-            powerText = MakeText(root, "CombatPower", "", 60, InkTheme.Gold, TextAnchor.MiddleCenter);
-            InkStyle.StyleTitle(powerText, 60, InkTheme.Gold, 4f);
-            Place(powerText.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -1100f), new Vector2(1000f, 90f));
+            BuildStatPanel(new Vector2(-250f, -960f), "내공", "內功 · 최대 체력을 정한다", out internalValue, out internalDetail, out internalTier, out internalEffect);
+            BuildStatPanel(new Vector2(250f, -960f), "외공", "外功 · 데미지를 정한다", out externalValue, out externalDetail, out externalTier, out externalEffect);
 
-            BuildStatPanel(new Vector2(-235f, -1320f), "내공", "內功 · 최대 체력을 정한다", out internalValue, out internalDetail, out internalTier, out internalEffect);
-            BuildStatPanel(new Vector2(235f, -1320f), "외공", "外功 · 데미지를 정한다", out externalValue, out externalDetail, out externalTier, out externalEffect);
+            internalButton = UiKit.Button(root, "TrainInternal", "내공 단련", UiButtonKind.Primary, TrainInternal, 44f);
+            Place((RectTransform)internalButton.transform, new Vector2(0.5f, 1f), new Vector2(-250f, -1210f), new Vector2(480f, 140f));
+            externalButton = UiKit.Button(root, "TrainExternal", "외공 단련", UiButtonKind.Primary, TrainExternal, 44f);
+            Place((RectTransform)externalButton.transform, new Vector2(0.5f, 1f), new Vector2(250f, -1210f), new Vector2(480f, 140f));
 
-            internalButton = MakeButton(root, "내공 단련", InkButtonKind.Primary, 40, TrainInternal);
-            Place((RectTransform)internalButton.transform, new Vector2(0.5f, 1f), new Vector2(-235f, -1570f), new Vector2(440f, 120f));
-            externalButton = MakeButton(root, "외공 단련", InkButtonKind.Primary, 40, TrainExternal);
-            Place((RectTransform)externalButton.transform, new Vector2(0.5f, 1f), new Vector2(235f, -1570f), new Vector2(440f, 120f));
+            statusText = UiKit.Label(root, "Status", "", 30, InkTheme.TextMuted);
+            Place(statusText.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -1320f), new Vector2(1000f, 60f));
 
-            statusText = MakeText(root, "Status", "", 30, InkTheme.TextMuted, TextAnchor.MiddleCenter);
-            Place(statusText.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -1680f), new Vector2(1000f, 60f));
-
-            gainText = MakeText(root, "Gain", "", 84, InkTheme.Gold, TextAnchor.MiddleCenter);
-            InkStyle.StyleTitle(gainText, 84, InkTheme.Gold, 6f);
-            gainText.gameObject.AddComponent<Outline>().effectColor = new Color(0f, 0f, 0f, 0.8f);
+            gainText = UiKit.Label(root, "Gain", "", 96, InkTheme.Gold, UiFace.Brush);
+            gainText.outlineWidth = 0.2f;
+            gainText.outlineColor = new Color32(0, 0, 0, 204);
             Place(gainText.rectTransform, new Vector2(0.5f, 1f), GainPosition, new Vector2(900f, 140f));
 
-            Image banner = MakeImage(root, "TierUp", Color.white);
-            InkStyle.StylePanel(banner, InkPanelKind.Hanji);
-            banner.raycastTarget = false;
-            // Low in the stage view, above the appearance band.
-            Place(banner.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -870f), new Vector2(820f, 130f));
-            tierUpText = MakeText(banner.rectTransform, "Text", "", 40, InkTheme.TextDark, TextAnchor.MiddleCenter);
-            InkStyle.StyleTitle(tierUpText, 40, InkTheme.TextDark, 4f);
+            Image banner = UiKit.Panel(root, "TierUp", InkPanelKind.Hanji);
+            Place(banner.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -640f), new Vector2(820f, 130f));
+            tierUpText = UiKit.Label(banner.transform, "Text", "", 42, InkTheme.TextDark, UiFace.Title);
             Stretch(tierUpText.rectTransform);
             tierUpBanner = banner.gameObject;
 
-            flash = MakeImage(root, "Flash", Clear(InkTheme.Gold));
-            flash.raycastTarget = false;
-            Stretch(flash.rectTransform);
+            flash = UiKit.Image(root, "Flash", Clear(InkTheme.Gold));
+            UiKit.Stretch(flash.rectTransform, 0f, -BarsBottom, 0f, -BarsTop);
         }
 
         private static Color Clear(Color c) => new Color(c.r, c.g, c.b, 0f);
 
-        private void BuildStatPanel(Vector2 position, string name, string subtitle, out Text value, out Text detail, out Text tier, out Text effect)
+        private void BuildStatPanel(Vector2 position, string name, string subtitle,
+            out TextMeshProUGUI value, out TextMeshProUGUI detail, out TextMeshProUGUI tier, out TextMeshProUGUI effect)
         {
-            Image panel = MakeImage(root, name, Color.white);
-            InkStyle.StylePanel(panel, InkPanelKind.Dark);
-            Place(panel.rectTransform, new Vector2(0.5f, 1f), position, new Vector2(440f, 330f));
+            Image panel = UiKit.Panel(root, name, InkPanelKind.Dark);
+            Place(panel.rectTransform, new Vector2(0.5f, 1f), position, new Vector2(480f, 300f));
+            Transform p = panel.transform;
 
-            Text label = MakeText(panel.rectTransform, "Name", name, 36, InkTheme.Gold, TextAnchor.MiddleCenter);
-            InkStyle.StyleTitle(label, 36, InkTheme.Gold, 10f);
-            Place(label.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -40f), new Vector2(400f, 50f));
+            TextMeshProUGUI label = UiKit.Label(p, "Name", name, 40, InkTheme.Gold, UiFace.Title);
+            Place(label.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -38f), new Vector2(440f, 52f));
 
-            Text sub = MakeText(panel.rectTransform, "Subtitle", subtitle, 22, InkTheme.TextMuted, TextAnchor.MiddleCenter);
-            Place(sub.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -78f), new Vector2(400f, 30f));
+            TextMeshProUGUI sub = UiKit.Label(p, "Subtitle", subtitle, 22, InkTheme.TextMuted);
+            Place(sub.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -76f), new Vector2(440f, 30f));
 
-            value = MakeText(panel.rectTransform, "Value", "0", 64, InkTheme.TextLight, TextAnchor.MiddleCenter);
-            InkStyle.StyleTitle(value, 64, InkTheme.TextLight, 2f);
-            Place(value.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -136f), new Vector2(400f, 74f));
+            value = UiKit.Label(p, "Value", "0", 64, InkTheme.TextLight, UiFace.Title);
+            Place(value.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -128f), new Vector2(440f, 74f));
 
-            detail = MakeText(panel.rectTransform, "Detail", "", 24, InkTheme.TextMuted, TextAnchor.MiddleCenter);
-            Place(detail.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -192f), new Vector2(400f, 34f));
+            detail = UiKit.Label(p, "Detail", "", 24, InkTheme.TextMuted);
+            Place(detail.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -180f), new Vector2(440f, 32f));
 
-            tier = MakeText(panel.rectTransform, "Tier", "", 24, InkTheme.TextMuted, TextAnchor.MiddleCenter);
-            Place(tier.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -228f), new Vector2(400f, 34f));
+            tier = UiKit.Label(p, "Tier", "", 24, InkTheme.TextMuted);
+            Place(tier.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -212f), new Vector2(440f, 32f));
 
-            effect = MakeText(panel.rectTransform, "Effect", "", 34, InkTheme.Gold, TextAnchor.MiddleCenter);
-            Place(effect.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -284f), new Vector2(400f, 46f));
-        }
-
-        private Button MakeButton(RectTransform parent, string label, InkButtonKind kind, int fontSize, UnityEngine.Events.UnityAction onClick)
-        {
-            Image image = MakeImage(parent, "Button", Color.white);
-            Button button = image.gameObject.AddComponent<Button>();
-            button.targetGraphic = image;
-            Text text = MakeText(image.rectTransform, "Text", label, fontSize, InkTheme.TextLight, TextAnchor.MiddleCenter);
-            Stretch(text.rectTransform);
-            InkStyle.StyleButton(button, kind);
-            button.onClick.AddListener(onClick);
-            return button;
-        }
-
-        private static Image MakeImage(RectTransform parent, string name, Color color)
-        {
-            var go = new GameObject(name, typeof(RectTransform), typeof(Image));
-            go.transform.SetParent(parent, false);
-            var image = go.GetComponent<Image>();
-            image.color = color;
-            return image;
-        }
-
-        private Text MakeText(RectTransform parent, string name, string content, int size, Color color, TextAnchor alignment)
-        {
-            var go = new GameObject(name, typeof(RectTransform), typeof(Text));
-            go.transform.SetParent(parent, false);
-            var text = go.GetComponent<Text>();
-            text.font = font;
-            text.text = content;
-            text.fontSize = size;
-            text.color = color;
-            text.alignment = alignment;
-            text.supportRichText = true;
-            text.raycastTarget = false;
-            text.horizontalOverflow = HorizontalWrapMode.Overflow;
-            text.verticalOverflow = VerticalWrapMode.Overflow;
-            return text;
+            effect = UiKit.Label(p, "Effect", "", 34, InkTheme.Gold);
+            effect.fontStyle = FontStyles.Bold;
+            Place(effect.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -258f), new Vector2(440f, 44f));
         }
 
         private static void Stretch(RectTransform rt)

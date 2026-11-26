@@ -75,6 +75,8 @@ namespace Game.Client.Stage
         [SerializeField] private Button[] slotPickButtons = new Button[TechniqueSlotStore.SlotCount];
         [SerializeField] private Button slotPickCancelButton;
         [SerializeField] private Button slotPickWorkshopButton;
+        // 비무: "상대 찾는 중…" and the opponent card before the battle (optional).
+        [SerializeField] private SparringMatchPresenter matchPresenter;
 
         private readonly List<Button> chapterButtons = new List<Button>();
         private readonly List<Button> stageButtons = new List<Button>();
@@ -252,7 +254,7 @@ namespace Game.Client.Stage
             bool pvpUnlocked = ProgressRules.IsPvpUnlocked(progress);
             pvpButton.interactable = pvpUnlocked;
             pvpButton.GetComponentInChildren<Text>(true).text = pvpUnlocked
-                ? "상대 찾기"
+                ? "대전 상대 찾기"
                 : $"비무 잠김\n<size=24>스테이지 {StageCatalog.PvpUnlockStageIndex} 클리어 시 해제</size>";
         }
 
@@ -296,7 +298,7 @@ namespace Game.Client.Stage
         private void PlayPvp()
         {
             // The button is disabled while locked; this guards against a stale click.
-            if (!ProgressRules.IsPvpUnlocked(progress))
+            if (!ProgressRules.IsPvpUnlocked(progress) || (matchPresenter != null && matchPresenter.IsRunning))
                 return;
             PickSlotThen(PlayPvpWithSlot);
         }
@@ -493,6 +495,14 @@ namespace Game.Client.Stage
 
             Debug.Log($"[Pvp] 슬롯 {slot} 무공으로 PvP 전투");
             IReadOnlyList<TechniqueStep> opponentSteps = pvpBackend.FetchRandomOpponent();
+            if (matchPresenter != null)
+                matchPresenter.Run(pvpBackend.LastOpponent, () => StartPvpBattle(playerSteps, opponentSteps));
+            else
+                StartPvpBattle(playerSteps, opponentSteps);
+        }
+
+        private void StartPvpBattle(List<TechniqueStep> playerSteps, IReadOnlyList<TechniqueStep> opponentSteps)
+        {
             BattleResult result = BattleMatchups.Sparring(playerSteps, opponentSteps);
             LogResult("[Pvp] PvP", result, CombatStats.Default, CombatStats.Default);
 
