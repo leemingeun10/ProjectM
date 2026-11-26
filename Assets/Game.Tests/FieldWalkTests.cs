@@ -92,8 +92,8 @@ namespace Game.Tests
         public void Drag_IntoAWallSlidesAlongIt()
         {
             var walker = new FieldWalker(new Room(), new Vector2(5f, 9.5f));
-            // North-east into the north wall: z stays at the wall, x keeps growing.
-            Run(walker, 1f, new Vector2(1f, 1f).normalized);
+            // North-east into the north wall: z stays at the wall, x keeps growing (3.6 m of drag).
+            Run(walker, 3.6f / FieldTuning.MoveSpeed, new Vector2(1f, 1f).normalized);
             Assert.AreEqual(10f, walker.Position.y, 1e-3f);
             Assert.Greater(walker.Position.x, 7f);
             Assert.LessOrEqual(walker.Position.x, 10f);
@@ -110,10 +110,10 @@ namespace Game.Tests
             var walker = new FieldWalker(new Room(), new Vector2(1f, 1f));
             Assert.IsTrue(walker.GoTo(new Vector2(4f, 5f)));
             Assert.IsTrue(walker.HasPath);
-            // 5 m at 3.6 m/s.
-            Run(walker, 1f, Vector2.zero);
+            // 5 m: still on the way after 3.6 m, there after 5.76 m worth of time.
+            Run(walker, 3.6f / FieldTuning.MoveSpeed, Vector2.zero);
             Assert.IsTrue(walker.HasPath);
-            Run(walker, 0.6f, Vector2.zero);
+            Run(walker, 2.16f / FieldTuning.MoveSpeed, Vector2.zero);
             Assert.IsFalse(walker.HasPath);
             Assert.AreEqual(4f, walker.Position.x, 1e-3f);
             Assert.AreEqual(5f, walker.Position.y, 1e-3f);
@@ -301,15 +301,17 @@ namespace Game.Tests
             Assert.LessOrEqual(walker.Position.x, 2.2f);
         }
 
-        // The brief asks for 12 to 15 seconds from end to end.
+        // The brief asked for 12 to 15 seconds from end to end at 3.6 m/s; at the walking pace
+        // (1.8 m/s, 2026-11-27) the same way takes twice as long.
         [Test]
-        public void Nav_EndToEndTakesAboutAQuarterMinute()
+        public void Nav_EndToEndTakesAboutHalfAMinute()
         {
             FieldMap map = Bake(7);
             var walker = new FieldWalker(nav, new Vector2(-6.2f, 12.6f));
             float length = WalkTo(walker, map, new Vector2(0f, 29f), 7);
             float seconds = length / FieldTuning.MoveSpeed;
-            Assert.That(seconds, Is.InRange(12f, 16.5f), $"{length:F1} m, {seconds:F1} s");
+            TestContext.WriteLine($"end to end: {length:F1} m, {seconds:F1} s at {FieldTuning.MoveSpeed} m/s");
+            Assert.That(seconds, Is.InRange(24f, 33f), $"{length:F1} m, {seconds:F1} s");
         }
 
         [Test]

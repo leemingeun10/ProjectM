@@ -8,8 +8,9 @@ namespace Game.Client.Field
     public static class FieldTuning
     {
         // --- walking ---
-        // Metres per second (a light run).
-        public const float MoveSpeed = 3.6f;
+        // Metres per second: a brisk walk (3.6, a light run, until 2026-11-27). The walk clip is
+        // played at MoveSpeed / (0.91 x humanScale) to match it (FieldFigure.RateFor).
+        public const float MoveSpeed = 1.8f;
         // How close the protagonist's centre comes to walls and props, in metres.
         public const float BodyRadius = 0.4f;
         // Degrees per second the body turns toward where it walks.
