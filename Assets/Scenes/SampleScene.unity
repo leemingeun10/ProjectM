@@ -11337,6 +11337,7 @@ MonoBehaviour:
   slotPickCancelButton: {fileID: 1773951284}
   slotPickWorkshopButton: {fileID: 749573480}
   matchPresenter: {fileID: 1235788531}
+  storyData: {fileID: 4900000, guid: 0d18d2ea1e896754b976d5668186aadb, type: 3}
 --- !u!4 &862513055
 Transform:
   m_ObjectHideFlags: 0

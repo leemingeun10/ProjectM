@@ -7,6 +7,7 @@ using Game.Client.Flow;
 using Game.Client.Progress;
 using Game.Client.Pvp;
 using Game.Client.Scenery;
+using Game.Client.Story;
 using Game.Client.Stroke;
 using Game.Client.Technique;
 using Game.Client.Ui;
@@ -56,15 +57,18 @@ namespace Game.Client.Stage
         [SerializeField] private Button slotPickWorkshopButton;
         // 비무: "상대 찾는 중…" and the opponent card before the battle (optional).
         [SerializeField] private SparringMatchPresenter matchPresenter;
+        // The story (story_part1.json): 비무 opens once part 1 is cleared (PvpUnlockRules).
+        [SerializeField] private TextAsset storyData;
 
-        private ProgressData progress;
+        private StoryBook book;
+        private bool pvpUnlocked;
         private Action<int> pendingSlotAction;
         // Swap point for a real server: nothing else here knows which backend is in use.
         private IPvpBackend pvpBackend;
 
         private void Awake()
         {
-            progress = ProgressStore.Load();
+            book = LoadBook();
             pvpBackend = new LocalFakePvpBackend();
             for (int i = 0; i < slotPickButtons.Length; i++)
             {
@@ -99,7 +103,6 @@ namespace Game.Client.Stage
         {
             if (screen == GameScreen.Sparring)
             {
-                progress = ProgressStore.Load();
                 RefreshPvpButton();
                 RefreshPvpRecord();
             }
@@ -114,15 +117,30 @@ namespace Game.Client.Stage
             flow.GoTo(GameScreen.Workshop);
         }
 
-        // 비무 still opens by the old 수련 record (Game.sim's ProgressRules, unchanged).
+        private StoryBook LoadBook()
+        {
+            try
+            {
+                return StoryBook.Parse(storyData != null ? storyData.text : null);
+            }
+            catch (StoryDataException e)
+            {
+                Debug.LogError($"[Pvp] 스토리 데이터를 읽을 수 없어 비무를 잠가 둡니다: {e.Message}", this);
+                return null;
+            }
+        }
+
+        // 비무 opens once part 1 of the story is cleared (PvpUnlockRules, from the story save).
         private void RefreshPvpButton()
         {
-            bool pvpUnlocked = ProgressRules.IsPvpUnlocked(progress);
+            pvpUnlocked = PvpUnlockRules.IsUnlocked(book);
             pvpButton.interactable = pvpUnlocked;
             pvpButton.GetComponentInChildren<Text>(true).text = pvpUnlocked
                 ? "대전 상대 찾기"
-                : $"비무 잠김\n<size=24>스테이지 {StageCatalog.PvpUnlockStageIndex} 클리어 시 해제</size>";
+                : $"비무 잠김\n<size=24>{PvpUnlockRules.LockedLabel}</size>";
         }
+
+        public bool IsPvpUnlocked => pvpUnlocked;
 
         private void RefreshPvpRecord()
         {
@@ -162,7 +180,7 @@ namespace Game.Client.Stage
         private void PlayPvp()
         {
             // The button is disabled while locked; this guards against a stale click.
-            if (!ProgressRules.IsPvpUnlocked(progress) || (matchPresenter != null && matchPresenter.IsRunning))
+            if (!pvpUnlocked || (matchPresenter != null && matchPresenter.IsRunning))
                 return;
             PickSlotThen(PlayPvpWithSlot);
         }
