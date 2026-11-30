@@ -162,7 +162,7 @@ namespace Game.Client.Online
 
         private static AccountResult Failure(AccountOperation operation, Exception e)
         {
-            AccountError error = e is RequestFailedException r ? AccountRules.Classify(operation, r.ErrorCode) : ClassifyOther(operation, e);
+            AccountError error = e is RequestFailedException r ? AccountRules.Classify(operation, r.ErrorCode, r.Message) : ClassifyOther(operation, e);
             // The message never carries the password (the SDK's messages do not include it).
             Debug.LogWarning($"[Account] {(operation == AccountOperation.Create ? "아이디 연결" : "로그인")} 실패 ({error}): {e.Message}");
             return AccountResult.Fail(error);
@@ -172,7 +172,7 @@ namespace Game.Client.Online
         {
             if (e is AccountException a)
                 return a.Error;
-            return e is TransientOnlineException ? AccountError.Network : AccountError.Unknown;
+            return e is TransientOnlineException ? AccountError.Network : AccountError.ServerProblem;
         }
 
         public static void Reset() => SignedOut = false;

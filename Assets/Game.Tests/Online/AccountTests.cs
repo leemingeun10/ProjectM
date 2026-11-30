@@ -110,13 +110,30 @@ namespace Game.Tests.Online
         }
 
         [Test]
-        public void ServerErrors_GetKoreanMessages()
+        public void ServerErrors_AreToldApart()
         {
-            Assert.AreEqual(AccountError.UsernameTaken, AccountRules.Classify(AccountOperation.Create, 10003));
-            Assert.AreEqual(AccountError.WrongCredentials, AccountRules.Classify(AccountOperation.SignIn, 10002));
-            Assert.AreEqual(AccountError.WrongCredentials, AccountRules.Classify(AccountOperation.SignIn, 51));
-            Assert.AreEqual(AccountError.Network, AccountRules.Classify(AccountOperation.SignIn, 1));
-            Assert.AreEqual(AccountError.TooManyRequests, AccountRules.Classify(AccountOperation.Create, 50));
+            // Wrong username or password: the server says which.
+            Assert.AreEqual(AccountError.WrongCredentials, AccountRules.Classify(AccountOperation.SignIn, 10002, "Invalid username or password"));
+            Assert.AreEqual(AccountError.WrongCredentials, AccountRules.Classify(AccountOperation.SignIn, 51, "WRONG_USERNAME_PASSWORD"));
+            // Taken username.
+            Assert.AreEqual(AccountError.UsernameTaken, AccountRules.Classify(AccountOperation.Create, 10003, "username already exists"));
+            Assert.AreEqual(AccountError.UsernameTaken, AccountRules.Classify(AccountOperation.Create, 58, ""));
+            // Network.
+            Assert.AreEqual(AccountError.Network, AccountRules.Classify(AccountOperation.SignIn, 1, "Network Error: Cannot resolve destination host"));
+            Assert.AreEqual(AccountError.Network, AccountRules.Classify(AccountOperation.Create, 2, "timeout"));
+            // Everything else is a server problem, never the password.
+            Assert.AreEqual(AccountError.ServerProblem, AccountRules.Classify(AccountOperation.SignIn, 10002, "invalid environment name provided"));
+            Assert.AreEqual(AccountError.ServerProblem, AccountRules.Classify(AccountOperation.SignIn, 10002, null));
+            Assert.AreEqual(AccountError.ServerProblem, AccountRules.Classify(AccountOperation.Create, 10002, "invalid environment name provided"));
+            Assert.AreEqual(AccountError.ServerProblem, AccountRules.Classify(AccountOperation.SignIn, 3, "service unavailable"));
+            Assert.AreEqual(AccountError.ServerProblem, AccountRules.Classify(AccountOperation.SignIn, 50, "too many requests"));
+            Assert.AreEqual(AccountError.ServerProblem, AccountRules.Classify(AccountOperation.SignIn, 0, "unknown"));
+            Assert.AreEqual(AccountError.ServerProblem, AccountRules.Classify(AccountOperation.SignIn, 10003, "exists"));
+
+            Assert.AreEqual("아이디 또는 비밀번호가 맞지 않습니다.", AccountRules.Message(AccountError.WrongCredentials));
+            Assert.AreEqual("이미 있는 아이디입니다. 다른 아이디를 정하세요.", AccountRules.Message(AccountError.UsernameTaken));
+            Assert.AreEqual("네트워크에 연결할 수 없습니다. 연결을 확인하고 다시 시도하세요.", AccountRules.Message(AccountError.Network));
+            Assert.AreEqual("서버 문제로 처리하지 못했습니다. 잠시 뒤 다시 시도하세요.", AccountRules.Message(AccountError.ServerProblem));
             foreach (AccountError e in (AccountError[])Enum.GetValues(typeof(AccountError)))
             {
                 if (e != AccountError.None)
@@ -160,7 +177,7 @@ namespace Game.Tests.Online
             Start();
             AccountResult r = Result(AccountService.CreateAsync("verify_p1", Password));
             Assert.AreEqual(AccountError.UsernameTaken, r.Error);
-            Assert.AreEqual("이미 쓰이는 아이디입니다. 다른 아이디를 정하세요.", r.Message);
+            Assert.AreEqual("이미 있는 아이디입니다. 다른 아이디를 정하세요.", r.Message);
         }
 
         [Test]

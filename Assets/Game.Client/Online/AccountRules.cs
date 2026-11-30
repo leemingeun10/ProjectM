@@ -3,14 +3,15 @@ namespace Game.Client.Online
     public enum AccountError
     {
         None,
-        UsernameTaken,
+        // Server answers, told apart (Classify):
         WrongCredentials,
+        UsernameTaken,
+        Network,
+        ServerProblem,
+        // Found on the device before any request:
         AlreadyLinked,
         NeedsOnline,
-        Network,
-        TooManyRequests,
         WrongProfile,
-        Unknown,
     }
 
     public enum AccountOperation
@@ -72,41 +73,53 @@ namespace Game.Client.Online
             switch (error)
             {
                 case AccountError.None: return "";
-                case AccountError.UsernameTaken: return "이미 쓰이는 아이디입니다. 다른 아이디를 정하세요.";
                 case AccountError.WrongCredentials: return "아이디 또는 비밀번호가 맞지 않습니다.";
+                case AccountError.UsernameTaken: return "이미 있는 아이디입니다. 다른 아이디를 정하세요.";
+                case AccountError.Network: return "네트워크에 연결할 수 없습니다. 연결을 확인하고 다시 시도하세요.";
                 case AccountError.AlreadyLinked: return "이 계정에는 이미 아이디가 연결되어 있습니다.";
                 case AccountError.NeedsOnline: return "온라인일 때만 할 수 있습니다.";
-                case AccountError.Network: return "서버에 연결할 수 없습니다. 잠시 뒤 다시 시도하세요.";
-                case AccountError.TooManyRequests: return "요청이 너무 많습니다. 잠시 뒤 다시 시도하세요.";
                 case AccountError.WrongProfile: return "확인용 모드의 계정 설정이 맞지 않아 진행하지 않았습니다.";
-                default: return "처리하지 못했습니다. 잠시 뒤 다시 시도하세요.";
+                default: return "서버 문제로 처리하지 못했습니다. 잠시 뒤 다시 시도하세요.";
             }
         }
 
-        // Maps an SDK error code (Unity.Services.Core.CommonErrorCodes /
-        // Unity.Services.Authentication.AuthenticationErrorCodes) to what the player is told.
-        public static AccountError Classify(AccountOperation operation, int errorCode)
+        // Maps an SDK error (code from Unity.Services.Core.CommonErrorCodes /
+        // Unity.Services.Authentication.AuthenticationErrorCodes, and the server's detail text)
+        // to what the player is told. A bad request is only a wrong username/password when the
+        // server says so: INVALID_PARAMETERS also comes back for e.g. an unknown environment,
+        // which is a server/setup problem, not the player's password.
+        public static AccountError Classify(AccountOperation operation, int errorCode, string detail)
         {
             switch (errorCode)
             {
                 case 1: // TransportError
                 case 2: // Timeout
-                case 3: // ServiceUnavailable
                     return AccountError.Network;
-                case 50: // TooManyRequests
-                    return AccountError.TooManyRequests;
                 case 10003: // AccountAlreadyLinked (server ENTITY_EXISTS: the username is in use)
                 case 58: // Conflict
-                    return operation == AccountOperation.Create ? AccountError.UsernameTaken : AccountError.Unknown;
-                case 10002: // InvalidParameters (also a wrong password)
+                    return operation == AccountOperation.Create ? AccountError.UsernameTaken : AccountError.ServerProblem;
+                case 10002: // InvalidParameters
                 case 51: // InvalidToken (401)
                 case 53: // Forbidden
                 case 54: // NotFound
                 case 55: // InvalidRequest (400)
-                    return operation == AccountOperation.SignIn ? AccountError.WrongCredentials : AccountError.Unknown;
+                    return operation == AccountOperation.SignIn && MentionsCredentials(detail)
+                        ? AccountError.WrongCredentials
+                        : AccountError.ServerProblem;
                 default:
-                    return AccountError.Unknown;
+                    return AccountError.ServerProblem;
             }
+        }
+
+        // The server names the username or password when they are what is wrong.
+        public static bool MentionsCredentials(string detail)
+        {
+            if (string.IsNullOrEmpty(detail))
+                return false;
+            string d = detail.ToLowerInvariant();
+            if (d.Contains("environment") || d.Contains("project"))
+                return false;
+            return d.Contains("password") || d.Contains("username") || d.Contains("credential");
         }
 
         private static bool IsAsciiLetterOrDigit(char c)
