@@ -109,3 +109,24 @@ Soft hand-painted picture-book illustration like an East Asian animated-film bac
 결과:
 - 안대를 한 큰 사내가 한 발을 내디디며 다가온다. 상투, 어두운 옷, 칼. 위로 다리의 들보, 뒤로 강과 나루. 테두리와 글자 없음.
 - 땅에서 올려다본 시점이 아니라 정면이다. 얼굴이 정면으로 크게 보인다(얼굴을 피하는 규칙 밖). 만화 인물처럼 보인다.
+
+
+비교 시험: 1-2/1 찜통 앞에 선 소년, gemini-3.0-pro (2026-12-01)
+-------------------------------------------------------------
+목적:      seedream이 두 번 실패한 컷을 gemini-3.0-pro가 정확히 그리는지 한 장으로 확인. 다시 그리지 않음. 카탈로그에 넣지 않음.
+저장:      Assets/StoryArt/Cuts/Cut_1-2_1_gemini.png (guid 4fbb50b71553ddf4984ad39ef76e9534), 1024 x 1024
+기록:      GeneratedAssets/4fbb50b71553ddf4984ad39ef76e9534/01a22ed3-d82e-7d74-91b6-ef729cc202a0.png.json
+           (생성기 원본 png는 D:\ProjectM_ArtOriginals\GeneratedAssets\4fbb50b7...\ 로 옮김)
+참조:      Assets/StoryArt/Cuts/Cut_0-0_1_gemini.png (강도 0.25, 도구 기본값)
+실제 비용: 23포인트 (738 -> 715). 참조 없이 만든 서장 컷 1은 21포인트였다.
+문구 (1020자. 화풍 문단은 StyleGuide.md 이전 판의 수묵 담채 문단 그대로. 장면은 금지 표현 없이 그릴 것만 적음):
+Hand-painted East Asian ink-wash picture-book illustration with pale watercolor tints on absorbent paper. Loose visible brush strokes, uneven washes, bleeding edges, dry-brush texture, simple shapes, wide quiet empty areas. Not 3D, not photoreal, not anime, not smooth digital art; no glossy light effects, no fine detail. Palette: pale gray, faded ochre, blue-gray and soot-black ink only. People are small and distant, seen from behind, from the side or as silhouettes; no close-up faces or hands. Full-bleed square: paint reaches every edge; no border, frame, paper margin, text, seal or signature. Accent: the only saturated color is the boy's small jade-green headband. Scene: an old market street on a gray overcast day. A wooden stall under a plain cloth awning, tall stacked bamboo steamers, white steam rising. A thin teenage boy stands before it, small, seen from behind: long black hair tied in a short ponytail, patched gray-brown long jacket and long trousers, barefoot. Low wooden shops with earthen walls.
+
+결과:
+- 흐린 잿빛 낮의 옛 저잣거리. 무늬 없는 천막을 친 나무 가판에 대나무 찜통이 쌓여 있고 김이 오른다. 대본과 맞다.
+- 소년: 뒷모습, 묶은 긴 머리, 청록 머리띠, 기운 회갈색 긴 저고리와 긴 바지, 맨발. 모두 문구대로다.
+- 전봇대, 전선, 글자, 낙관, 테두리, 노을, 현대 옷이 없다. 찜통 옆면에 작은 먹 자국이 있으나 글자로 읽히지 않는다.
+- 선명한 색은 청록 머리띠 하나뿐이다.
+- 문구와 다른 점: 인물이 작지 않다(화면 높이의 약 40%). 꼬리머리가 "짧은"이 아니라 등까지 내려온다.
+- 화풍: 서장 컷 1과 같은 종이 바탕, 같은 회색·황토·청회색. 컷 1은 번진 먹 위주이고 이 그림은 가는 붓선에 담채를 얹은 쪽이다.
+- 참조의 초가, 눈, 붉은 등불은 섞이지 않았다.
