@@ -181,6 +181,13 @@ namespace Game.Client.Online
             }, "클라우드 세이브 " + what);
         }
 
+        // After a sign-out: nothing is uploaded until the next player has been merged.
+        public static void ForgetPlayer()
+        {
+            SyncedPlayerId = null;
+            dirty.Clear();
+        }
+
         public static void Reset()
         {
             backend = null;

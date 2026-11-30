@@ -99,6 +99,9 @@ namespace Game.Client.Online
             }
         }
 
+        // The signed-in player changed without a state change (a username was linked).
+        public static void NotifyChanged() => Changed?.Invoke();
+
         internal static void SetState(OnlineState state)
         {
             if (State == state)

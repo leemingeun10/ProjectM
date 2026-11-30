@@ -1,3 +1,4 @@
+using Game.Client.Online;
 using Game.Client.Ui;
 using TMPro;
 using UnityEngine;
@@ -17,6 +18,9 @@ namespace Game.Client.Audio
         private TextMeshProUGUI musicValue;
         private TextMeshProUGUI effectsValue;
         private AudioSettingsData data;
+        private AccountSection account;
+
+        public AccountSection Account => account;
 
         public bool IsOpen => popup != null && popup.IsOpen;
 
@@ -37,9 +41,11 @@ namespace Game.Client.Audio
             layout.childControlHeight = false;
             layout.childForceExpandHeight = false;
             layout.spacing = 12f;
-            popup.SetExtraHeight(RowHeight * 2f + 12f);
+            popup.SetExtraHeight(RowHeight * 2f + 12f + AccountSection.Height + 12f);
             musicSlider = Row(extra, "배경음", out musicValue);
             effectsSlider = Row(extra, "효과음", out effectsValue);
+            // 계정: guest / username, 계정 만들기, 로그인, 로그아웃.
+            account = AccountSection.Create(extra, popup.transform.parent);
             musicSlider.onValueChanged.AddListener(v => { data.music = v; Changed(); });
             effectsSlider.onValueChanged.AddListener(v => { data.effects = v; Changed(); });
         }
@@ -94,6 +100,7 @@ namespace Game.Client.Audio
             musicSlider.SetValueWithoutNotify(data.music);
             effectsSlider.SetValueWithoutNotify(data.effects);
             ShowValues();
+            account.Refresh();
             popup.Show("설정", "", ("닫기", UiButtonKind.Primary, Close));
         }
 

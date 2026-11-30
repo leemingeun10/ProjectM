@@ -57,7 +57,7 @@ namespace Game.Tests.Online
             if (!IsSignedIn)
                 return Task.FromException(new InvalidOperationException("not signed in"));
             if (Accounts.ContainsKey(username))
-                return Task.FromException(new FakeAuthException(FakeAuthError.UsernameTaken));
+                return Task.FromException(new AccountException(AccountError.UsernameTaken));
             Accounts[username] = (password, PlayerId);
             Username = username;
             return Task.CompletedTask;
@@ -67,7 +67,7 @@ namespace Game.Tests.Online
         {
             Log.Add("signin " + username);
             if (!Accounts.TryGetValue(username, out var account) || account.password != password)
-                return Task.FromException(new FakeAuthException(FakeAuthError.WrongCredentials));
+                return Task.FromException(new AccountException(AccountError.WrongCredentials));
             IsSignedIn = true;
             PlayerId = account.playerId;
             Username = username;
@@ -80,22 +80,6 @@ namespace Game.Tests.Online
             IsSignedIn = false;
             PlayerId = null;
             Username = null;
-        }
-    }
-
-    internal enum FakeAuthError
-    {
-        UsernameTaken,
-        WrongCredentials,
-    }
-
-    internal sealed class FakeAuthException : Exception
-    {
-        public readonly FakeAuthError Error;
-
-        public FakeAuthException(FakeAuthError error) : base(error.ToString())
-        {
-            Error = error;
         }
     }
 }
