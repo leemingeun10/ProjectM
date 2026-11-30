@@ -1,0 +1,41 @@
+{
+    "asset": "282f86d88f721934f9eab99103ab5916",
+    "fileName": "01a22ec6-c976-763a-b909-7b51124fca96.jpg",
+    "prompt": "Soft hand-painted picture-book illustration like an East Asian animated-film background: smooth misty gradient washes, a few loose black ink-brush blots and dry strokes near the bottom edge, wide quiet empty areas. Figures are small, thin dark outline, flat muted fills, seen from behind or the side; no close-up faces or hands. Old East Asia: quilted cotton robes, straw sandals, no modern objects. Palette: cool gray, blue-gray, warm off-white, soot-black; overcast, no orange or pink sky, no sunset glow. Full-bleed square, paint to every edge; no border, frame, text, seal or signature. Accent: no saturated color. Boss: big one-eyed man with a black eyepatch, topknot, dark robe, sabre. Scene: seen from low on the ground under the old wooden bridge: a big man stands over the viewer, one foot stepping forward, the bridge and pale sky above him. No poles, wires, signs or writing. Gray sky.",
+    "negativePrompt": "",
+    "model": "seedream-4-5",
+    "modelName": "Seedream 4.5",
+    "customSeed": -1,
+    "w3CTraceId": "",
+    "feedback": 0,
+    "refinementMode": "Generation",
+    "pixelateTargetSize": 0,
+    "pixelateKeepImageSize": false,
+    "pixelatePixelBlockSize": 0,
+    "pixelatePixelGridSize": 0,
+    "pixelateMode": 0,
+    "pixelateOutlineThickness": 0,
+    "doodles": {
+        "m_Items": [
+            {
+                "doodleReferenceType": 7,
+                "doodle": [],
+                "label": "Image",
+                "strength": 0.25,
+                "invertStrength": false,
+                "assetReferenceGuid": "bb518f1e4e3f1434495a3f7447955194",
+                "unlabeledIndex": -1
+            }
+        ]
+    },
+    "upscaleFactor": 0,
+    "dimensions": {
+        "width": 1024,
+        "height": 1024
+    },
+    "spriteSheet": false,
+    "duration": 0.0,
+    "dynamicParams": {
+        "serializedData": []
+    }
+}

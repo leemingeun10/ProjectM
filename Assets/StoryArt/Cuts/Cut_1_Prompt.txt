@@ -1,0 +1,111 @@
+1장 컷 생성 기록, 첫 묶음 (2026-12-01)
+=====================================
+계획: Docs/Art/Chapter1Plan.md. 결과와 원인: Docs/Art/Chapter1/Report.md.
+공통 설정: GenerateImage, seedream-4-5, 1024 x 1024 요청(4096 x 4096 받음), 시드 무작위.
+파일: 저장소에는 2048 x 2048 PNG, 4096 원본은 D:\ProjectM_ArtOriginals\<이름>_4096.png.
+처음 8장 가운데 그대로 쓸 수 있는 것이 3장이라 여기서 멈췄다. 카탈로그에는 하나도 넣지 않았다.
+
+1-4/2 난간 위를 걷는 꼬리 (다리 기준)
+------------------------------------------------------------
+저장:      Assets/StoryArt/Cuts/Cut_1-4_2.png (guid bb518f1e4e3f1434495a3f7447955194)
+기록:      GeneratedAssets/bb518f1e4e3f1434495a3f7447955194/01a22ebf-9b02-7874-923b-a61cb7596382.jpg.json
+참조:      없음
+실제 비용: 6포인트
+판정:      쓸 수 있음 (흠 있음)
+문구 (956자):
+Soft hand-painted picture-book illustration like an East Asian animated-film background: smooth misty gradient washes, a few loose black ink-brush blots and dry strokes near the bottom edge, wide quiet empty areas. Figures are small, thin dark outline, flat muted fills, seen from behind or the side; no close-up faces or hands. Old East Asia: quilted cotton robes, straw sandals, no modern objects. Palette: cool gray, blue-gray, warm off-white, soot-black; overcast, no orange or pink sky, no sunset glow. Full-bleed square, paint to every edge; no border, frame, text, seal or signature. Accent: only the jade-green headband is saturated. Boy: thin teen, black hair in a short ponytail, jade-green headband, patched gray-brown clothes, barefoot. Scene: autumn day, a long old wooden bridge over a wide river at a ferry town, seen from far to the side. A boy walks along the top of the bridge railing with his arms out for balance, tiny. Pale sky, reeds.
+결과:
+- 긴 나무다리와 강, 갈대, 멀리 나루 마을. 꼬리머리, 청록 머리띠, 기운 옷의 소년이 팔을 벌리고 걷는다.
+- 난간이 아니라 난간 없는 다리의 널 위를 걷는다. 인물이 작지 않다(화면 높이의 1/3).
+- 지평선에 주황 노을이 들어갔다(금지한 색). 맨발이 아니라 짚신이다.
+
+1-2/1 찜통 앞에 선 소년 (저자 기준), 1회차
+------------------------------------------------------------
+저장:      Assets/StoryArt/Cuts/Cut_1-2_1_x1.png (guid 9c7dc1bfec323f64ba34b3a287ef0720)
+기록:      GeneratedAssets/9c7dc1bfec323f64ba34b3a287ef0720/01a22ec0-26c0-7059-a8f9-3233ddb2e2e7.jpg.json
+참조:      없음
+실제 비용: 6포인트
+판정:      실패
+문구 (916자):
+Soft hand-painted picture-book illustration like an East Asian animated-film background: smooth misty gradient washes, a few loose black ink-brush blots and dry strokes near the bottom edge, wide quiet empty areas. Figures are small, thin dark outline, flat muted fills, seen from behind or the side; no close-up faces or hands. Old East Asia: quilted cotton robes, straw sandals, no modern objects. Palette: cool gray, blue-gray, warm off-white, soot-black; overcast, no orange or pink sky, no sunset glow. Full-bleed square, paint to every edge; no border, frame, text, seal or signature. Accent: only the jade-green headband is saturated. Boy: thin teen, black hair in a short ponytail, jade-green headband, patched gray-brown clothes, barefoot. Scene: dusk in an old market street. A small dumpling shop with tall stacked bamboo steamers, white steam rising. A boy stands in front of it, seen from behind, small.
+결과:
+- 찜통과 김, 뒷모습의 소년, 꼬리머리와 머리띠는 맞다.
+- 전봇대와 전선이 있다(현대 물건). 소년의 옷이 반소매와 반바지다(현대 옷). 주황 노을.
+
+1-3/1 장작더미 위의 거지 (장작더미 기준), 1회차
+------------------------------------------------------------
+저장:      Assets/StoryArt/Cuts/Cut_1-3_1_x1.png (guid 4f38f84f1d6b50243b3b7824aeb69416)
+기록:      GeneratedAssets/4f38f84f1d6b50243b3b7824aeb69416/01a22ec0-b88f-792c-bd13-66458549f781.jpg.json
+참조:      없음
+실제 비용: 6포인트
+판정:      실패
+문구 (862자):
+Soft hand-painted picture-book illustration like an East Asian animated-film background: smooth misty gradient washes, a few loose black ink-brush blots and dry strokes near the bottom edge, wide quiet empty areas. Figures are small, thin dark outline, flat muted fills, seen from behind or the side; no close-up faces or hands. Old East Asia: quilted cotton robes, straw sandals, no modern objects. Palette: cool gray, blue-gray, warm off-white, soot-black; overcast, no orange or pink sky, no sunset glow. Full-bleed square, paint to every edge; no border, frame, text, seal or signature. Accent: no saturated color. Beggar: lean, gray hair tied up, gray beard, worn indigo jacket, rope belt, wooden staff. Scene: a narrow back alley behind an old inn, a tall stack of firewood against the wall. A beggar lies on top of the stack holding a gourd bottle, small.
+결과:
+- 장작더미 위에 호리병을 안고 누운 사람은 있다.
+- 간판에 한자 모양 글자가 있다. 거지가 둘이다(앞쪽에 크게 선 뒷모습 하나, 더미 위에 하나). 전선 같은 줄이 있다.
+
+1-2/1 찜통 앞에 선 소년, 2회차 (다시 그리기)
+------------------------------------------------------------
+저장:      Assets/StoryArt/Cuts/Cut_1-2_1.png (guid 59d4e2d102aee4e49adcf7b4a509733c)
+기록:      GeneratedAssets/59d4e2d102aee4e49adcf7b4a509733c/01a22ec2-aa99-7cf0-a742-9a75ec6deaaf.jpg.json
+참조:      없음
+실제 비용: 6포인트
+판정:      실패
+문구 (1016자):
+Soft hand-painted picture-book illustration like an East Asian animated-film background: smooth misty gradient washes, a few loose black ink-brush blots and dry strokes near the bottom edge, wide quiet empty areas. Figures are small, thin dark outline, flat muted fills, seen from behind or the side; no close-up faces or hands. Old East Asia: quilted cotton robes, straw sandals, no modern objects. Palette: cool gray, blue-gray, warm off-white, soot-black; overcast, no orange or pink sky, no sunset glow. Full-bleed square, paint to every edge; no border, frame, text, seal or signature. Accent: only the jade-green headband is saturated. Boy: thin teen, black hair in a short ponytail, jade-green headband, patched gray-brown jacket and long trousers, barefoot. Scene: gray overcast evening in an old market street of low wooden shops. A small dumpling stall with tall stacked bamboo steamers, white steam rising. A boy stands in front of it, seen from behind, small. No poles, wires, signs or writing. Gray sky.
+결과:
+- 옷은 긴소매와 긴 바지로 고쳐졌다. 맨발, 꼬리머리, 머리띠.
+- 그림 안쪽에 가는 주황색 테두리선이 둘러졌고 오른쪽 아래에 붉은 낙관이 찍혔다. 오른쪽에 전봇대와 전선. 주황·분홍 노을이 더 진해졌다.
+
+1-3/1 장작더미 위의 거지, 2회차 (다시 그리기)
+------------------------------------------------------------
+저장:      Assets/StoryArt/Cuts/Cut_1-3_1.png (guid 6e6dc17edb0db4048a3e766f11e82279)
+기록:      GeneratedAssets/6e6dc17edb0db4048a3e766f11e82279/01a22ec3-43cb-73bc-868d-e29edf406f43.jpg.json
+참조:      없음
+실제 비용: 6포인트
+판정:      실패
+문구 (951자):
+Soft hand-painted picture-book illustration like an East Asian animated-film background: smooth misty gradient washes, a few loose black ink-brush blots and dry strokes near the bottom edge, wide quiet empty areas. Figures are small, thin dark outline, flat muted fills, seen from behind or the side; no close-up faces or hands. Old East Asia: quilted cotton robes, straw sandals, no modern objects. Palette: cool gray, blue-gray, warm off-white, soot-black; overcast, no orange or pink sky, no sunset glow. Full-bleed square, paint to every edge; no border, frame, text, seal or signature. Accent: no saturated color. Beggar: lean, gray hair tied up, gray beard, worn indigo jacket, rope belt, wooden staff. Scene: a narrow back alley behind an old inn, plain earthen walls, a tall stack of firewood against the wall. One beggar lies on top of the stack holding a gourd bottle, small and far. Nobody else. No poles, wires, signs or writing. Gray sky.
+결과:
+- 거지는 한 사람이 됐다. 잿빛 상투, 수염, 남색 옷, 새끼줄, 호리병, 짚신이 모두 맞다.
+- 그림 둘레에 검은 테두리가 있다. 벽의 작은 패에 글자 모양이 있다. 인물이 앞에 크게 나왔고 장작은 높은 더미가 아니라 낮은 단이다.
+
+1-1/1 다리 밑에서 깨는 소년
+------------------------------------------------------------
+저장:      Assets/StoryArt/Cuts/Cut_1-1_1.png (guid 29199207886691e41b6b0a70c18fd037)
+기록:      GeneratedAssets/29199207886691e41b6b0a70c18fd037/01a22ec4-74c8-75d7-987c-41da80932e28.jpg.json
+참조:      Cut_1-4_2 (강도 0.25)
+실제 비용: 7포인트
+판정:      실패
+문구 (978자):
+Soft hand-painted picture-book illustration like an East Asian animated-film background: smooth misty gradient washes, a few loose black ink-brush blots and dry strokes near the bottom edge, wide quiet empty areas. Figures are small, thin dark outline, flat muted fills, seen from behind or the side; no close-up faces or hands. Old East Asia: quilted cotton robes, straw sandals, no modern objects. Palette: cool gray, blue-gray, warm off-white, soot-black; overcast, no orange or pink sky, no sunset glow. Full-bleed square, paint to every edge; no border, frame, text, seal or signature. Accent: only the jade-green headband is saturated. Boy: thin teen, black hair in a short ponytail, jade-green headband, patched gray-brown jacket and long trousers, barefoot. Scene: autumn morning under the old wooden bridge by the river. A boy sits up on a straw mat beside a bridge post, one hand on his forehead, small, seen from the side. No poles, wires, signs or writing. Gray sky.
+결과:
+- 다리 기둥 옆 거적에서 몸을 일으켜 이마에 손을 댄 소년. 대본과 맞다. 다리와 강, 나루도 기준 그림과 같은 곳으로 읽힌다.
+- 그림 둘레에 굵은 검은 테두리가 있다. 인물이 크고(화면의 절반) 옆얼굴이 또렷이 보인다.
+
+1-1/2 나뭇가지로 긋는 한 획
+------------------------------------------------------------
+저장:      Assets/StoryArt/Cuts/Cut_1-1_2.png (guid 62d3743486969ea4f9f64c7bb42eef02)
+기록:      GeneratedAssets/62d3743486969ea4f9f64c7bb42eef02/01a22ec5-b369-7eb7-b3d7-b1445fe72c34.jpg.json
+참조:      Cut_1-4_2 (강도 0.25)
+실제 비용: 7포인트
+판정:      쓸 수 있음 (흠 있음)
+문구 (1009자):
+Soft hand-painted picture-book illustration like an East Asian animated-film background: smooth misty gradient washes, a few loose black ink-brush blots and dry strokes near the bottom edge, wide quiet empty areas. Figures are small, thin dark outline, flat muted fills, seen from behind or the side; no close-up faces or hands. Old East Asia: quilted cotton robes, straw sandals, no modern objects. Palette: cool gray, blue-gray, warm off-white, soot-black; overcast, no orange or pink sky, no sunset glow. Full-bleed square, paint to every edge; no border, frame, text, seal or signature. Accent: only the jade-green headband is saturated. Boy: thin teen, black hair in a short ponytail, jade-green headband, patched gray-brown jacket and long trousers, barefoot. Scene: under the old wooden bridge. A boy seen from behind swings a thin branch; one bold black brush arc hangs in the air before him. Three ruffians in dull robes with topknots stand beyond, small. No poles, wires, signs or writing. Gray sky.
+결과:
+- 뒷모습의 소년이 나뭇가지를 휘두르고 허공에 굵은 먹 한 획이 걸렸다. 건너편에 상투를 튼 낭인 셋. 테두리와 글자 없음.
+- 다리 밑이 아니라 기준 그림의 다리 위에 서 있다(참조의 구도를 그대로 가져옴). 누비옷이 기준 그림과 같다.
+
+1-1/3 마충의 발과 뒤집힌 하늘
+------------------------------------------------------------
+저장:      Assets/StoryArt/Cuts/Cut_1-1_3.png (guid 282f86d88f721934f9eab99103ab5916)
+기록:      GeneratedAssets/282f86d88f721934f9eab99103ab5916/01a22ec6-c976-763a-b909-7b51124fca96.jpg.json
+참조:      Cut_1-4_2 (강도 0.25)
+실제 비용: 7포인트
+판정:      쓸 수 있음 (흠 있음)
+문구 (896자):
+Soft hand-painted picture-book illustration like an East Asian animated-film background: smooth misty gradient washes, a few loose black ink-brush blots and dry strokes near the bottom edge, wide quiet empty areas. Figures are small, thin dark outline, flat muted fills, seen from behind or the side; no close-up faces or hands. Old East Asia: quilted cotton robes, straw sandals, no modern objects. Palette: cool gray, blue-gray, warm off-white, soot-black; overcast, no orange or pink sky, no sunset glow. Full-bleed square, paint to every edge; no border, frame, text, seal or signature. Accent: no saturated color. Boss: big one-eyed man with a black eyepatch, topknot, dark robe, sabre. Scene: seen from low on the ground under the old wooden bridge: a big man stands over the viewer, one foot stepping forward, the bridge and pale sky above him. No poles, wires, signs or writing. Gray sky.
+결과:
+- 안대를 한 큰 사내가 한 발을 내디디며 다가온다. 상투, 어두운 옷, 칼. 위로 다리의 들보, 뒤로 강과 나루. 테두리와 글자 없음.
+- 땅에서 올려다본 시점이 아니라 정면이다. 얼굴이 정면으로 크게 보인다(얼굴을 피하는 규칙 밖). 만화 인물처럼 보인다.

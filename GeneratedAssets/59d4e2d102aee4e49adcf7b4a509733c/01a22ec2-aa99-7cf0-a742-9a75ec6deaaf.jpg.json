@@ -1,0 +1,31 @@
+{
+    "asset": "59d4e2d102aee4e49adcf7b4a509733c",
+    "fileName": "01a22ec2-aa99-7cf0-a742-9a75ec6deaaf.jpg",
+    "prompt": "Soft hand-painted picture-book illustration like an East Asian animated-film background: smooth misty gradient washes, a few loose black ink-brush blots and dry strokes near the bottom edge, wide quiet empty areas. Figures are small, thin dark outline, flat muted fills, seen from behind or the side; no close-up faces or hands. Old East Asia: quilted cotton robes, straw sandals, no modern objects. Palette: cool gray, blue-gray, warm off-white, soot-black; overcast, no orange or pink sky, no sunset glow. Full-bleed square, paint to every edge; no border, frame, text, seal or signature. Accent: only the jade-green headband is saturated. Boy: thin teen, black hair in a short ponytail, jade-green headband, patched gray-brown jacket and long trousers, barefoot. Scene: gray overcast evening in an old market street of low wooden shops. A small dumpling stall with tall stacked bamboo steamers, white steam rising. A boy stands in front of it, seen from behind, small. No poles, wires, signs or writing. Gray sky.",
+    "negativePrompt": "",
+    "model": "seedream-4-5",
+    "modelName": "Seedream 4.5",
+    "customSeed": -1,
+    "w3CTraceId": "",
+    "feedback": 0,
+    "refinementMode": "Generation",
+    "pixelateTargetSize": 0,
+    "pixelateKeepImageSize": false,
+    "pixelatePixelBlockSize": 0,
+    "pixelatePixelGridSize": 0,
+    "pixelateMode": 0,
+    "pixelateOutlineThickness": 0,
+    "doodles": {
+        "m_Items": []
+    },
+    "upscaleFactor": 0,
+    "dimensions": {
+        "width": 1024,
+        "height": 1024
+    },
+    "spriteSheet": false,
+    "duration": 0.0,
+    "dynamicParams": {
+        "serializedData": []
+    }
+}
