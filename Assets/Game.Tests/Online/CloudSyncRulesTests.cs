@@ -82,38 +82,6 @@ namespace Game.Tests.Online
             Assert.IsTrue(differentAnswers.Upload);
         }
 
-        // ---- Cultivation ----
-
-        [Test]
-        public void Cultivation_EachNumberTakesTheLarger()
-        {
-            SyncDecision d = CloudSyncRules.MergeCultivation(Cultivation(30, 10, 20261128), Cultivation(20, 40, 20261130));
-            Assert.IsTrue(d.WriteLocal);
-            Assert.IsTrue(d.Upload);
-            CultivationStats merged = CloudSyncRules.ReadCultivation(d.Text).Value;
-            Assert.AreEqual(30, merged.ExternalPower);
-            Assert.AreEqual(40, merged.InternalPower);
-            Assert.AreEqual(20261130, merged.LastTrainingDate);
-        }
-
-        [Test]
-        public void Cultivation_NeverGoesDown()
-        {
-            SyncDecision d = CloudSyncRules.MergeCultivation(Cultivation(50, 50, 20261130), Cultivation(0, 0, 0));
-            Assert.IsFalse(d.WriteLocal);
-            Assert.IsTrue(d.Upload);
-            Assert.IsTrue(CloudSyncRules.MergeCultivation(Cultivation(5, 5, 20261101), Cultivation(5, 5, 20261101)).IsNothing);
-        }
-
-        [Test]
-        public void Cultivation_RestoredFromTheCloudOnANewDevice()
-        {
-            SyncDecision d = CloudSyncRules.MergeCultivation(null, Cultivation(10, 0, 20261130));
-            Assert.IsTrue(d.WriteLocal);
-            Assert.IsFalse(d.Upload);
-            Assert.AreEqual(10, CloudSyncRules.ReadCultivation(d.Text).Value.ExternalPower);
-        }
-
         // ---- PvP ----
 
         [Test]

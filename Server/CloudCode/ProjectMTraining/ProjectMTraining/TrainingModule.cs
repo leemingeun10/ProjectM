@@ -32,6 +32,15 @@ namespace ProjectM.Training
             return result;
         }
 
+        // One-time import of the stats a device earned before training moved to the server.
+        [CloudCodeFunction("ImportDeviceCultivation")]
+        public async Task<TrainingResult> ImportDeviceCultivation(IExecutionContext context, string cultivation)
+        {
+            TrainingResult result = await Service(context).ImportAsync(cultivation);
+            logger.LogInformation("Import for {Player}: {Reason}", context.PlayerId, result.reason);
+            return result;
+        }
+
         // The stored stats and the server's today, without training.
         [CloudCodeFunction("GetTrainingStatus")]
         public Task<TrainingResult> GetTrainingStatus(IExecutionContext context)
@@ -45,7 +54,9 @@ namespace ProjectM.Training
         }
     }
 
-    // The signed-in player's own Cloud Save "cultivation" key, with the player's token.
+    // The player's Cloud Save "cultivation" key in the Protected access class: the game client
+    // can read it but only the server (this module) can write it. Read and written with the
+    // service token: the server acting for this player.
     internal sealed class CloudSaveCultivationRepository : ICultivationRepository
     {
         public const string Key = "cultivation";
@@ -61,8 +72,8 @@ namespace ProjectM.Training
 
         public async Task<StoredCultivation> LoadAsync()
         {
-            ApiResponse<GetItemsResponse> response = await api.CloudSaveData.GetItemsAsync(
-                context, context.AccessToken, context.ProjectId, context.PlayerId, new List<string> { Key });
+            ApiResponse<GetItemsResponse> response = await api.CloudSaveData.GetProtectedItemsAsync(
+                context, context.ServiceToken, context.ProjectId, context.PlayerId, new List<string> { Key });
             List<Item> items = response.Data?.Results;
             if (items == null || items.Count == 0)
                 return new StoredCultivation();
@@ -74,7 +85,7 @@ namespace ProjectM.Training
         {
             try
             {
-                await api.CloudSaveData.SetItemAsync(context, context.AccessToken, context.ProjectId, context.PlayerId,
+                await api.CloudSaveData.SetProtectedItemAsync(context, context.ServiceToken, context.ProjectId, context.PlayerId,
                     new SetItemBody(Key, json, writeLock));
             }
             catch (ApiException e) when (e.Response is ApiResponse r && r.StatusCode == HttpStatusCode.Conflict)

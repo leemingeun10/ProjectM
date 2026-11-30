@@ -1,5 +1,4 @@
 using System;
-using Game.Sim.Cultivation;
 using Game.Sim.Pvp;
 using UnityEngine;
 
@@ -31,7 +30,8 @@ namespace Game.Client.Online
     // The merge rules for the cloud save, as pure functions over the file texts. The one rule
     // behind all of them: progress never goes down.
     // - Story: the side with more cleared stages (counting the ending) wins; a tie keeps the device.
-    // - Cultivation and PvP record: each number takes the larger of the two sides.
+    // - PvP record: each number takes the larger of the two sides.
+    // (Cultivation is not merged here: the server owns it, see TrainingGate.)
     // - Technique slots: the side with the larger save number (SlotRevisionStore) wins; a tie
     //   with different contents keeps the device copy and gives it a new, larger number.
     // A missing or unreadable copy counts as nothing, so a device with no saves takes everything
@@ -84,40 +84,6 @@ namespace Game.Client.Online
                 return new SyncDecision(false, true, local);
             return SameText(local, cloud) ? SyncDecision.Nothing() : new SyncDecision(false, true, local);
         }
-
-        // ---- Cultivation ------------------------------------------------------------------------
-
-        public static CultivationStats? ReadCultivation(string json)
-        {
-            if (string.IsNullOrWhiteSpace(json))
-                return null;
-            try
-            {
-                return CultivationJsonSerializer.Deserialize(json).stats;
-            }
-            catch (CultivationJsonException)
-            {
-                return null;
-            }
-        }
-
-        public static CultivationStats MaxOf(CultivationStats a, CultivationStats b)
-            => new CultivationStats(Math.Max(a.ExternalPower, b.ExternalPower), Math.Max(a.InternalPower, b.InternalPower),
-                Math.Max(a.LastTrainingDate, b.LastTrainingDate));
-
-        public static SyncDecision MergeCultivation(string local, string cloud)
-        {
-            CultivationStats? l = ReadCultivation(local);
-            CultivationStats? c = ReadCultivation(cloud);
-            if (l == null && c == null)
-                return SyncDecision.Nothing();
-            CultivationStats merged = l == null ? c.Value : c == null ? l.Value : MaxOf(l.Value, c.Value);
-            return new SyncDecision(l == null || !Same(l.Value, merged), c == null || !Same(c.Value, merged),
-                CultivationJsonSerializer.Serialize(merged));
-        }
-
-        private static bool Same(CultivationStats a, CultivationStats b)
-            => a.ExternalPower == b.ExternalPower && a.InternalPower == b.InternalPower && a.LastTrainingDate == b.LastTrainingDate;
 
         // ---- PvP record -------------------------------------------------------------------------
 

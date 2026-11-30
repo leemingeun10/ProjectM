@@ -38,7 +38,7 @@ namespace Game.Tests.Online
             OnlineService.Backend = auth;
             cloud = new FakeCloudSaveBackend { Player = () => auth.PlayerId };
             CloudSyncService.Backend = cloud;
-            server = new FakeTrainingBackend();
+            server = new FakeTrainingBackend { Player = () => auth.PlayerId };
             TrainingGate.Backend = server;
         }
 
@@ -190,7 +190,7 @@ namespace Game.Tests.Online
             // The account (player "acc") on another phone: 6 stages, 내공 20.
             auth.Accounts["verify_p1"] = (Password, "acc");
             cloud.For("acc")[SaveKeys.Story] = CloudSyncRulesTests.Story(6);
-            cloud.For("acc")[SaveKeys.Cultivation] = CloudSyncRulesTests.Cultivation(0, 20, 20261129);
+            server.SetRecord("acc", new CultivationStats(0, 20, 20261129));
             Start(); // this phone: a fresh guest
 
             AccountResult r = Result(AccountService.SignInAsync("verify_p1", Password));
@@ -203,23 +203,24 @@ namespace Game.Tests.Online
         }
 
         [Test]
-        public void SignIn_WithProgressOnTheDevice_MergesWithoutLosingAny()
+        public void SignIn_WithProgressOnTheDevice_MergesTheStoryAndTakesTheAccountsTraining()
         {
             auth.Accounts["verify_p1"] = (Password, "acc");
             cloud.For("acc")[SaveKeys.Story] = CloudSyncRulesTests.Story(3);
-            cloud.For("acc")[SaveKeys.Cultivation] = CloudSyncRulesTests.Cultivation(0, 20, 20261129);
+            server.SetRecord("acc", new CultivationStats(0, 20, 20261129));
             WriteLocal(SaveKeys.Story, CloudSyncRulesTests.Story(8));
-            WriteLocal(SaveKeys.Cultivation, CloudSyncRulesTests.Cultivation(30, 0, 20261128));
-            Start();
+            Start(); // the guest trains on this phone first
+            Assert.AreEqual(TrainingOutcomeKind.Trained, Result(TrainingGate.TrainAsync(external: true)).Kind);
 
             Result(AccountService.SignInAsync("verify_p1", Password));
 
             Assert.AreEqual(8, CloudSyncRules.StoryRank(Local(SaveKeys.Story)));
             Assert.AreEqual(8, CloudSyncRules.StoryRank(cloud.For("acc")[SaveKeys.Story]));
-            CultivationStats merged = CultivationStore.Load();
-            Assert.AreEqual(30, merged.ExternalPower);
-            Assert.AreEqual(20, merged.InternalPower);
-            Assert.AreEqual(30, CloudSyncRules.ReadCultivation(cloud.For("acc")[SaveKeys.Cultivation]).Value.ExternalPower);
+            // Training belongs to the server record of the signed-in player: the account's.
+            CultivationStats local = CultivationStore.Load();
+            Assert.AreEqual(0, local.ExternalPower);
+            Assert.AreEqual(20, local.InternalPower);
+            Assert.AreEqual(10, server.RecordOf("guest-1").ExternalPower, "the guest's own record stays on the server");
         }
 
         [Test]
@@ -257,7 +258,6 @@ namespace Game.Tests.Online
             Start();
             Assert.IsTrue(Result(AccountService.CreateAsync("verify_p1", Password)).Ok);
             Assert.AreEqual(TrainingOutcomeKind.Trained, Result(TrainingGate.TrainAsync(external: false)).Kind);
-            cloud.Data[SaveKeys.Cultivation] = CultivationJsonSerializer.Serialize(server.Server); // what the module writes
 
             AccountService.SignOut();
             Assert.IsTrue(AccountService.SignedOut);

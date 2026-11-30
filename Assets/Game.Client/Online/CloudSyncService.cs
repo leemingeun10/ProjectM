@@ -90,8 +90,6 @@ namespace Game.Client.Online
                 d = CloudSyncRules.MergeSlot(SlotRevisionStore.Get(slot), localText, cloudText);
             else if (key == SaveKeys.Story)
                 d = CloudSyncRules.MergeStory(localText, cloudText);
-            else if (key == SaveKeys.Cultivation)
-                d = CloudSyncRules.MergeCultivation(localText, cloudText);
             else
                 d = CloudSyncRules.MergePvp(localText, cloudText);
 

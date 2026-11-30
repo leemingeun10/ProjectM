@@ -4,9 +4,12 @@ namespace Game.Client.Save
 {
     // The cloud-synced save files and the key each one has in Cloud Save. Sound settings
     // (audio_settings.json) stay on the device; progress.json is no longer used and is not synced.
+    // Cultivation is not in the list: it lives in the server's Protected data ("cultivation"),
+    // which the client cannot write, and comes down through the training module.
     public static class SaveKeys
     {
         public const string Story = "storymap";
+        // The server's Protected key (not synced by the client).
         public const string Cultivation = "cultivation";
         public const string PvpRecord = "pvp_record";
         public const int SlotCount = 5;
@@ -17,12 +20,11 @@ namespace Game.Client.Save
 
         public static string[] All()
         {
-            var keys = new string[3 + SlotCount];
+            var keys = new string[2 + SlotCount];
             keys[0] = Story;
-            keys[1] = Cultivation;
-            keys[2] = PvpRecord;
+            keys[1] = PvpRecord;
             for (int i = 1; i <= SlotCount; i++)
-                keys[2 + i] = Slot(i);
+                keys[1 + i] = Slot(i);
             return keys;
         }
     }

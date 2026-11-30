@@ -195,4 +195,58 @@ public class TrainingServiceTests
         Assert.That(r.trainedToday, Is.False);
         Assert.That(r.externalPower + r.internalPower + r.lastTrainingDate, Is.EqualTo(0));
     }
+    [Test]
+    public async Task Status_SaysWhetherARecordExists()
+    {
+        var empty = new TrainingService(new FakeRepository(), () => Utc(2026, 11, 30, 3, 0, 0));
+        Assert.That((await empty.GetStatusAsync()).hasRecord, Is.False);
+        var repo = new FakeRepository { Json = CultivationJsonSerializer.Serialize(new CultivationStats(10, 0, 20261129)) };
+        Assert.That((await new TrainingService(repo, () => Utc(2026, 11, 30, 3, 0, 0)).GetStatusAsync()).hasRecord, Is.True);
+    }
+
+    [Test]
+    public async Task Import_TakesTheDeviceStatsOnceWhenThereIsNoRecord()
+    {
+        var repo = new FakeRepository();
+        var service = new TrainingService(repo, () => Utc(2026, 11, 30, 3, 0, 0));
+
+        TrainingResult r = await service.ImportAsync(CultivationJsonSerializer.Serialize(new CultivationStats(40, 100, 20261127)));
+
+        Assert.That(r.accepted, Is.True);
+        Assert.That(r.reason, Is.EqualTo("imported"));
+        Assert.That(repo.Stats.InternalPower, Is.EqualTo(100));
+        Assert.That(repo.Stats.ExternalPower, Is.EqualTo(40));
+
+        TrainingResult again = await service.ImportAsync(CultivationJsonSerializer.Serialize(new CultivationStats(990, 990, 0)));
+        Assert.That(again.accepted, Is.False);
+        Assert.That(again.reason, Is.EqualTo("record_exists"));
+        Assert.That(repo.Stats.InternalPower, Is.EqualTo(100), "an import never overwrites");
+        Assert.That(repo.Saves, Is.EqualTo(1));
+    }
+
+    [Test]
+    public async Task Import_RefusesValuesNoPlayCouldProduce()
+    {
+        var repo = new FakeRepository();
+        var service = new TrainingService(repo, () => Utc(2026, 11, 30, 3, 0, 0));
+
+        Assert.That((await service.ImportAsync(CultivationJsonSerializer.Serialize(new CultivationStats(15, 0, 0)))).reason, Is.EqualTo("invalid_import"), "not whole trainings");
+        Assert.That((await service.ImportAsync(CultivationJsonSerializer.Serialize(new CultivationStats(30000, 10000, 0)))).reason, Is.EqualTo("invalid_import"), "too many trainings");
+        Assert.That((await service.ImportAsync("{broken")).reason, Is.EqualTo("invalid_import"));
+        Assert.That((await service.ImportAsync(null)).reason, Is.EqualTo("invalid_import"));
+        Assert.That(repo.Saves, Is.EqualTo(0));
+    }
+
+    [Test]
+    public async Task Import_ClampsAFutureTrainingDateToToday()
+    {
+        var repo = new FakeRepository();
+        var service = new TrainingService(repo, () => Utc(2026, 11, 30, 3, 0, 0));
+
+        TrainingResult r = await service.ImportAsync(CultivationJsonSerializer.Serialize(new CultivationStats(10, 0, 20261225)));
+
+        Assert.That(r.lastTrainingDate, Is.EqualTo(20261130));
+        Assert.That(r.trainedToday, Is.True);
+        Assert.That((await service.TrainAsync("internal")).accepted, Is.False);
+    }
 }

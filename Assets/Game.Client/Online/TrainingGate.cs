@@ -19,6 +19,7 @@ namespace Game.Client.Online
         public int lastTrainingDate;
         public int today;
         public bool trainedToday;
+        public bool hasRecord;
 
         public CultivationStats Stats => new CultivationStats(externalPower, internalPower, lastTrainingDate);
     }
@@ -29,6 +30,9 @@ namespace Game.Client.Online
         Task<TrainingResponse> TrainAsync(bool external);
 
         Task<TrainingResponse> GetStatusAsync();
+
+        // One time, when the server has no record: the stats this device earned before.
+        Task<TrainingResponse> ImportAsync(string cultivationJson);
     }
 
     public sealed class UgsTrainingBackend : ITrainingBackend
@@ -41,6 +45,10 @@ namespace Game.Client.Online
 
         public Task<TrainingResponse> GetStatusAsync()
             => CloudCodeService.Instance.CallModuleEndpointAsync<TrainingResponse>(Module, "GetTrainingStatus", new Dictionary<string, object>());
+
+        public Task<TrainingResponse> ImportAsync(string cultivationJson)
+            => CloudCodeService.Instance.CallModuleEndpointAsync<TrainingResponse>(Module, "ImportDeviceCultivation",
+                new Dictionary<string, object> { { "cultivation", cultivationJson } });
     }
 
     public enum TrainingAvailability
@@ -101,7 +109,10 @@ namespace Game.Client.Online
 
         public static TrainingAvailability Current(CultivationStats stats) => Availability(OnlineService.CanUseCloud, stats, Today);
 
-        // Once per session after the sync: the server's day, and its stats merged into the device's.
+        // Once per session after the sync: the server's day and stats, which replace the device's.
+        // The stats live in Cloud Save's Protected data, which only the server can write; the
+        // device copy is only a cache of them. A player with no server record yet brings the
+        // device's stats in once (ImportDeviceCultivation; the server checks them).
         public static async Task RefreshStatusAsync()
         {
             if (!OnlineService.CanUseCloud)
@@ -111,6 +122,27 @@ namespace Game.Client.Online
                 OnlineCallCounter.CountCloudCode("GetTrainingStatus");
                 return Backend.GetStatusAsync();
             }, "단련 상태 확인");
+            if (r == null)
+                return;
+
+            CultivationStats local = CultivationStore.Load();
+            bool deviceHasStats = local.ExternalPower != 0 || local.InternalPower != 0 || local.LastTrainingDate != 0;
+            if (!r.hasRecord && deviceHasStats)
+            {
+                string json = CultivationJsonSerializer.Serialize(local);
+                TrainingResponse imported = await OnlineRetry.RunAsync(() =>
+                {
+                    OnlineCallCounter.CountCloudCode("ImportDeviceCultivation");
+                    return Backend.ImportAsync(json);
+                }, "단련 기록 옮기기");
+                if (imported != null)
+                {
+                    Debug.Log($"[Training] 기기 단련 기록을 서버로 옮기기: {imported.reason} (외공 {imported.externalPower}, 내공 {imported.internalPower})");
+                    if (imported.reason == "invalid_import")
+                        Debug.LogWarning("[Training] 서버가 기기의 단련 수치를 받지 않았습니다. 서버 값(0)을 따릅니다.");
+                    r = imported;
+                }
+            }
             Apply(r);
         }
 
@@ -150,19 +182,18 @@ namespace Game.Client.Online
             return new TrainingOutcome(TrainingOutcomeKind.Failed, before, before);
         }
 
-        // The server wrote its own copy to Cloud Save; the device copy follows without another
-        // upload. Never lowers a device number (the next sync settles any difference).
+        // The server's stats replace the device copy (never uploaded: only the server writes them).
         private static void Apply(TrainingResponse r)
         {
             if (r.today != 0)
                 ServerToday = r.today;
-            if (r.reason == "corrupt_save")
+            if (r.reason == "corrupt_save" || r.reason == "busy")
                 return;
             CultivationStats local = CultivationStore.Load();
             CultivationStats server = r.Stats;
             if (local.ExternalPower == server.ExternalPower && local.InternalPower == server.InternalPower && local.LastTrainingDate == server.LastTrainingDate)
                 return;
-            CultivationStore.Save(CloudSyncRules.MaxOf(local, server), upload: false);
+            CultivationStore.Save(server);
         }
 
         public static void Reset()

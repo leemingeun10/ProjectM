@@ -30,10 +30,11 @@ namespace Game.Tests.Online
             CloudSyncService.Reset();
             TrainingGate.Reset();
             OnlineCallCounter.Reset();
-            OnlineService.Backend = new FakeAuthBackend();
+            var auth = new FakeAuthBackend();
+            OnlineService.Backend = auth;
             cloud = new FakeCloudSaveBackend();
             CloudSyncService.Backend = cloud;
-            server = new FakeTrainingBackend();
+            server = new FakeTrainingBackend { Player = () => auth.PlayerId };
             TrainingGate.Backend = server;
         }
 
@@ -132,7 +133,7 @@ namespace Game.Tests.Online
             // clock were moved). The day shown and judged is the server's.
             GoOnline();
             Result(TrainingGate.TrainAsync(external: false));
-            CultivationStore.Save(new CultivationStats(0, 10, 20261129), upload: false);
+            CultivationStore.Save(new CultivationStats(0, 10, 20261129));
 
             Assert.AreEqual(20261130, TrainingGate.Today);
             TrainingOutcome again = Result(TrainingGate.TrainAsync(external: false));
@@ -151,6 +152,49 @@ namespace Game.Tests.Online
 
             Assert.AreEqual(TrainingOutcomeKind.Trained, next.Kind);
             Assert.AreEqual(20, CultivationStore.Load().InternalPower);
+        }
+
+        [Test]
+        public void ServerRecord_ReplacesTheDeviceCopyEvenWhenLower()
+        {
+            // A device copy raised by hand does not survive the next start.
+            server.SetRecord("guest-1", new CultivationStats(10, 20, 20261129));
+            CultivationStore.Save(new CultivationStats(500, 500, 20261129));
+            GoOnline();
+
+            CultivationStats local = CultivationStore.Load();
+            Assert.AreEqual(10, local.ExternalPower);
+            Assert.AreEqual(20, local.InternalPower);
+            Assert.AreEqual(0, server.ImportCalls, "a record exists: nothing to import");
+        }
+
+        [Test]
+        public void DeviceStats_AreImportedOnceWhenTheServerHasNoRecord()
+        {
+            CultivationStore.Save(new CultivationStats(0, 100, 20261127));
+            GoOnline();
+
+            Assert.AreEqual(1, server.ImportCalls);
+            Assert.AreEqual(100, server.Server.InternalPower);
+            Assert.AreEqual(100, CultivationStore.Load().InternalPower);
+        }
+
+        [Test]
+        public void RefusedImport_TheDeviceFollowsTheServer()
+        {
+            CultivationStore.Save(new CultivationStats(15, 0, 20261127));
+            GoOnline();
+
+            Assert.AreEqual(1, server.ImportCalls);
+            Assert.IsFalse(server.HasRecord("guest-1"));
+            Assert.AreEqual(0, CultivationStore.Load().ExternalPower);
+        }
+
+        [Test]
+        public void EmptyDevice_ImportsNothing()
+        {
+            GoOnline();
+            Assert.AreEqual(0, server.ImportCalls);
         }
 
         [Test]

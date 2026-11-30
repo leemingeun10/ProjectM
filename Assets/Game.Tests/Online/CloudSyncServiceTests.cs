@@ -20,6 +20,7 @@ namespace Game.Tests.Online
         private FakeAuthBackend auth;
         private FakeCloudSaveBackend cloud;
         private TaskCompletionSource<bool> debounce;
+        private FakeTrainingBackend server;
 
         [SetUp]
         public void SetUp()
@@ -40,7 +41,8 @@ namespace Game.Tests.Online
             OnlineService.Backend = auth;
             CloudSyncService.Backend = cloud;
             TrainingGate.Reset();
-            TrainingGate.Backend = new FakeTrainingBackend();
+            server = new FakeTrainingBackend();
+            TrainingGate.Backend = server;
         }
 
         [TearDown]
@@ -80,7 +82,7 @@ namespace Game.Tests.Online
         public void NewDevice_RestoresEverythingFromTheCloud()
         {
             cloud.Data[SaveKeys.Story] = CloudSyncRulesTests.Story(6);
-            cloud.Data[SaveKeys.Cultivation] = CloudSyncRulesTests.Cultivation(10, 20, 20261130);
+            server.Server = new CultivationStats(10, 20, 20261130);
             cloud.Data[SaveKeys.PvpRecord] = CloudSyncRulesTests.Pvp(1, 2, 0);
             cloud.Data[SaveKeys.Slot(2)] = CloudSyncRules.SlotEnvelope(4, "{\"slot\":2}");
 
@@ -95,6 +97,8 @@ namespace Game.Tests.Online
             Assert.AreEqual(1, cloud.Loads);
             Assert.AreEqual(0, cloud.Saves, "nothing for the cloud to learn");
             Assert.AreEqual(1, OnlineCallCounter.CloudSave);
+            Assert.AreEqual(1, OnlineCallCounter.CloudCode, "the training status");
+            Assert.AreEqual(0, server.ImportCalls);
         }
 
         [Test]
@@ -107,11 +111,14 @@ namespace Game.Tests.Online
             SignInAndSync();
 
             Assert.AreEqual(1, cloud.Saves);
-            CollectionAssert.AreEquivalent(new[] { SaveKeys.Story, SaveKeys.Cultivation, SaveKeys.Slot(1) }, cloud.SavedKeys[0]);
+            CollectionAssert.AreEquivalent(new[] { SaveKeys.Story, SaveKeys.Slot(1) }, cloud.SavedKeys[0], "cultivation is never uploaded by the client");
+            Assert.AreEqual(100, server.Server.InternalPower, "the device's training was imported once by the server");
+            Assert.AreEqual(1, server.ImportCalls);
             Assert.IsTrue(CloudSyncRules.TryReadSlotEnvelope(cloud.Data[SaveKeys.Slot(1)], out int rev, out string text));
             Assert.AreEqual(1, rev);
             Assert.AreEqual("{\"slot\":1}", text);
             Assert.AreEqual(2, OnlineCallCounter.CloudSave, "one load, one save");
+            Assert.AreEqual(2, OnlineCallCounter.CloudCode, "status, import");
         }
 
         [Test]
@@ -158,18 +165,32 @@ namespace Game.Tests.Online
             SignInAndSync();
             Assert.AreEqual(0, cloud.Saves);
 
-            CultivationStore.Save(new CultivationStats(10, 0, 20261130));
             WriteLocal(SaveKeys.Story, CloudSyncRulesTests.Story(1));
             SaveEvents.Raise(SaveKeys.Story);
-            CultivationStore.Save(new CultivationStats(10, 10, 20261130));
+            WriteLocal(SaveKeys.PvpRecord, CloudSyncRulesTests.Pvp(1, 0, 0));
+            SaveEvents.Raise(SaveKeys.PvpRecord);
+            WriteLocal(SaveKeys.Story, CloudSyncRulesTests.Story(2));
+            SaveEvents.Raise(SaveKeys.Story);
             Assert.AreEqual(0, cloud.Saves, "waiting out the debounce");
 
             debounce.SetResult(true);
             Wait(CloudSyncService.Pending);
 
             Assert.AreEqual(1, cloud.Saves);
-            CollectionAssert.AreEquivalent(new[] { SaveKeys.Cultivation, SaveKeys.Story }, cloud.SavedKeys[0]);
-            Assert.AreEqual(10, CloudSyncRules.ReadCultivation(cloud.Data[SaveKeys.Cultivation]).Value.InternalPower);
+            CollectionAssert.AreEquivalent(new[] { SaveKeys.Story, SaveKeys.PvpRecord }, cloud.SavedKeys[0]);
+            Assert.AreEqual(2, CloudSyncRules.StoryRank(cloud.Data[SaveKeys.Story]));
+        }
+
+        [Test]
+        public void CultivationSaves_AreNeverUploaded()
+        {
+            SignInAndSync();
+            CultivationStore.Save(new CultivationStats(990, 990, 20261130));
+            debounce.SetResult(true);
+            Wait(CloudSyncService.Pending);
+
+            Assert.AreEqual(0, cloud.Saves);
+            Assert.IsFalse(cloud.Data.ContainsKey(SaveKeys.Cultivation));
         }
 
         [Test]
@@ -190,7 +211,8 @@ namespace Game.Tests.Online
         [Test]
         public void SavesBeforeTheSync_WaitForTheMerge()
         {
-            CultivationStore.Save(new CultivationStats(10, 0, 20261130));
+            WriteLocal(SaveKeys.Story, CloudSyncRulesTests.Story(1));
+            SaveEvents.Raise(SaveKeys.Story);
             Assert.AreEqual(0, cloud.Saves);
             Assert.AreEqual(0, cloud.Loads);
         }
@@ -200,7 +222,8 @@ namespace Game.Tests.Online
         {
             CollectionAssert.DoesNotContain(SaveKeys.All(), "audio_settings");
             CollectionAssert.DoesNotContain(SaveKeys.All(), "progress");
-            Assert.AreEqual(8, SaveKeys.All().Length);
+            CollectionAssert.DoesNotContain(SaveKeys.All(), SaveKeys.Cultivation, "server-owned");
+            Assert.AreEqual(7, SaveKeys.All().Length);
         }
     }
 }
