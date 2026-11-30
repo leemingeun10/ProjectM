@@ -72,6 +72,51 @@ namespace Game.Editor
             return $"agreed={agreed} settingsTerms={tos} enginePopupTerms={engineTerms} pointsAvailable={available} pointsAllocated={allocated} signIn={signedValue} generatorsEnabled={enabled}";
         }
 
+        // What the generator knows about an image model: the sizes it offers, its aspect ratios and
+        // how many reference images it takes. Read from the generator's own model list (nothing
+        // is generated or changed).
+        public static string ImageModelInfo(string modelId)
+        {
+            Type storeType = null, selectors = null;
+            foreach (var asm in AppDomain.CurrentDomain.GetAssemblies())
+            {
+                storeType ??= asm.GetType("Unity.AI.Image.Services.SessionPersistence.SharedStore");
+                selectors ??= asm.GetType("Unity.AI.ModelSelector.Services.Stores.Selectors.ModelSelectorSelectors");
+            }
+            if (storeType == null || selectors == null)
+                return "Model list not found.";
+            object store = storeType.GetProperty("Store", Any)?.GetValue(null);
+            object state = store?.GetType().GetProperty("State", Any)?.GetValue(store);
+            MethodInfo select = null;
+            foreach (MethodInfo m in selectors.GetMethods(Any))
+            {
+                if (m.Name == "SelectModelSettingsWithModelId" && m.GetParameters().Length == 2)
+                    select = m;
+            }
+            object model = select?.Invoke(null, new[] { state, modelId });
+            if (model == null)
+                return $"{modelId}: not in the model list (open the image generator once to load it).";
+            Type t = model.GetType();
+            string List(string field)
+            {
+                object value = t.GetField(field, Any)?.GetValue(model);
+                if (value is System.Collections.IEnumerable items && !(value is string))
+                {
+                    var parts = new System.Collections.Generic.List<string>();
+                    foreach (object item in items)
+                    {
+                        FieldInfo w = item?.GetType().GetField("width", Any), h = item?.GetType().GetField("height", Any);
+                        parts.Add(w != null && h != null ? $"{w.GetValue(item)}x{h.GetValue(item)}" : item?.ToString());
+                    }
+                    return string.Join(", ", parts);
+                }
+                return value?.ToString();
+            }
+            object native = t.GetField("nativeResolution", Any)?.GetValue(model);
+            string nativeText = native == null ? "?" : $"{native.GetType().GetField("width", Any)?.GetValue(native)}x{native.GetType().GetField("height", Any)?.GetValue(native)}";
+            return $"{modelId}: name={List("name")} sizingMode={List("sizingMode")} native={nativeText}\n  sizes: {List("imageSizes")}\n  aspectRatios: {List("aspectRatios")}\n  constants: {List("constants")}\n  operations: {List("operations")}\n  maxReferenceImages={List("maxReferenceImages")} limitations: {List("limitations")}";
+        }
+
         // Price quotes: what the generator window shows on its Generate button, asked without
         // generating anything (the package's own AssetGenerators.QuoteAsync). Quotes are asked one
         // after another; read QuoteReport once they have come back.

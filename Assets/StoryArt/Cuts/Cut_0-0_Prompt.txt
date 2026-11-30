@@ -77,3 +77,31 @@ Hand-painted East Asian ink-wash picture-book illustration with pale watercolor 
 -------------------------------
 견적은 6포인트(참조 있음)였다. 1회의 실제 비용이 9포인트여서, 한 장을 더 만들면 합계가 12포인트 한도를 넘는다
 (견적대로여도 15). 그래서 만들지 않았다. 쓰려던 설정: 같은 문구, 참조 = Cut_0-0_1.png, 강도 0.25(기본값).
+
+3회: seedream-4-5 (2026-12-01)
+------------------------------
+명령:        GenerateImage
+모델:        seedream-4-5
+크기:        1024 x 1024 요청, 4096 x 4096 받음 (원본은 jpg, 3.0MB)
+참조 이미지: 1장 = Assets/StoryArt/Cuts/Cut_0-0_1.png, 강도 0.25 (도구 기본값, 바꿀 수 없음)
+시드:        무작위 (-1)
+저장:        Assets/StoryArt/Cuts/Cut_0-0_3_seedream.png (guid 5fdc96a3502fb1441bc2ebd91860ccae)
+기록:        GeneratedAssets/5fdc96a3502fb1441bc2ebd91860ccae/01a22e8e-7f97-7719-93e4-3333fd185d89.jpg(.json)
+견적:        6포인트
+실제 비용:   7포인트 (잔액 817 -> 810)
+카탈로그:    등록하지 않았다
+문구 길이:   1017자. flux 결과의 문제(현대식 패딩, 짐승 발자국, 큰 인물, 펜 선 윤곽)를 막는 문장을 넣었다.
+
+문구:
+Hand-painted East Asian ink-wash picture-book illustration with pale watercolor tints on absorbent paper. Loose visible brush strokes, uneven washes, bleeding edges, dry-brush texture, simple shapes, wide quiet empty areas. Not 3D, not photoreal, not anime, not smooth digital art; no glossy light effects, no fine detail. Palette: pale gray, faded ochre, blue-gray and soot-black ink only. People are small and distant, seen from behind, from the side or as silhouettes; no close-up faces or hands. Full-bleed square: paint reaches every edge; no border, frame, paper margin, text, seal or signature. Accent: only the boy's jade-green headband is saturated. Scene: grey dawn after snowfall. A six-year-old boy stands alone in a vast empty snowfield, seen from behind, tiny (under 1/8 of the picture height), painted in the same loose wet brush as the land, no outline. Old East Asian quilted cotton robe (not a modern puffer jacket), straw sandals, jade-green cloth tied round his forehead. Faint oval sandal prints.
+
+결과:
+- 화풍: 애니메이션 배경화에 가깝다. 하늘과 눈밭은 매끈한 디지털 그러데이션이고, 아이는 고른 굵기의 선으로 윤곽을 딴 셀 그림풍이다.
+  "not anime, not smooth digital art", "no outline"을 따르지 않았다. 앞쪽에 먹 번짐 얼룩 몇 개가 장식처럼 얹혀 있을 뿐이다.
+- 색: 회색, 청회색에 더해 지평선의 주황빛 노을이 들어갔다(색 제한 밖). 머리띠는 청록.
+- 인물: 뒷모습. 크기는 화면 높이의 약 1/4. "1/8 이하"를 따르지 않았다.
+- 옷: 누비 솜옷과 띠, 짚신. 옛 옷으로 읽힌다(문구가 통했다).
+- 발자국: 타원형. 다만 줄무늬가 신발 밑창처럼 보인다.
+- 머리띠: 있음. 뒤에서 묶음.
+- 테두리, 액자, 글자, 낙관: 없음. 가장자리까지 채움.
+- 손, 얼굴: 무너진 곳 없음 (얼굴은 안 보임).
