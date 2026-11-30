@@ -80,8 +80,13 @@ namespace Game.Editor.Backend
                 return;
             }
 
+            // The deployment API only works while the Deployment window is open.
+            window.OpenWindow();
             running = Run(async () =>
             {
+                await Task.Delay(500);
+                // Opening the window replaces the placeholder implementation; read it again.
+                window = Deployments.Instance.DeploymentWindow;
                 List<IDeploymentItem> items = window.GetFromFiles(new[] { ModuleReference });
                 if (items.Count == 0)
                 {
