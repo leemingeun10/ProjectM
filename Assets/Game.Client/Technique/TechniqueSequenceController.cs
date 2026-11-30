@@ -165,7 +165,9 @@ namespace Game.Client.Technique
             hasPending = true;
             pendingStroke = stroke;
             pendingPoints = rawPoints;
-            pendingShape = strokeInput.LastShapePoints;
+            // The shape is judged on the points the turn is saved with, exactly as the server
+            // judges it (Game.Shared.HiddenShapeRule), not on the denser raw drag.
+            pendingShape = Game.Shared.HiddenShapeRule.ToShapePoints(rawPoints);
             pendingShapeSummary = DescribeShape();
             notice = null;
             OfferHiddenChoice();

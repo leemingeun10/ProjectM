@@ -14,6 +14,8 @@
   <!-- All of Game.Sim, linked (not copied) so the server judges with the same code as the game. -->
   <ItemGroup>
     <Compile Include="..\..\..\..\Assets\Game.sim\**\*.cs" Link="GameSim\%(RecursiveDir)%(Filename)%(Extension)" />
+    <!-- Rules and content shared with the game client (no engine code). -->
+    <Compile Include="..\..\..\..\Assets\Game.Shared\**\*.cs" Link="GameShared\%(RecursiveDir)%(Filename)%(Extension)" />
   </ItemGroup>
   <PropertyGroup>
     <PublishReadyToRunComposite>true</PublishReadyToRunComposite>

@@ -1,0 +1,16 @@
+{
+    "name": "Game.Shared",
+    "rootNamespace": "",
+    "references": [
+        "Game.sim"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": true
+}

@@ -119,15 +119,9 @@ namespace ProjectM.Training
                && a.StartDirectionX.Raw == b.StartDirectionX.Raw && a.StartDirectionY.Raw == b.StartDirectionY.Raw
                && a.EndDirectionX.Raw == b.EndDirectionX.Raw && a.EndDirectionY.Raw == b.EndDirectionY.Raw;
 
-        // The hidden turn's shape must be recognised as its technique, as in the workshop.
-        private static bool DrawnAs(IReadOnlyList<StrokePoint> points, string id)
-        {
-            var shape = new ShapePoint[points.Count];
-            for (int i = 0; i < points.Count; i++)
-                shape[i] = new ShapePoint((int)points[i].X.Raw, (int)points[i].Y.Raw);
-            ShapeMatchResult? match = ShapeRecognizer.Recognize(shape, ShapeTemplates.Active, ShapeRecognizer.DefaultThreshold);
-            return match.HasValue && match.Value.TemplateId == id;
-        }
+        // The hidden turn's shape must be recognised as its technique on the saved points: the
+        // same rule (Game.Shared.HiddenShapeRule) the workshop offers hidden turns by.
+        private static bool DrawnAs(IReadOnlyList<StrokePoint> points, string id) => Game.Shared.HiddenShapeRule.IsDrawnAs(points, id);
 
         public static long PathLengthRaw(IReadOnlyList<StrokePoint> points)
         {

@@ -483,3 +483,125 @@ public class ImportSwitchTests
         Assert.That(status.internalPower, Is.EqualTo(0));
     }
 }
+
+// The workshop and the server judge hidden shapes with the same rule on the same saved points
+// (Game.Shared.HiddenShapeRule), so whatever the workshop offers as a hidden turn, the server
+// accepts. Shapes modelled on a real slot (not the slot file itself): five 삼재검법 turns with
+// three different moves, ordinary slashes and an ordinary loop.
+public class WorkshopServerAgreementTests
+{
+    // A hand-drawn triangle: corners nudged and the sides wobbling, 24 saved points.
+    private static List<StrokePoint> WobblyTriangle(double side, int seed, double wobble)
+    {
+        var rng = new Random(seed);
+        double h = side * Math.Sqrt(3) / 2;
+        var corners = new[] { (0.0, h * 2 / 3), (-side / 2, -h / 3), (side / 2, -h / 3) };
+        for (int i = 0; i < 3; i++)
+            corners[i] = (corners[i].Item1 + (rng.NextDouble() - 0.5) * wobble, corners[i].Item2 + (rng.NextDouble() - 0.5) * wobble);
+        var loop = new[] { corners[0], corners[1], corners[2], corners[0] };
+        var pts = new List<StrokePoint>();
+        for (int i = 0; i < Draw.Points; i++)
+        {
+            double t = i / (double)(Draw.Points - 1) * 3;
+            int seg = Math.Min(2, (int)t);
+            double f = t - seg;
+            double x = loop[seg].Item1 + (loop[seg + 1].Item1 - loop[seg].Item1) * f + (rng.NextDouble() - 0.5) * wobble * 0.3;
+            double y = loop[seg].Item2 + (loop[seg + 1].Item2 - loop[seg].Item2) * f + (rng.NextDouble() - 0.5) * wobble * 0.3;
+            pts.Add(new StrokePoint((long)Math.Round(x * 1000), (long)Math.Round(y * 1000)));
+        }
+        return pts;
+    }
+
+    // Like the real slot: turns 0,4,6,7,9 are hidden triangles (Vertical, Horizontal, Horizontal,
+    // Thrust, Thrust), 1,2,5,8 slashes of ~3 cm, 3 an ordinary ~6.7 cm loop.
+    private static string RealLikeSlot(int seed)
+    {
+        var moves = new Dictionary<int, HiddenTechniqueMove>
+        {
+            [0] = HiddenTechniqueMove.VerticalSlash, [4] = HiddenTechniqueMove.HorizontalSlash, [6] = HiddenTechniqueMove.HorizontalSlash,
+            [7] = HiddenTechniqueMove.Thrust, [9] = HiddenTechniqueMove.Thrust,
+        };
+        var b = new TechniqueBuilder { InternalPower = 150 };
+        for (int turn = 0; turn < 10; turn++)
+        {
+            List<StrokePoint> pts = moves.ContainsKey(turn) ? WobblyTriangle(1.9, seed * 31 + turn, 0.15)
+                : turn == 3 ? Draw.Loop(1.07)
+                : Draw.Line(-1.5, -0.2 * turn, 1.5, 0.1 * turn);
+            // What the workshop does: recognise on the saved points, offer the hidden turn.
+            bool offered = moves.ContainsKey(turn) && Game.Shared.HiddenShapeRule.IsDrawnAs(pts, "triangle");
+            TechniqueAddResult added = offered
+                ? b.TryAddStep(false, StrokeAnalyzer.Analyze(pts), pts, "triangle", moves[turn])
+                : b.TryAddStep(false, StrokeAnalyzer.Analyze(pts), pts);
+            Assert.That(added, Is.EqualTo(TechniqueAddResult.Success));
+        }
+        return TechniqueJsonSerializer.Serialize(b);
+    }
+
+    [Test]
+    public void ARealLikeSlot_PassesWithTheAccountsInternalPower()
+    {
+        string json = RealLikeSlot(1);
+        int hidden = TechniqueJsonSerializer.Deserialize(json).steps.Count(s => s.IsHidden);
+        Assert.That(hidden, Is.EqualTo(5), "all five triangles recognised");
+
+        EntryCheck c = PvpEntryValidator.Check(json, 150);
+        Assert.That(c.Accepted, Is.True, c.Detail);
+        Assert.That(c.Recalculated, Is.EqualTo(0));
+
+        EntryCheck poor = PvpEntryValidator.Check(json, 20);
+        Assert.That(poor.Reason, Is.EqualTo("hidden_cost"), "5 turns x 5 내공 = 25");
+    }
+
+    [Test]
+    public void EveryHiddenTurnTheWorkshopOffers_TheServerAccepts()
+    {
+        int offered = 0, notOffered = 0;
+        for (int seed = 0; seed < 300; seed++)
+        {
+            // From clean to badly drawn, so some land near the recognition threshold.
+            List<StrokePoint> pts = WobblyTriangle(1.5 + seed % 5 * 0.2, seed, 0.1 + seed % 7 * 0.12);
+            var b = new TechniqueBuilder { InternalPower = 5 };
+            bool workshopOffers = Game.Shared.HiddenShapeRule.IsDrawnAs(pts, "triangle");
+            if (workshopOffers)
+            {
+                offered++;
+                b.TryAddStep(false, StrokeAnalyzer.Analyze(pts), pts, "triangle", HiddenTechniqueMove.Thrust);
+            }
+            else
+            {
+                notOffered++;
+                b.TryAddStep(false, StrokeAnalyzer.Analyze(pts), pts);
+            }
+            for (int t = 1; t < 10; t++)
+            {
+                List<StrokePoint> line = Draw.Line(-1, 0, 1, 0.1 * t);
+                b.TryAddStep(false, StrokeAnalyzer.Analyze(line), line);
+            }
+            EntryCheck c = PvpEntryValidator.Check(TechniqueJsonSerializer.Serialize(b), 5);
+            Assert.That(c.Accepted, Is.True, $"seed {seed}: {c.Reason} {c.Detail}");
+        }
+        Assert.That(offered, Is.GreaterThan(0));
+        Assert.That(notOffered, Is.GreaterThan(0), "the set reaches past the threshold");
+    }
+
+    [Test]
+    public void AHiddenTurnTheWorkshopWouldNotOffer_IsRefused()
+    {
+        for (int seed = 0; seed < 300; seed++)
+        {
+            List<StrokePoint> pts = WobblyTriangle(1.5, seed, 0.1 + seed % 7 * 0.12);
+            if (Game.Shared.HiddenShapeRule.IsDrawnAs(pts, "triangle"))
+                continue;
+            var b = new TechniqueBuilder { InternalPower = 5 };
+            b.TryAddStep(false, StrokeAnalyzer.Analyze(pts), pts, "triangle", HiddenTechniqueMove.Thrust);
+            for (int t = 1; t < 10; t++)
+            {
+                List<StrokePoint> line = Draw.Line(-1, 0, 1, 0.1 * t);
+                b.TryAddStep(false, StrokeAnalyzer.Analyze(line), line);
+            }
+            Assert.That(PvpEntryValidator.Check(TechniqueJsonSerializer.Serialize(b), 5).Reason, Is.EqualTo("hidden_shape"));
+            return;
+        }
+        Assert.Fail("no shape below the threshold was generated");
+    }
+}
