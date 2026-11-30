@@ -34,6 +34,10 @@ namespace Game.Editor.Build
             PlayerSettings.allowedAutorotateToPortraitUpsideDown = false;
             PlayerSettings.allowedAutorotateToLandscapeLeft = false;
             PlayerSettings.allowedAutorotateToLandscapeRight = false;
+            // Plain Activity entry point. GameActivity pulls in the games-activity prefab package,
+            // whose CMake glue step runs a generated batch file that fails on this PC (paths with
+            // spaces / a non-ASCII user folder); the game does not need GameActivity.
+            PlayerSettings.Android.applicationEntry = AndroidApplicationEntry.Activity;
             // Debug-key signing: no keystore of our own.
             PlayerSettings.Android.useCustomKeystore = false;
             AssetDatabase.SaveAssets();
@@ -49,10 +53,23 @@ namespace Game.Editor.Build
                 + $"자체 키스토어 {PlayerSettings.Android.useCustomKeystore}, 제품 {PlayerSettings.productName} {PlayerSettings.bundleVersion}";
         }
 
+        // Gradle keeps its cache under the user's home by default. When the Windows user name is not
+        // ASCII (C:\Users\신), the native (prefab/CMake) step writes a batch file that cmd.exe
+        // cannot read and the build fails ("'rogram' is not recognized ..."). The cache is moved to
+        // an ASCII path for this editor process only; the PC's environment is not changed.
+        public const string GradleUserHome = @"D:\ProjectM_Gradle";
+
         [MenuItem("Tools/Build/안드로이드 테스트 APK 만들기")]
         public static void Build()
         {
             Configure();
+            string home = Environment.GetEnvironmentVariable("GRADLE_USER_HOME") ?? Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+            if (!IsAscii(home))
+            {
+                Directory.CreateDirectory(GradleUserHome);
+                Environment.SetEnvironmentVariable("GRADLE_USER_HOME", GradleUserHome);
+                Debug.Log("[Build] GRADLE_USER_HOME=" + GradleUserHome + " (사용자 폴더 경로에 ASCII가 아닌 문자가 있어 옮김)");
+            }
             string[] scenes = EditorBuildSettings.scenes.Where(s => s.enabled).Select(s => s.path).ToArray();
             Directory.CreateDirectory(OutputDirectory);
             string path = Path.Combine(OutputDirectory, $"geomro-test-{DateTime.Now:yyyyMMdd-HHmm}.apk");
@@ -69,11 +86,23 @@ namespace Game.Editor.Build
             Debug.Log("[Build] " + LastReport);
         }
 
+        private static bool IsAscii(string s)
+        {
+            foreach (char c in s)
+            {
+                if (c > 127)
+                    return false;
+            }
+            return true;
+        }
+
         private static string Summarize(BuildReport report, string[] scenes)
         {
             BuildSummary s = report.summary;
             var sb = new StringBuilder();
-            sb.AppendLine($"결과 {s.result}, 경로 {s.outputPath}, 크기 {s.totalSize / 1048576.0:0.0}MB, 시간 {s.totalTime:hh\\:mm\\:ss}, 경고 {s.totalWarnings}, 오류 {s.totalErrors}");
+            long fileSize = File.Exists(s.outputPath) ? new FileInfo(s.outputPath).Length : -1;
+            sb.AppendLine($"결과 {s.result}, 경로 {s.outputPath}, APK 파일 {(fileSize < 0 ? "없음" : (fileSize / 1048576.0).ToString("0.0") + "MB")}, "
+                + $"보고서 크기 {s.totalSize / 1048576.0:0.0}MB, 시간 {s.totalTime:hh\\:mm\\:ss}, 경고 {s.totalWarnings}, 오류 {s.totalErrors}");
             sb.AppendLine("씬: " + string.Join(", ", scenes));
             var warnings = new List<string>();
             foreach (BuildStep step in report.steps)
