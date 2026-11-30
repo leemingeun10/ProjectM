@@ -40,6 +40,7 @@ namespace Game.Client.Story
         {
             File.WriteAllText(FilePath, StoryProgressJson.Serialize(progress), new UTF8Encoding(false));
             Debug.Log($"[Story] 저장 완료 (클리어 {progress.Cleared}, 답 {progress.Q1}/{progress.Q2}/{progress.Q3}/{progress.Q4}, 결과 {progress.Path}): {FilePath}");
+            SaveEvents.Raise(SaveKeys.Story);
         }
     }
 }

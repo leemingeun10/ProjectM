@@ -13,8 +13,16 @@ namespace Game.Client.Online
     {
         public const float TimeoutSeconds = 10f;
 
-        // Replaced in later steps to add the work that follows the sign-in.
-        public static Func<Task> Work = () => OnlineService.StartAsync();
+        public static Func<Task> Work = RunAsync;
+
+        // Sign-in, then (once per player per app session) the cloud save merge.
+        public static async Task RunAsync()
+        {
+            if (!await OnlineService.StartAsync())
+                return;
+            if (!CloudSyncService.IsSynced)
+                await CloudSyncService.SyncAsync();
+        }
 
         public IEnumerator Prepare(Action<float> report)
         {

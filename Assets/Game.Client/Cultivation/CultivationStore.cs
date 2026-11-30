@@ -53,6 +53,7 @@ namespace Game.Client.Cultivation
             File.WriteAllText(FilePath, CultivationJsonSerializer.Serialize(stats), new UTF8Encoding(false));
             Debug.Log($"[Cultivation] 저장 완료 (외공 {stats.ExternalPower}, 내공 {stats.InternalPower}, 마지막 수련 {stats.LastTrainingDate}): {FilePath}");
             Saved?.Invoke(stats);
+            SaveEvents.Raise(SaveKeys.Cultivation);
         }
     }
 }

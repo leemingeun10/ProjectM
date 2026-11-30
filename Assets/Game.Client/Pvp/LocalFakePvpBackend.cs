@@ -75,6 +75,7 @@ namespace Game.Client.Pvp
 
             File.WriteAllText(FilePath, PvpJsonSerializer.Serialize(updated), new UTF8Encoding(false));
             Debug.Log($"[Pvp] 전적 저장 ({outcome}): {updated.Wins}승 {updated.Losses}패 {updated.Draws}무 → {FilePath}");
+            SaveEvents.Raise(SaveKeys.PvpRecord);
         }
 
         // Missing file = no games yet. A corrupt/unsupported file is reported and treated as fresh,

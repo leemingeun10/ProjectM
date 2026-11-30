@@ -106,6 +106,8 @@ namespace Game.Client.Technique
             string path = GetFilePath(slot);
             File.WriteAllText(path, TechniqueJsonSerializer.Serialize(builder), new UTF8Encoding(false));
             Debug.Log($"[TechniqueSlot] 슬롯 {slot}: {builder.TurnCount}개 스텝 저장 완료: {path}");
+            SlotRevisionStore.Bump(slot);
+            SaveEvents.Raise(SaveKeys.Slot(slot));
         }
 
         public static void Delete(int slot)
@@ -117,6 +119,8 @@ namespace Game.Client.Technique
 
             File.Delete(path);
             Debug.Log($"[TechniqueSlot] 슬롯 {slot} 삭제됨: {path}");
+            SlotRevisionStore.Bump(slot);
+            SaveEvents.Raise(SaveKeys.Slot(slot));
         }
 
         private static void EnsureMigrated()
