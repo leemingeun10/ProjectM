@@ -1,0 +1,41 @@
+{
+    "asset": "6a0397d007b746b41b475a3ce16c6327",
+    "fileName": "01a22e81-53e6-7244-8344-238de5cc3270.jpg",
+    "prompt": "Hand-painted East Asian ink-wash picture-book illustration with pale watercolor tints on absorbent paper. Loose visible brush strokes, uneven washes, bleeding edges, dry-brush texture, simple shapes, wide quiet empty areas. Not 3D, not photoreal, not anime, not smooth digital art; no glossy light effects, no fine detail. Palette: pale gray, faded ochre, blue-gray and soot-black ink only. People are small and distant, seen from behind, from the side or as silhouettes; no close-up faces or hands. Full-bleed square: paint reaches every edge; no border, frame, paper margin, text, seal or signature. Accent: the only saturated color is the boy's small jade-green headband. Scene: after the snowfall, grey dawn. A six-year-old boy in a padded winter jacket stands alone in a wide empty snowfield, very small, seen from behind, a jade-green cloth band tied around his forehead with its ends hanging at the back of his head. A short trail of footprints behind him. Faint mountains far away. Nobody else.",
+    "negativePrompt": "",
+    "model": "flux-2-pro",
+    "modelName": "Flux 2 (Pro)",
+    "customSeed": -1,
+    "w3CTraceId": "",
+    "feedback": 0,
+    "refinementMode": "Generation",
+    "pixelateTargetSize": 0,
+    "pixelateKeepImageSize": false,
+    "pixelatePixelBlockSize": 0,
+    "pixelatePixelGridSize": 0,
+    "pixelateMode": 0,
+    "pixelateOutlineThickness": 0,
+    "doodles": {
+        "m_Items": [
+            {
+                "doodleReferenceType": 7,
+                "doodle": [],
+                "label": "Image",
+                "strength": 0.25,
+                "invertStrength": false,
+                "assetReferenceGuid": "f3baf1c924d70a541af9df812f0ee1a6",
+                "unlabeledIndex": -1
+            }
+        ]
+    },
+    "upscaleFactor": 0,
+    "dimensions": {
+        "width": 1024,
+        "height": 1024
+    },
+    "spriteSheet": false,
+    "duration": 0.0,
+    "dynamicParams": {
+        "serializedData": []
+    }
+}

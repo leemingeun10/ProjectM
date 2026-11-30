@@ -40,3 +40,40 @@ Hand-painted East Asian monochrome ink painting on absorbent paper, almost black
 
 컷 2 "궤짝 틈으로 보이는 흰 옷의 등과 매화 소매" (참조: Cut_0-0_1.png):
 [공통 화풍 문단] Accent: the only saturated color is a small touch of plum red, plum blossoms embroidered at the end of one white sleeve. Scene: seen from inside a dark wooden chest through a narrow horizontal gap; the dark chest boards fill the top and bottom of the picture. Through the gap, in dim lantern light, the back of a standing man in a long white robe, seen from behind, no face. Beyond him only a dim room. No weapon raised, no violence.
+
+모델 비교 (2026-12-01): 컷 3 "눈밭에 혼자 선 아이"
+==================================================
+목적: 6포인트로 견적이 나온 모델이 컷 1(gemini-3.0-pro)과 같은 화풍을 내는지 본다. 다시 생성하지 않는다.
+
+문구 (두 모델 공통, 1002자. 공통 화풍 문단 + 아래 문장):
+Hand-painted East Asian ink-wash picture-book illustration with pale watercolor tints on absorbent paper. Loose visible brush strokes, uneven washes, bleeding edges, dry-brush texture, simple shapes, wide quiet empty areas. Not 3D, not photoreal, not anime, not smooth digital art; no glossy light effects, no fine detail. Palette: pale gray, faded ochre, blue-gray and soot-black ink only. People are small and distant, seen from behind, from the side or as silhouettes; no close-up faces or hands. Full-bleed square: paint reaches every edge; no border, frame, paper margin, text, seal or signature. Accent: the only saturated color is the boy's small jade-green headband. Scene: after the snowfall, grey dawn. A six-year-old boy in a padded winter jacket stands alone in a wide empty snowfield, very small, seen from behind, a jade-green cloth band tied around his forehead with its ends hanging at the back of his head. A short trail of footprints behind him. Faint mountains far away. Nobody else.
+
+1회: flux-2-pro
+---------------
+명령:        GenerateImage
+모델:        flux-2-pro
+크기:        1024 x 1024 요청, 1008 x 1008 받음 (원본은 jpg)
+참조 이미지: 1장 = Assets/StoryArt/Cuts/Cut_0-0_1.png, 강도 0.25
+             (도구 기본값. 생성 도구에 강도를 정하는 입력이 없어 바꾸지 못했다. 값은 생성 기록에서 확인)
+시드:        무작위 (-1)
+저장:        Assets/StoryArt/Cuts/Cut_0-0_3_flux.png (guid 6a0397d007b746b41b475a3ce16c6327)
+기록:        GeneratedAssets/6a0397d007b746b41b475a3ce16c6327/01a22e81-53e6-7244-8344-238de5cc3270.jpg(.json)
+견적:        6포인트 (참조 있음·없음 모두)
+실제 비용:   9포인트 (잔액 826 -> 817)
+카탈로그:    등록하지 않았다 (모델을 정하기 전의 비교용)
+
+결과:
+- 화풍: 거친 수채화지 위의 담채. 하늘과 산은 번진 붓질이지만, 아이는 가는 펜 선으로 또렷하게 윤곽을 딴 삽화풍이다.
+  컷 1 같은 먹 번짐과 마른 붓 자국은 인물에 없다. 3D나 사진 느낌은 없다.
+- 색: 회색, 황토, 청회색. 선명한 색은 청록 머리띠 하나. 컷 1보다 머리띠의 초록이 진하다.
+- 인물: 뒷모습, 화면 높이의 약 1/4. 문구의 "very small"보다 크다. 얼굴과 손은 보이지 않는다(작은 주먹만).
+- 머리띠: 이마에 두르고 뒤에서 묶어 끝이 길게 늘어진다. 있음.
+- 옷: 누빔 선이 있는 현대식 패딩 점퍼처럼 보인다. 옛 솜옷으로 읽히지 않는다.
+- 발자국: 발가락 자국이 찍힌 짐승 발자국 모양이다. 신발을 신은 아이의 발자국과 맞지 않는다.
+- 테두리, 액자, 글자, 낙관: 없음. 화면을 가장자리까지 채웠다.
+- 구도: 참조(컷 1)의 구도를 베끼지 않았다. 종이 색과 회청색 번짐은 비슷하다.
+
+2회: seedream-4-5 (만들지 않음)
+-------------------------------
+견적은 6포인트(참조 있음)였다. 1회의 실제 비용이 9포인트여서, 한 장을 더 만들면 합계가 12포인트 한도를 넘는다
+(견적대로여도 15). 그래서 만들지 않았다. 쓰려던 설정: 같은 문구, 참조 = Cut_0-0_1.png, 강도 0.25(기본값).
