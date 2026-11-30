@@ -147,13 +147,18 @@ namespace Game.Tests
                     Color32 c = CutFinish.Sample(x, y);
                     count++;
                     alphaSum += c.a / 255.0;
-                    if (c.a > strongest)
-                        strongest = c.a;
                     bool paper = c.r == CutFinish.Paper.r && c.g == CutFinish.Paper.g && c.b == CutFinish.Paper.b;
                     bool fleck = c.r == CutFinish.Fleck.r && c.g == CutFinish.Fleck.g && c.b == CutFinish.Fleck.b;
                     Assert.IsTrue(paper || fleck, $"Unexpected colour at {x},{y}.");
                     if (fleck)
+                    {
                         flecks++;
+                        Assert.AreEqual(CutFinish.FleckAlpha, c.a / 255f, 0.005f);
+                    }
+                    else if (c.a > strongest)
+                    {
+                        strongest = c.a;
+                    }
                 }
             }
             double mean = alphaSum / count;

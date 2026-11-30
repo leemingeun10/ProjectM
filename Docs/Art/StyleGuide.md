@@ -40,7 +40,7 @@
 Hand-painted East Asian ink-wash picture-book illustration with pale watercolor tints on absorbent paper. Loose visible brush strokes, uneven washes, bleeding edges, dry-brush texture, simple shapes, wide quiet empty areas. Not 3D, not photoreal, not anime, not smooth digital art; no glossy light effects, no fine detail. Palette: pale gray, faded ochre, blue-gray and soot-black ink only. People are small and distant, seen from behind, from the side or as silhouettes; no close-up faces or hands. Full-bleed square: paint reaches every edge; no border, frame, paper margin, text, seal or signature.
 ```
 
-- 길이: 607자. 문구 전체는 **1024자 이하**로 쓴다. Unity AI 생성기는 문구를 1024자에서 자른다(`PromptUtilities.maxPromptLength`). 장면 문장에 쓸 수 있는 길이는 약 400자다.
+- 길이: 601자. 문구 전체는 **1024자 이하**로 쓴다. Unity AI 생성기는 문구를 1024자에서 자른다(`PromptUtilities.maxPromptLength`). 장면 문장에 쓸 수 있는 길이는 약 400자다.
 - 기존 시험 그림의 문구(Survey.md 부록 A-24, A-25)에서 가져온 것: ink-wash, watercolor, visible brush strokes, simple shapes, 색 세 가지, "fills the entire canvas edge to edge: no border, no frame, no paper margin, no text".
 - 새로 넣은 것: 사람을 작게·뒤나 옆에서, 얼굴과 손 클로즈업 금지, 낙관·서명 금지, 매끈한 디지털 그림과 빛 효과 금지, 번짐과 마른 붓 질감, 넓은 여백.
 - 뺀 것: "storybook style … Simple face with few lines"(얼굴을 그리게 만든다), "Do not copy its 3D rendering"(3D 컨셉을 참조로 쓰지 않으므로 필요 없다).
