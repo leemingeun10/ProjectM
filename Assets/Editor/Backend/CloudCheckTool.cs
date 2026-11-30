@@ -45,7 +45,7 @@ namespace Game.Editor.Backend
                 foreach (KeyValuePair<string, Item> kv in plain)
                     sb.AppendLine($"Default {kv.Key}: {Short(kv.Value.Value.GetAsString())}");
                 Dictionary<string, Item> prot = await CloudSaveService.Instance.Data.Player.LoadAsync(
-                    new HashSet<string> { SaveKeys.Cultivation }, new LoadOptions(new ProtectedReadAccessClassOptions()));
+                    new HashSet<string> { SaveKeys.Cultivation, SaveKeys.PvpRecord, "pvp_last" }, new LoadOptions(new ProtectedReadAccessClassOptions()));
                 foreach (KeyValuePair<string, Item> kv in prot)
                     sb.AppendLine($"Protected {kv.Key}: {Short(kv.Value.Value.GetAsString())}");
                 if (prot.Count == 0)
