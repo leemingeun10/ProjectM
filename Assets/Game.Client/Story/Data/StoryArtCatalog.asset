@@ -19,3 +19,7 @@ MonoBehaviour:
     image: {fileID: 2800000, guid: d0305bf125eaf004394ba9fe90bc7a68, type: 3}
   - key: 0-0/3
     image: {fileID: 2800000, guid: 5fdc96a3502fb1441bc2ebd91860ccae, type: 3}
+  - key: 0-0/1
+    image: {fileID: 2800000, guid: 0a24b05ca34cd8f4dbe474d321324595, type: 3}
+  - key: 0-0/2
+    image: {fileID: 2800000, guid: 440a53a0a7f3ade4e894070fbd66c1a0, type: 3}

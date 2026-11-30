@@ -1,0 +1,41 @@
+{
+    "asset": "82c05cafb0f50b649baddd0967fdf8f0",
+    "fileName": "01a22e9d-f279-7997-ba95-d9d8173fabbb.jpg",
+    "prompt": "Soft hand-painted picture-book illustration like an East Asian animated-film background: smooth misty gradient washes, a few loose black ink-brush blots and dry strokes near the bottom edge, wide quiet empty areas. Figures are small, thin dark outline, flat muted fills, seen from behind or the side; no close-up faces or hands. Old East Asia: quilted cotton robes, straw sandals, no modern objects. Palette: cool gray, blue-gray, warm off-white, soot-black; overcast, no orange or pink sky, no sunset glow. Full-bleed square, paint to every edge; no border, frame, text, seal or signature. Accent: the only saturated color is a small red plum blossom embroidered at the end of one white sleeve. Scene: view from inside a dark wooden chest through a narrow horizontal gap; dark chest boards fill the top and bottom thirds. Through the gap, in dim lantern light: the back of a standing man in a long white robe, seen from behind, no face, one sleeve end visible. A dim plain room beyond. No weapon, no violence.",
+    "negativePrompt": "",
+    "model": "seedream-4-5",
+    "modelName": "Seedream 4.5",
+    "customSeed": -1,
+    "w3CTraceId": "",
+    "feedback": 0,
+    "refinementMode": "Generation",
+    "pixelateTargetSize": 0,
+    "pixelateKeepImageSize": false,
+    "pixelatePixelBlockSize": 0,
+    "pixelatePixelGridSize": 0,
+    "pixelateMode": 0,
+    "pixelateOutlineThickness": 0,
+    "doodles": {
+        "m_Items": [
+            {
+                "doodleReferenceType": 7,
+                "doodle": [],
+                "label": "Image",
+                "strength": 0.25,
+                "invertStrength": false,
+                "assetReferenceGuid": "5fdc96a3502fb1441bc2ebd91860ccae",
+                "unlabeledIndex": -1
+            }
+        ]
+    },
+    "upscaleFactor": 0,
+    "dimensions": {
+        "width": 1024,
+        "height": 1024
+    },
+    "spriteSheet": false,
+    "duration": 0.0,
+    "dynamicParams": {
+        "serializedData": []
+    }
+}

@@ -105,3 +105,69 @@ Hand-painted East Asian ink-wash picture-book illustration with pale watercolor 
 - 머리띠: 있음. 뒤에서 묶음.
 - 테두리, 액자, 글자, 낙관: 없음. 가장자리까지 채움.
 - 손, 얼굴: 무너진 곳 없음 (얼굴은 안 보임).
+
+
+서장 완성: seedream-4-5 (2026-12-01)
+====================================
+기준 그림이 seedream 컷 3으로 바뀌었다 (Docs/Art/StyleGuide.md). 게임에 쓰는 서장 그림은 아래 세 장이다.
+  0-0/1 -> Cut_0-0_1.png   0-0/2 -> Cut_0-0_2.png   0-0/3 -> Cut_0-0_3.png
+쓰지 않는 그림: Cut_0-0_1_gemini.png (전 Cut_0-0_1.png), Cut_0-0_3_flux.png, Cut_0-0_2_x1.png, Cut_0-0_2_x2.png
+파일: 생성기는 4096 x 4096을 준다. 저장소에는 2048 x 2048로 줄인 PNG를 두고, 4096 원본은 D:\ProjectM_ArtOriginals\ 로 옮겼다.
+공통 설정: GenerateImage, seedream-4-5, 1024 x 1024 요청, 참조 = Cut_0-0_3.png (강도 0.25, 도구 기본값), 시드 무작위.
+
+컷 3 (지난 생성, 7포인트): Cut_0-0_3_seedream.png -> Cut_0-0_3.png (2048로 줄임, guid 그대로 5fdc96a3...)
+  4096 원본: D:\ProjectM_ArtOriginals\Cut_0-0_3_4096.png
+
+컷 1 "눈 덮인 초가와 등불"
+--------------------------
+저장:      Assets/StoryArt/Cuts/Cut_0-0_1.png (guid 0a24b05ca34cd8f4dbe474d321324595)
+기록:      GeneratedAssets/0a24b05ca34cd8f4dbe474d321324595/01a22e9c-beb6-7768-8ebc-154bc1482ec6.jpg.json
+4096 원본: D:\ProjectM_ArtOriginals\Cut_0-0_1_4096.png
+실제 비용: 7포인트 (810 -> 803). 견적 6.
+문구 (989자):
+Soft hand-painted picture-book illustration like an East Asian animated-film background: smooth misty gradient washes, a few loose black ink-brush blots and dry strokes near the bottom edge, wide quiet empty areas. Figures are small, thin dark outline, flat muted fills, seen from behind or the side; no close-up faces or hands. Old East Asia: quilted cotton robes, straw sandals, no modern objects. Palette: cool gray, blue-gray, warm off-white, soot-black; overcast, no orange or pink sky, no sunset glow. Full-bleed square, paint to every edge; no border, frame, text, seal or signature. Accent: the only saturated color is one small red paper lantern and its faint red glow on the snow of the eaves. Scene: snowy night at the foot of a mountain range. One small thatched cottage with snow piled on its eaves, low in the picture, a single lantern hanging under the eaves. Snow is falling. Dark gray-blue night sky, pale snowfield and faint mountains fill most of the picture. No people.
+
+결과:
+- 초가의 처마 한쪽과 흙벽, 기둥에 걸린 붉은 등불, 그 뒤로 눈 덮인 언덕과 어두운 청회색 밤하늘. 눈이 내린다. 사람 없음.
+- 처마의 눈과 바닥의 눈이 등불 빛에 붉게 물들었다 (지문 "처마에 쌓인 눈이 등불 빛을 받아 붉었다"와 맞는다).
+- 문구는 "작은 초가 한 채를 화면 아래쪽에"였는데, 초가를 가까이서 한쪽만 잘라 그렸다. 대본 묘사에서 벗어나지는 않는다.
+- 선명한 색은 붉은 등불과 그 빛뿐. 노을 없음. 테두리, 글자, 낙관 없음.
+- 컷 3과 같은 눈 언덕, 같은 먹 얼룩이 아래쪽에 있다. 다시 생성하지 않았다.
+
+컷 2 "궤짝 틈으로 보이는 흰 옷의 등과 매화 소매", 1회차
+--------------------------------------------------------
+저장:      Assets/StoryArt/Cuts/Cut_0-0_2_x1.png (guid 82c05cafb0f50b649baddd0967fdf8f0)
+기록:      GeneratedAssets/82c05cafb0f50b649baddd0967fdf8f0/01a22e9d-f279-7997-ba95-d9d8173fabbb.jpg.json
+4096 원본: D:\ProjectM_ArtOriginals\Cut_0-0_2_x1_4096.png
+실제 비용: 7포인트 (803 -> 796)
+문구 (1010자):
+Soft hand-painted picture-book illustration like an East Asian animated-film background: smooth misty gradient washes, a few loose black ink-brush blots and dry strokes near the bottom edge, wide quiet empty areas. Figures are small, thin dark outline, flat muted fills, seen from behind or the side; no close-up faces or hands. Old East Asia: quilted cotton robes, straw sandals, no modern objects. Palette: cool gray, blue-gray, warm off-white, soot-black; overcast, no orange or pink sky, no sunset glow. Full-bleed square, paint to every edge; no border, frame, text, seal or signature. Accent: the only saturated color is a small red plum blossom embroidered at the end of one white sleeve. Scene: view from inside a dark wooden chest through a narrow horizontal gap; dark chest boards fill the top and bottom thirds. Through the gap, in dim lantern light: the back of a standing man in a long white robe, seen from behind, no face, one sleeve end visible. A dim plain room beyond. No weapon, no violence.
+
+결과: 명백한 실패로 보고 다시 그렸다.
+- 가운데 띠에는 요청대로 방 안, 등불, 흰 옷의 뒷모습, 소매 끝 붉은 매화가 있다.
+- 그러나 궤짝이 앞뒤가 맞지 않는 상자 틀로 그려졌고, 틀 위쪽 구멍으로 바깥 하늘이, 아래쪽 구멍으로 눈밭과 먹 얼룩이 보인다
+  (참조 그림의 하늘과 눈밭이 섞여 들어왔다). 실내 장면인 대본과 다르다.
+- 사내의 머리가 짧은 현대식 머리다.
+
+컷 2, 2회차 (다시 그리기)
+-------------------------
+저장:      Assets/StoryArt/Cuts/Cut_0-0_2_x2.png (guid 07d8afe3b523f9d49a5308a5d5e0977e)
+기록:      GeneratedAssets/07d8afe3b523f9d49a5308a5d5e0977e/01a22e9f-a34e-78f0-9b73-be1667ad1481.jpg.json
+4096 원본: D:\ProjectM_ArtOriginals\Cut_0-0_2_x2_4096.png
+실제 비용: 7포인트 (796 -> 789)
+문구 (1013자, "실내, 화면 대부분이 궤짝 안의 어둠, 가운데 가는 틈 하나, 상투, 하늘과 눈 없음"으로 고침):
+Soft hand-painted picture-book illustration like an East Asian animated-film background: smooth misty gradient washes, a few loose black ink-brush blots and dry strokes near the bottom edge, wide quiet empty areas. Figures are small, thin dark outline, flat muted fills, seen from behind or the side; no close-up faces or hands. Old East Asia: quilted cotton robes, straw sandals, no modern objects. Palette: cool gray, blue-gray, warm off-white, soot-black; overcast, no orange or pink sky, no sunset glow. Full-bleed square, paint to every edge; no border, frame, text, seal or signature. Accent: the only saturated color is a small red plum blossom embroidered on one white sleeve end. Scene: indoors at night. Almost the whole picture is the flat black inside of a closed wooden chest; one thin horizontal slit of light crosses the middle. Through the slit: a dim room and the back of a man in a long white robe, hair in a topknot, seen from behind. Dim lantern light. No sky, no snow, no outdoors, no weapon.
+
+결과: 이것도 대본과 다르다.
+- 눈밭 한가운데에 큰 검은 궤짝이 놓여 있고, 그 앞에 흰 옷의 사내가 뒷모습으로 서 있다. 궤짝을 밖에서 본 그림이다.
+  "궤짝 안에서 틈으로 본다"는 시점을 따르지 않았다. 참조 그림의 눈밭과 하늘, 먹 얼룩이 그대로 들어왔다.
+- 상투와 소매의 붉은 매화는 맞게 나왔다. 화풍은 컷 3과 같다.
+- 생성 횟수(3회)를 다 써서 더 그리지 않았다.
+
+게임에 넣은 컷 2: 1회차 그림에서 잘라 낸 것 (생성 아님)
+-------------------------------------------------------
+저장:      Assets/StoryArt/Cuts/Cut_0-0_2.png (guid 440a53a0a7f3ade4e894070fbd66c1a0)
+만든 법:   1회차 4096 원본에서 가운데 띠를 정사각형으로 잘랐다: x 1068~3028, y 1104~3064 (1960 x 1960). 2048 x 2048로 맞췄다(1.04배).
+결과:      위아래에 어두운 궤짝 널, 그 사이로 방 안의 등불과 흰 옷의 등, 소매 끝 붉은 매화. 바깥 하늘과 눈밭은 잘려 나갔다.
+남은 문제: 사내의 머리가 짧은 현대식 머리다. 인물이 화면 높이의 3/4로 크다("인물은 작게" 규칙 밖). 등불 빛이 주황빛이다.
+           틈이 가늘지 않고 넓은 창처럼 보인다.

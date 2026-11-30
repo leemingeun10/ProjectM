@@ -1,0 +1,41 @@
+{
+    "asset": "0a24b05ca34cd8f4dbe474d321324595",
+    "fileName": "01a22e9c-beb6-7768-8ebc-154bc1482ec6.jpg",
+    "prompt": "Soft hand-painted picture-book illustration like an East Asian animated-film background: smooth misty gradient washes, a few loose black ink-brush blots and dry strokes near the bottom edge, wide quiet empty areas. Figures are small, thin dark outline, flat muted fills, seen from behind or the side; no close-up faces or hands. Old East Asia: quilted cotton robes, straw sandals, no modern objects. Palette: cool gray, blue-gray, warm off-white, soot-black; overcast, no orange or pink sky, no sunset glow. Full-bleed square, paint to every edge; no border, frame, text, seal or signature. Accent: the only saturated color is one small red paper lantern and its faint red glow on the snow of the eaves. Scene: snowy night at the foot of a mountain range. One small thatched cottage with snow piled on its eaves, low in the picture, a single lantern hanging under the eaves. Snow is falling. Dark gray-blue night sky, pale snowfield and faint mountains fill most of the picture. No people.",
+    "negativePrompt": "",
+    "model": "seedream-4-5",
+    "modelName": "Seedream 4.5",
+    "customSeed": -1,
+    "w3CTraceId": "",
+    "feedback": 0,
+    "refinementMode": "Generation",
+    "pixelateTargetSize": 0,
+    "pixelateKeepImageSize": false,
+    "pixelatePixelBlockSize": 0,
+    "pixelatePixelGridSize": 0,
+    "pixelateMode": 0,
+    "pixelateOutlineThickness": 0,
+    "doodles": {
+        "m_Items": [
+            {
+                "doodleReferenceType": 7,
+                "doodle": [],
+                "label": "Image",
+                "strength": 0.25,
+                "invertStrength": false,
+                "assetReferenceGuid": "5fdc96a3502fb1441bc2ebd91860ccae",
+                "unlabeledIndex": -1
+            }
+        ]
+    },
+    "upscaleFactor": 0,
+    "dimensions": {
+        "width": 1024,
+        "height": 1024
+    },
+    "spriteSheet": false,
+    "duration": 0.0,
+    "dynamicParams": {
+        "serializedData": []
+    }
+}
