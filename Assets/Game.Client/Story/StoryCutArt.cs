@@ -45,5 +45,30 @@ namespace Game.Client.Story
             float height = texture / box;
             return new Rect(0f, (1f - height) * 0.5f, 1f, height);
         }
+
+        // One slow breath of the drift below, in seconds.
+        public const float DriftPeriod = 48f;
+        // How far the picture is drawn in at full strength (a fraction of its width).
+        public const float DriftAmount = 0.06f;
+
+        // A picture that stays on screen for many lines should not look like a frozen frame: the
+        // shown part closes in a little and back again, very slowly, sliding slightly sideways.
+        // uv is the part shown at rest (CoverUv); seconds is how long this picture has been up;
+        // strength 0..1 scales the movement (0 = none). At seconds 0 the result is uv itself, so a
+        // new picture never jumps, and the result always lies inside uv with uv's own shape.
+        public static Rect DriftUv(Rect uv, float seconds, float strength)
+        {
+            strength = Mathf.Clamp01(strength);
+            if (strength <= 0f || seconds <= 0f)
+                return uv;
+            float phase = seconds * 2f * Mathf.PI / DriftPeriod;
+            float closeIn = 0.5f - 0.5f * Mathf.Cos(phase);
+            float scale = 1f - DriftAmount * strength * closeIn;
+            float width = uv.width * scale;
+            float height = uv.height * scale;
+            // Where the smaller window sits in the room it freed: centred at first, then swaying.
+            float sway = 0.5f + 0.5f * Mathf.Sin(phase / 1.5f);
+            return new Rect(uv.x + (uv.width - width) * sway, uv.y + (uv.height - height) * 0.5f, width, height);
+        }
     }
 }

@@ -5,7 +5,8 @@ namespace Game.Client.Story
     // The finish every story cut is shown under: one layer laid over the illustration, the same
     // for all cuts, so pictures that came out with slightly different colours read as one set.
     // It is a wash of warm paper colour (lowers saturation and contrast a little, a weak colour
-    // correction) with the grain of hanji on it: lighter fibre streaks and a few dark flecks.
+    // correction) with a fine paper texture on it: soft mottling, the paper's tooth and a few dark
+    // flecks. There are no fibre streaks: over smooth areas of a picture they read as wavy lines.
     // The illustration files are not changed. How strong it is belongs to the cut screen
     // (StoryStagePlayer.FinishStrength), which fades this layer as a whole.
     //
@@ -22,13 +23,13 @@ namespace Game.Client.Story
         public static readonly Color32 Paper = new Color32(238, 226, 200, 255);
         public static readonly Color32 Fleck = new Color32(92, 74, 54, 255);
 
-        // Alpha of the plain wash, how much mottling moves it, what a fibre adds, and a fleck's own.
+        // Alpha of the plain wash, how much the mottling and the finer grain move it, and a fleck's own.
         public const float WashAlpha = 0.10f;
         public const float MottleAlpha = 0.04f;
-        public const float FibreAlpha = 0.07f;
+        public const float GrainAlpha = 0.02f;
         public const float FleckAlpha = 0.22f;
-        // The strongest the layer gets anywhere (a fibre on the densest wash).
-        public const float MaxAlpha = WashAlpha + MottleAlpha + FibreAlpha;
+        // The strongest the layer gets anywhere.
+        public const float MaxAlpha = WashAlpha + MottleAlpha + GrainAlpha + 0.02f;
 
         private static Texture2D texture;
 
@@ -51,25 +52,16 @@ namespace Game.Client.Story
             if (Hash(x, y, 7) > 0.9985f)
                 return new Color32(Fleck.r, Fleck.g, Fleck.b, (byte)Mathf.RoundToInt(FleckAlpha * 255f));
 
-            // Clouds a few fingers wide.
+            // Clouds a few fingers wide, and a finer unevenness within them.
             float mottle = Noise(x, y, 8, 8, 1) * 2f - 1f;
-            // Fibres: thin streaks that wander instead of running straight (a straight set of
-            // streaks in two directions reads as a woven grid). Long ones lie roughly one way, as
-            // the fibres of a sheet do; a few short ones cross them.
-            float wander = (Noise(x, y, 5, 5, 5) - 0.5f) * 56f;
-            float longFibre = Peak(Noise(x, y + wander, 3, 120, 2), 0.80f);
-            float drift = (Noise(x, y, 7, 7, 6) - 0.5f) * 72f;
-            float shortFibre = Peak(Noise(x + drift, y + wander * 0.5f, 90, 14, 3), 0.88f) * 0.6f;
-            float fibre = Mathf.Max(longFibre, shortFibre);
+            float grain = Noise(x, y, 96, 96, 2) * 2f - 1f;
             // The paper's tooth, pixel by pixel.
             float tooth = (Hash(x, y, 4) - 0.5f) * 0.03f;
 
-            float alpha = WashAlpha + MottleAlpha * mottle + FibreAlpha * fibre + tooth;
+            float alpha = WashAlpha + MottleAlpha * mottle + GrainAlpha * grain + tooth;
             alpha = Mathf.Clamp(alpha, 0f, MaxAlpha);
             return new Color32(Paper.r, Paper.g, Paper.b, (byte)Mathf.RoundToInt(alpha * 255f));
         }
-
-        private static float Peak(float value, float from) => Mathf.Clamp01((value - from) / 0.12f);
 
         // Value noise with cellsX by cellsY cells across the pattern; wraps at the pattern's edge.
         private static float Noise(float x, float y, int cellsX, int cellsY, int seed)

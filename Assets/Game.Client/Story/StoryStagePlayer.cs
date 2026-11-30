@@ -39,6 +39,8 @@ namespace Game.Client.Story
         // How strongly the common finish (CutFinish: paper wash and hanji grain) lies over an
         // illustration. 0 = none.
         [SerializeField, Range(0f, 1f)] private float finishStrength = 1f;
+        // How much an illustration that stays up moves (StoryCutArt.DriftUv). 0 = still.
+        [SerializeField, Range(0f, 1f)] private float driftStrength = 0.5f;
         [SerializeField] private Text speakerText;
         [SerializeField] private Text lineText;
         [Header("Panel (tutorial, battle, defeat, choice)")]
@@ -85,6 +87,24 @@ namespace Game.Client.Story
 
         // The layer of the common finish, made on first use over the illustration.
         private RawImage finishLayer;
+        // The illustration on screen (null while a placeholder, a blackout or a panel is up), the
+        // part of it shown at rest, and when it came up (unscaled time). Cuts that follow each
+        // other with the same illustration keep all three, so the screen does not change.
+        private Texture2D shownPicture;
+        private Rect shownUv;
+        private float shownAt;
+
+        // The illustration the cut on screen shows, or null.
+        public Texture2D ShownPicture => shownPicture;
+        // How long that illustration has been up, in seconds.
+        public float ShownSeconds => shownPicture != null ? Time.unscaledTime - shownAt : 0f;
+
+        // The drift's strength, 0..1 (0 = the illustration stays still).
+        public float DriftStrength
+        {
+            get => driftStrength;
+            set => driftStrength = Mathf.Clamp01(value);
+        }
 
         public bool IsRunning => run != null;
 
@@ -256,8 +276,15 @@ namespace Game.Client.Story
             cutView.SetActive(true);
             panelView.SetActive(false);
             Rect box = artImage.rectTransform.rect;
+            if (picture != shownPicture)
+            {
+                // A new illustration starts at rest; the same one as the cut before just stays.
+                shownPicture = picture;
+                shownUv = StoryCutArt.CoverUv(picture.width, picture.height, box.width, box.height);
+                shownAt = Time.unscaledTime;
+                artImage.uvRect = shownUv;
+            }
             artImage.texture = picture;
-            artImage.uvRect = StoryCutArt.CoverUv(picture.width, picture.height, box.width, box.height);
             artImage.color = Color.white;
             artImage.enabled = true;
             ApplyFinish(true);
@@ -298,6 +325,7 @@ namespace Game.Client.Story
             panelView.SetActive(false);
             artImage.texture = null;
             artImage.enabled = false;
+            shownPicture = null;
             ApplyFinish(false);
             artBackground.color = black ? BlackoutColor : PlaceholderColor;
             artCaption.text = caption;
@@ -431,10 +459,19 @@ namespace Game.Client.Story
             onLeft?.Invoke();
         }
 
+        // The slow drift of the illustration on screen.
+        private void Update()
+        {
+            if (shownPicture == null || !artImage.enabled)
+                return;
+            artImage.uvRect = StoryCutArt.DriftUv(shownUv, Time.unscaledTime - shownAt, driftStrength);
+        }
+
         private void End()
         {
             Sound.Duck(false);
             run = null;
+            shownPicture = null;
             for (int i = 0; i < PanelButtonCount; i++)
                 panelActions[i] = null;
             root.SetActive(false);

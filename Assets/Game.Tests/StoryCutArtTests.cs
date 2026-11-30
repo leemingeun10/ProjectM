@@ -178,6 +178,92 @@ namespace Game.Tests
             Assert.AreSame(texture, CutFinish.Texture);
         }
 
+        [Test]
+        public void DriftUv_StartsAtRest_AndStrengthZeroStaysThere()
+        {
+            var uv = new Rect(0.1f, 0f, 0.8f, 1f);
+            AssertRect(uv, StoryCutArt.DriftUv(uv, 0f, 1f));
+            for (float t = 0f; t < 200f; t += 7.3f)
+                AssertRect(uv, StoryCutArt.DriftUv(uv, t, 0f));
+        }
+
+        // Whatever the time, the shown part stays inside the part shown at rest, keeps its shape
+        // (nothing is stretched) and never closes in further than DriftAmount.
+        [Test]
+        public void DriftUv_StaysInsideTheRestingPart_WithItsShape()
+        {
+            var uv = new Rect(0.21875f, 0f, 0.5625f, 1f);
+            for (float t = 0f; t < 400f; t += 1.7f)
+            {
+                Rect r = StoryCutArt.DriftUv(uv, t, 1f);
+                Assert.GreaterOrEqual(r.xMin, uv.xMin - 1e-5f, $"left at {t}");
+                Assert.LessOrEqual(r.xMax, uv.xMax + 1e-5f, $"right at {t}");
+                Assert.GreaterOrEqual(r.yMin, uv.yMin - 1e-5f, $"bottom at {t}");
+                Assert.LessOrEqual(r.yMax, uv.yMax + 1e-5f, $"top at {t}");
+                Assert.AreEqual(uv.width / uv.height, r.width / r.height, 1e-4f, $"shape at {t}");
+                Assert.GreaterOrEqual(r.width, uv.width * (1f - StoryCutArt.DriftAmount) - 1e-5f, $"closest at {t}");
+            }
+        }
+
+        // Slow: from one frame to the next (1/30 s) the picture moves by a tiny fraction of its
+        // width, and half the strength moves it less.
+        [Test]
+        public void DriftUv_IsSlow_AndScalesWithStrength()
+        {
+            var uv = new Rect(0f, 0f, 1f, 1f);
+            float largestStep = 0f;
+            for (float t = 0f; t < 200f; t += 1f / 30f)
+            {
+                Rect a = StoryCutArt.DriftUv(uv, t, 1f);
+                Rect b = StoryCutArt.DriftUv(uv, t + 1f / 30f, 1f);
+                largestStep = Mathf.Max(largestStep, Mathf.Abs(a.x - b.x), Mathf.Abs(a.width - b.width));
+            }
+            Assert.Less(largestStep, 0.0005f);
+
+            Rect full = StoryCutArt.DriftUv(uv, StoryCutArt.DriftPeriod * 0.5f, 1f);
+            Rect half = StoryCutArt.DriftUv(uv, StoryCutArt.DriftPeriod * 0.5f, 0.5f);
+            Assert.AreEqual(1f - StoryCutArt.DriftAmount, full.width, 1e-4f);
+            Assert.AreEqual(1f - StoryCutArt.DriftAmount * 0.5f, half.width, 1e-4f);
+        }
+
+        // The table of cuts and pictures: a cut's picture comes from the cuts folder itself (the
+        // pictures set aside in _Unused are never shown) and is square, as the cut screen is.
+        [Test]
+        public void Catalog_CutPicturesAreSquare_AndNotFromTheUnusedFolder()
+        {
+            var catalog = AssetDatabase.LoadAssetAtPath<StoryArtCatalog>(CatalogPath);
+            foreach (StoryArtCatalog.Entry entry in catalog.Entries)
+            {
+                if (!StoryCutArt.TryParseKey(entry.key, out _, out _))
+                    continue;
+                string path = AssetDatabase.GetAssetPath(entry.image);
+                StringAssert.StartsWith("Assets/StoryArt/Cuts/", path, entry.key);
+                StringAssert.DoesNotContain("/_Unused/", path, entry.key);
+                Assert.AreEqual(entry.image.width, entry.image.height, $"Key \"{entry.key}\": {path} is not square.");
+            }
+        }
+
+        // The finish has no directional streaks: along a row and along a column the pattern is
+        // equally uneven (fibres laid one way made wavy lines over smooth pictures).
+        [Test]
+        public void Finish_HasNoGrainDirection()
+        {
+            double alongRows = 0, alongColumns = 0;
+            int count = 0;
+            for (int y = 0; y < CutFinish.Size; y += 5)
+            {
+                for (int x = 0; x < CutFinish.Size; x += 5)
+                {
+                    int a = CutFinish.Sample(x, y).a;
+                    alongRows += System.Math.Abs(a - CutFinish.Sample(x + 6, y).a);
+                    alongColumns += System.Math.Abs(a - CutFinish.Sample(x, y + 6).a);
+                    count++;
+                }
+            }
+            double ratio = alongRows / alongColumns;
+            Assert.That(ratio, Is.InRange(0.9, 1.1), $"rows {alongRows / count:0.00} vs columns {alongColumns / count:0.00}");
+        }
+
         private static void AssertRect(Rect expected, Rect actual)
         {
             Assert.AreEqual(expected.x, actual.x, 1e-4f, "x");
