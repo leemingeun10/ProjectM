@@ -41,11 +41,18 @@ namespace Game.Client.Audio
             layout.childControlHeight = false;
             layout.childForceExpandHeight = false;
             layout.spacing = 12f;
-            popup.SetExtraHeight(RowHeight * 2f + 12f + AccountSection.Height + 12f);
+            float extraHeight = RowHeight * 2f + 12f + AccountSection.Height + 12f;
             musicSlider = Row(extra, "배경음", out musicValue);
             effectsSlider = Row(extra, "효과음", out effectsValue);
             // 계정: guest / username, 계정 만들기, 로그인, 로그아웃.
             account = AccountSection.Create(extra, popup.transform.parent);
+#if DEVELOPMENT_BUILD || UNITY_EDITOR
+            // Development builds only: FPS/memory, the determinism check, device info.
+            Button diagnostics = UiKit.Button(extra, "Diagnostics", "진단", UiButtonKind.Secondary, OpenDiagnostics, 32f);
+            ((RectTransform)diagnostics.transform).sizeDelta = new Vector2(0f, UiKit.MinTouch);
+            extraHeight += UiKit.MinTouch + 12f;
+#endif
+            popup.SetExtraHeight(extraHeight);
             musicSlider.onValueChanged.AddListener(v => { data.music = v; Changed(); });
             effectsSlider.onValueChanged.AddListener(v => { data.effects = v; Changed(); });
         }
@@ -93,6 +100,19 @@ namespace Game.Client.Audio
             slider.maxValue = 1f;
             return slider;
         }
+
+#if DEVELOPMENT_BUILD || UNITY_EDITOR
+        private Game.Client.Diagnostics.DiagnosticsPopup diagnosticsPopup;
+
+        public Game.Client.Diagnostics.DiagnosticsPopup Diagnostics => diagnosticsPopup;
+
+        public void OpenDiagnostics()
+        {
+            if (diagnosticsPopup == null)
+                diagnosticsPopup = Game.Client.Diagnostics.DiagnosticsPopup.Create(popup.transform.parent);
+            diagnosticsPopup.Open();
+        }
+#endif
 
         public void Open()
         {
