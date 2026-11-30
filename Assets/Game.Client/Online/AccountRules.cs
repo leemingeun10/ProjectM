@@ -90,6 +90,10 @@ namespace Game.Client.Online
         // which is a server/setup problem, not the player's password.
         public static AccountError Classify(AccountOperation operation, int errorCode, string detail)
         {
+            // The server's WRONG_USERNAME_PASSWORD has no code of its own in the SDK (it arrives
+            // as Unknown, 0), so a sign-in failure is read by what the server says first.
+            if (operation == AccountOperation.SignIn && errorCode != 1 && errorCode != 2 && MentionsCredentials(detail))
+                return AccountError.WrongCredentials;
             switch (errorCode)
             {
                 case 1: // TransportError

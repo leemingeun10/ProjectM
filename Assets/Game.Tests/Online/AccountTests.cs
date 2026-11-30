@@ -115,6 +115,9 @@ namespace Game.Tests.Online
             // Wrong username or password: the server says which.
             Assert.AreEqual(AccountError.WrongCredentials, AccountRules.Classify(AccountOperation.SignIn, 10002, "Invalid username or password"));
             Assert.AreEqual(AccountError.WrongCredentials, AccountRules.Classify(AccountOperation.SignIn, 51, "WRONG_USERNAME_PASSWORD"));
+            // What the development server really sent (title WRONG_USERNAME_PASSWORD, which the
+            // SDK passes on as Unknown = 0).
+            Assert.AreEqual(AccountError.WrongCredentials, AccountRules.Classify(AccountOperation.SignIn, 0, "Invalid username or password"));
             // Taken username.
             Assert.AreEqual(AccountError.UsernameTaken, AccountRules.Classify(AccountOperation.Create, 10003, "username already exists"));
             Assert.AreEqual(AccountError.UsernameTaken, AccountRules.Classify(AccountOperation.Create, 58, ""));

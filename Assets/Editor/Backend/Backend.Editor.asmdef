@@ -4,7 +4,9 @@
     "references": [
         "Unity.Services.Core.Editor",
         "Unity.Services.Core.Environments.Editor",
-        "Unity.Services.DeploymentApi"
+        "Unity.Services.DeploymentApi",
+        "Unity.Services.CloudSave",
+        "Game.Client"
     ],
     "includePlatforms": [
         "Editor"
