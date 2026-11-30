@@ -1,5 +1,4 @@
 using System;
-using Game.Sim.Pvp;
 using UnityEngine;
 
 namespace Game.Client.Online
@@ -30,8 +29,8 @@ namespace Game.Client.Online
     // The merge rules for the cloud save, as pure functions over the file texts. The one rule
     // behind all of them: progress never goes down.
     // - Story: the side with more cleared stages (counting the ending) wins; a tie keeps the device.
-    // - PvP record: each number takes the larger of the two sides.
-    // (Cultivation is not merged here: the server owns it, see TrainingGate.)
+    // (Cultivation and the PvP record are not merged here: the server owns them, see
+    // TrainingGate and PvpGate.)
     // - Technique slots: the side with the larger save number (SlotRevisionStore) wins; a tie
     //   with different contents keeps the device copy and gives it a new, larger number.
     // A missing or unreadable copy counts as nothing, so a device with no saves takes everything
@@ -84,36 +83,6 @@ namespace Game.Client.Online
                 return new SyncDecision(false, true, local);
             return SameText(local, cloud) ? SyncDecision.Nothing() : new SyncDecision(false, true, local);
         }
-
-        // ---- PvP record -------------------------------------------------------------------------
-
-        public static PvpRecord? ReadPvp(string json)
-        {
-            if (string.IsNullOrWhiteSpace(json))
-                return null;
-            try
-            {
-                return PvpJsonSerializer.Deserialize(json).Item2;
-            }
-            catch (PvpJsonException)
-            {
-                return null;
-            }
-        }
-
-        public static SyncDecision MergePvp(string local, string cloud)
-        {
-            PvpRecord? l = ReadPvp(local);
-            PvpRecord? c = ReadPvp(cloud);
-            if (l == null && c == null)
-                return SyncDecision.Nothing();
-            PvpRecord merged = l == null ? c.Value : c == null ? l.Value
-                : new PvpRecord(Math.Max(l.Value.Wins, c.Value.Wins), Math.Max(l.Value.Losses, c.Value.Losses), Math.Max(l.Value.Draws, c.Value.Draws));
-            return new SyncDecision(l == null || !Same(l.Value, merged), c == null || !Same(c.Value, merged),
-                PvpJsonSerializer.Serialize(merged));
-        }
-
-        private static bool Same(PvpRecord a, PvpRecord b) => a.Wins == b.Wins && a.Losses == b.Losses && a.Draws == b.Draws;
 
         // ---- Technique slots --------------------------------------------------------------------
 

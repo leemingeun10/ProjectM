@@ -83,7 +83,6 @@ namespace Game.Tests.Online
         {
             cloud.Data[SaveKeys.Story] = CloudSyncRulesTests.Story(6);
             server.Server = new CultivationStats(10, 20, 20261130);
-            cloud.Data[SaveKeys.PvpRecord] = CloudSyncRulesTests.Pvp(1, 2, 0);
             cloud.Data[SaveKeys.Slot(2)] = CloudSyncRules.SlotEnvelope(4, "{\"slot\":2}");
 
             SignInAndSync();
@@ -167,8 +166,9 @@ namespace Game.Tests.Online
 
             WriteLocal(SaveKeys.Story, CloudSyncRulesTests.Story(1));
             SaveEvents.Raise(SaveKeys.Story);
-            WriteLocal(SaveKeys.PvpRecord, CloudSyncRulesTests.Pvp(1, 0, 0));
-            SaveEvents.Raise(SaveKeys.PvpRecord);
+            WriteLocal(SaveKeys.Slot(2), "{}");
+            SlotRevisionStore.Bump(2);
+            SaveEvents.Raise(SaveKeys.Slot(2));
             WriteLocal(SaveKeys.Story, CloudSyncRulesTests.Story(2));
             SaveEvents.Raise(SaveKeys.Story);
             Assert.AreEqual(0, cloud.Saves, "waiting out the debounce");
@@ -177,8 +177,21 @@ namespace Game.Tests.Online
             Wait(CloudSyncService.Pending);
 
             Assert.AreEqual(1, cloud.Saves);
-            CollectionAssert.AreEquivalent(new[] { SaveKeys.Story, SaveKeys.PvpRecord }, cloud.SavedKeys[0]);
+            CollectionAssert.AreEquivalent(new[] { SaveKeys.Story, SaveKeys.Slot(2) }, cloud.SavedKeys[0]);
             Assert.AreEqual(2, CloudSyncRules.StoryRank(cloud.Data[SaveKeys.Story]));
+        }
+
+        [Test]
+        public void PvpRecordWrites_AreNeverUploaded()
+        {
+            SignInAndSync();
+            WriteLocal(SaveKeys.PvpRecord, CloudSyncRulesTests.Pvp(99, 0, 0));
+            SaveEvents.Raise(SaveKeys.PvpRecord);
+            debounce.SetResult(true);
+            Wait(CloudSyncService.Pending);
+
+            Assert.AreEqual(0, cloud.Saves);
+            Assert.IsFalse(cloud.Data.ContainsKey(SaveKeys.PvpRecord));
         }
 
         [Test]
@@ -253,7 +266,8 @@ namespace Game.Tests.Online
             CollectionAssert.DoesNotContain(SaveKeys.All(), "audio_settings");
             CollectionAssert.DoesNotContain(SaveKeys.All(), "progress");
             CollectionAssert.DoesNotContain(SaveKeys.All(), SaveKeys.Cultivation, "server-owned");
-            Assert.AreEqual(7, SaveKeys.All().Length);
+            CollectionAssert.DoesNotContain(SaveKeys.All(), SaveKeys.PvpRecord, "server-owned");
+            Assert.AreEqual(6, SaveKeys.All().Length);
         }
     }
 }

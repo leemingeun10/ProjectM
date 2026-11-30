@@ -82,21 +82,6 @@ namespace Game.Tests.Online
             Assert.IsTrue(differentAnswers.Upload);
         }
 
-        // ---- PvP ----
-
-        [Test]
-        public void Pvp_EachCountTakesTheLarger()
-        {
-            SyncDecision d = CloudSyncRules.MergePvp(Pvp(3, 1, 0), Pvp(2, 4, 1));
-            PvpRecord merged = CloudSyncRules.ReadPvp(d.Text).Value;
-            Assert.AreEqual(3, merged.Wins);
-            Assert.AreEqual(4, merged.Losses);
-            Assert.AreEqual(1, merged.Draws);
-            Assert.IsTrue(d.WriteLocal);
-            Assert.IsTrue(d.Upload);
-            Assert.IsTrue(CloudSyncRules.MergePvp(null, null).IsNothing);
-        }
-
         // ---- Technique slots ----
 
         [Test]

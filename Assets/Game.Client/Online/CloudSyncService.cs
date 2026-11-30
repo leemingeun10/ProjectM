@@ -97,7 +97,7 @@ namespace Game.Client.Online
             else if (key == SaveKeys.Story)
                 d = CloudSyncRules.MergeStory(localText, cloudText);
             else
-                d = CloudSyncRules.MergePvp(localText, cloudText);
+                d = SyncDecision.Nothing();
 
             if (slot > 0 && d.Revision != SlotRevisionStore.Get(slot))
                 SlotRevisionStore.Set(slot, d.Revision);
@@ -142,6 +142,8 @@ namespace Game.Client.Online
         {
             if (!OnlineService.CanUseCloud || !IsSynced)
                 return; // merged at the next sync instead
+            if (Array.IndexOf(SaveKeys.All(), key) < 0)
+                return; // server-owned (cultivation, PvP record): never uploaded by the client
             if (!dirty.Contains(key))
                 dirty.Add(key);
             flushing ??= FlushLater();

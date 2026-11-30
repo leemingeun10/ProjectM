@@ -4,6 +4,7 @@ using System.Text;
 using Game.Client.Battle;
 using Game.Client.Cultivation;
 using Game.Client.Flow;
+using Game.Client.Online;
 using Game.Client.Progress;
 using Game.Client.Pvp;
 using Game.Client.Scenery;
@@ -26,9 +27,10 @@ namespace Game.Client.Stage
     // Battle entry for the 비무 (PvP lobby) screen and the story map's battles.
     // (The 수련 stage list that used to live here moved into the story; StageCatalog stays as the
     // story's source of seeded AI techniques, and progress.json keeps its old 수련 record.)
-    // PvP: the lobby's start button pits one of the player's complete technique slots (asking
-    // which when there are several) against an opponent from IPvpBackend and reports the outcome
-    // once the replay ends. Story battles run the same slot pick against a StageCatalog AI.
+    // PvP (online, PvpGate): "출전 무공 정하기" sends one complete slot to the server, which checks
+    // and keeps it; the start button asks the server for a battle (it picks the opponent, judges
+    // and records) and the replay shows what it sent back. Offline the buttons are locked.
+    // Story battles run the slot pick against a StageCatalog AI.
     // Stats: story battles pit the player's trained stats against the stage's enemy stats;
     // 비무 is 100 / 100 on both sides (BattleMatchups).
     // Techniques are never drawn here: with no complete slot the popup points to 무공 제작.
@@ -63,13 +65,14 @@ namespace Game.Client.Stage
         private StoryBook book;
         private bool pvpUnlocked;
         private Action<int> pendingSlotAction;
-        // Swap point for a real server: nothing else here knows which backend is in use.
-        private IPvpBackend pvpBackend;
+        // "출전 무공 정하기", made from the start button at run time.
+        private Button pvpEntryButton;
+        private bool settingEntry;
 
         private void Awake()
         {
             book = LoadBook();
-            pvpBackend = new LocalFakePvpBackend();
+            BuildEntryButton();
             for (int i = 0; i < slotPickButtons.Length; i++)
             {
                 int slot = i + 1;
@@ -88,6 +91,8 @@ namespace Game.Client.Stage
             pvpButton.onClick.AddListener(PlayPvp);
             flow.ScreenEntered += OnScreenEntered;
             flow.ScreenExited += OnScreenExited;
+            OnlineService.Changed += OnOnlineChanged;
+            PvpGate.Changed += OnOnlineChanged;
         }
 
         private void OnDisable()
@@ -97,6 +102,14 @@ namespace Game.Client.Stage
             pvpButton.onClick.RemoveListener(PlayPvp);
             flow.ScreenEntered -= OnScreenEntered;
             flow.ScreenExited -= OnScreenExited;
+            OnlineService.Changed -= OnOnlineChanged;
+            PvpGate.Changed -= OnOnlineChanged;
+        }
+
+        private void OnOnlineChanged()
+        {
+            RefreshPvpButton();
+            RefreshPvpRecord();
         }
 
         private void OnScreenEntered(GameScreen screen)
@@ -105,7 +118,38 @@ namespace Game.Client.Stage
             {
                 RefreshPvpButton();
                 RefreshPvpRecord();
+                // The server's record and entry, once per session (the battles keep it current).
+                if (PvpGate.CanSpar && !PvpGate.StatusKnown)
+                    RefreshStatusFromServer();
             }
+        }
+
+        private async void RefreshStatusFromServer()
+        {
+            try
+            {
+                await PvpGate.RefreshStatusAsync();
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning($"[Pvp] 비무 상태를 받지 못했습니다: {e.Message}");
+            }
+            if (this == null)
+                return;
+            RefreshPvpButton();
+            RefreshPvpRecord();
+        }
+
+        private void BuildEntryButton()
+        {
+            pvpEntryButton = Instantiate(pvpButton, pvpButton.transform.parent);
+            pvpEntryButton.name = "PvpEntryButton";
+            pvpEntryButton.onClick.RemoveAllListeners();
+            pvpEntryButton.onClick.AddListener(ChooseEntry);
+            var source = (RectTransform)pvpButton.transform;
+            var rt = (RectTransform)pvpEntryButton.transform;
+            rt.anchoredPosition = source.anchoredPosition - new Vector2(0f, source.rect.height + 24f);
+            rt.sizeDelta = new Vector2(source.sizeDelta.x, source.sizeDelta.y * 0.7f);
         }
 
         // The popup belongs to whichever screen opened it.
@@ -130,21 +174,30 @@ namespace Game.Client.Stage
             }
         }
 
-        // 비무 opens once part 1 of the story is cleared (PvpUnlockRules, from the story save).
+        // 비무 opens once part 1 of the story is cleared (PvpUnlockRules, from the story save), and
+        // only online: the server picks, judges and records.
         private void RefreshPvpButton()
         {
             pvpUnlocked = PvpUnlockRules.IsUnlocked(book);
-            pvpButton.interactable = pvpUnlocked;
-            pvpButton.GetComponentInChildren<Text>(true).text = pvpUnlocked
-                ? "대전 상대 찾기"
-                : $"비무 잠김\n<size=24>{PvpUnlockRules.LockedLabel}</size>";
+            bool online = PvpGate.CanSpar;
+            pvpButton.interactable = pvpUnlocked && online;
+            pvpButton.GetComponentInChildren<Text>(true).text = !pvpUnlocked
+                ? $"비무 잠김\n<size=24>{PvpUnlockRules.LockedLabel}</size>"
+                : online ? "대전 상대 찾기" : $"비무 잠김\n<size=24>{PvpGate.NeedsOnlineText}</size>";
+            if (pvpEntryButton != null)
+            {
+                pvpEntryButton.gameObject.SetActive(pvpUnlocked);
+                pvpEntryButton.interactable = pvpUnlocked && online && !settingEntry;
+                string entry = !PvpGate.StatusKnown ? "" : PvpGate.HasEntry ? $"\n<size=22>지금: {PvpGate.EntryName}</size>" : "\n<size=22>아직 정하지 않음</size>";
+                pvpEntryButton.GetComponentInChildren<Text>(true).text = online ? "출전 무공 정하기" + entry : "출전 무공 정하기\n<size=22>" + PvpGate.NeedsOnlineText + "</size>";
+            }
         }
 
         public bool IsPvpUnlocked => pvpUnlocked;
 
         private void RefreshPvpRecord()
         {
-            PvpRecord record = pvpBackend.GetRecord();
+            PvpRecord record = PvpGate.CachedRecord();
             int score = RankingRules.CalculateScore(record);
             RankingTier tier = RankingRules.GetTier(score);
             string tierTag = ColorUtility.ToHtmlStringRGB(TierColor(tier));
@@ -179,10 +232,68 @@ namespace Game.Client.Stage
 
         private void PlayPvp()
         {
-            // The button is disabled while locked; this guards against a stale click.
-            if (!pvpUnlocked || (matchPresenter != null && matchPresenter.IsRunning))
+            // The button is disabled while locked or offline; this guards against a stale click.
+            if (!pvpUnlocked || !PvpGate.CanSpar || (matchPresenter != null && matchPresenter.IsRunning))
                 return;
-            PickSlotThen(PlayPvpWithSlot);
+            if (PvpGate.StatusKnown && !PvpGate.HasEntry)
+            {
+                ShowNotice("출전 무공이 없습니다", "'출전 무공 정하기'로 비무에 내보낼 무공을 먼저 정하세요.");
+                return;
+            }
+            if (matchPresenter != null)
+                matchPresenter.RunServer(PvpGate.SparAsync, StartServerPvpBattle, OnSparFailed);
+            else
+                RunSparWithoutShow();
+        }
+
+        private async void RunSparWithoutShow()
+        {
+            (PvpMatch match, PvpFailure failure) = await PvpGate.SparAsync();
+            if (this == null)
+                return;
+            if (match != null)
+                StartServerPvpBattle(match);
+            else
+                OnSparFailed(failure);
+        }
+
+        private void OnSparFailed(PvpFailure failure)
+        {
+            RefreshPvpButton();
+            RefreshPvpRecord();
+            switch (failure)
+            {
+                case PvpFailure.NoEntry:
+                    ShowNotice("출전 무공이 없습니다", "'출전 무공 정하기'로 비무에 내보낼 무공을 먼저 정하세요.");
+                    break;
+                case PvpFailure.NeedsOnline:
+                    ShowNotice("온라인 필요", "비무는 서버가 판정합니다. 온라인일 때 다시 오세요.");
+                    break;
+                default:
+                    ShowNotice("비무를 하지 못했습니다", "서버에 닿지 않았습니다. 잠시 뒤 다시 시도하세요.");
+                    break;
+            }
+        }
+
+        // "출전 무공 정하기": the slot goes to the server as saved; the server checks it again.
+        private void ChooseEntry()
+        {
+            if (!pvpUnlocked || !PvpGate.CanSpar || settingEntry)
+                return;
+            PickSlotThen(SetEntry);
+        }
+
+        private async void SetEntry(int slot)
+        {
+            settingEntry = true;
+            RefreshPvpButton();
+            (bool accepted, string message) = await PvpGate.SetEntryAsync(slot);
+            settingEntry = false;
+            if (this == null)
+                return;
+            RefreshPvpButton();
+            ShowNotice(accepted ? "출전 무공을 정했습니다" : "출전 무공으로 정하지 못했습니다", message);
+            slotPickWorkshopButton.gameObject.SetActive(!accepted);
         }
 
         // Runs onPicked with the only complete slot, or asks which one when there are several.
@@ -338,35 +449,25 @@ namespace Game.Client.Stage
             });
         }
 
-        // The PvP result is reported when the replay ends (or is closed early;
-        // see BattleReplayController.StartReplay), the point a real backend would learn of it.
-        private void PlayPvpWithSlot(int slot)
+        // The server has judged and recorded the battle; this replays the two techniques it sent.
+        // If the replay disagrees with the server (it should not: same Game.Sim, same input) the
+        // server's result is shown instead of the replay.
+        private void StartServerPvpBattle(PvpMatch match)
         {
-            if (!TryLoadPlayerSteps(slot, out List<TechniqueStep> playerSteps))
+            RefreshPvpRecord();
+            if (!match.ReplayMatchesServer)
+            {
+                string outcome = match.ServerOutcome == BattleOutcome.WinA ? "승리" : match.ServerOutcome == BattleOutcome.WinB ? "패배" : "무승부";
+                ShowNotice($"비무 결과: {outcome}", $"상대 {match.OpponentName}\n(재생을 맞추지 못해 서버의 판정만 보여 줍니다)");
+                slotPickWorkshopButton.gameObject.SetActive(false);
                 return;
-
-            Debug.Log($"[Pvp] 슬롯 {slot} 무공으로 PvP 전투");
-            IReadOnlyList<TechniqueStep> opponentSteps = pvpBackend.FetchRandomOpponent();
-            if (matchPresenter != null)
-                matchPresenter.Run(pvpBackend.LastOpponent, () => StartPvpBattle(playerSteps, opponentSteps));
-            else
-                StartPvpBattle(playerSteps, opponentSteps);
-        }
-
-        private void StartPvpBattle(List<TechniqueStep> playerSteps, IReadOnlyList<TechniqueStep> opponentSteps)
-        {
-            BattleResult result = BattleMatchups.Sparring(playerSteps, opponentSteps);
-            LogResult("[Pvp] PvP", result, CombatStats.Default, CombatStats.Default);
-
+            }
+            LogResult("[Pvp] PvP", match.Replay, CombatStats.Default, CombatStats.Default);
             flow.GoTo(GameScreen.Battle, () =>
             {
                 scenery.ApplyTheme(ArenaThemes.Sparring);
                 enemyModel.Apply(EnemyLooks.Sparring);
-                replayController.StartReplay(result, playerSteps, opponentSteps, "비무", () =>
-                {
-                    pvpBackend.ReportResult(result.Outcome);
-                    RefreshPvpRecord();
-                });
+                replayController.StartReplay(match.Replay, match.MySteps, match.OpponentSteps, "비무", RefreshPvpRecord);
             });
         }
 
