@@ -78,7 +78,8 @@ namespace Game.Client.Flow
             fadeOverlay.alpha = 0f;
             fadeOverlay.blocksRaycasts = false;
             loading.Show();
-            var work = new List<IStartupWork>();
+            // Sign-in (and the cloud save sync) first, so the screens prepare from the merged saves.
+            var work = new List<IStartupWork> { new Game.Client.Online.OnlineStartupWork() };
             foreach (GameObject root in Roots())
             {
                 if (root != null)

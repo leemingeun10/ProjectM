@@ -5,6 +5,7 @@ using Game.Client.Character;
 using Game.Client.Cultivation;
 using Game.Client.Field;
 using Game.Client.Flow;
+using Game.Client.Online;
 using Game.Client.Story;
 using Game.Client.Ui;
 using Game.Sim.Cultivation;
@@ -54,6 +55,7 @@ namespace Game.Client.Lobby
         private TextMeshProUGUI nameText;
         private TextMeshProUGUI chapterText;
         private TextMeshProUGUI powerText;
+        private TextMeshProUGUI onlineText;
         private Button continueButton;
         private TextMeshProUGUI continueStage;
         private Button trainingCard;
@@ -90,11 +92,14 @@ namespace Game.Client.Lobby
             stage.SetActive(true);
             Refresh();
             CultivationStore.Saved += OnCultivationSaved;
+            OnlineService.Changed += RefreshOnline;
+            RefreshOnline();
         }
 
         private void OnDisable()
         {
             CultivationStore.Saved -= OnCultivationSaved;
+            OnlineService.Changed -= RefreshOnline;
             stage?.SetActive(false);
             if (hidden && nav != null)
                 nav.SetChromeHidden(false);
@@ -116,6 +121,16 @@ namespace Game.Client.Lobby
         private void LateUpdate() => stage?.ApplyLock();
 
         private void OnCultivationSaved(CultivationStats stats) => Refresh();
+
+        // The small 온라인 / 오프라인 mark under the chapter line.
+        private void RefreshOnline()
+        {
+            if (onlineText == null)
+                return;
+            OnlineState state = OnlineService.State;
+            onlineText.text = OnlineText.Status(state);
+            onlineText.color = state == OnlineState.Online ? InkTheme.Jade : InkTheme.TextMuted;
+        }
 
         private void EnsureBook()
         {
@@ -301,10 +316,13 @@ namespace Game.Client.Lobby
             chapterText = UiKit.Label(bar, "Chapter", "", 30, InkTheme.TextLight, UiFace.Body, TextAlignmentOptions.TopLeft);
             UiKit.Place(chapterText.rectTransform, new Vector2(0f, 1f), new Vector2(46f, -88f), new Vector2(420f, 44f));
 
+            onlineText = UiKit.Label(bar, "Online", "", 24, InkTheme.TextMuted, UiFace.Body, TextAlignmentOptions.TopLeft);
+            UiKit.Place(onlineText.rectTransform, new Vector2(0f, 1f), new Vector2(46f, -130f), new Vector2(240f, 34f));
+
             powerText = UiKit.Label(bar, "Power", "", 46, InkTheme.Gold, UiFace.Title);
             UiKit.Place(powerText.rectTransform, new Vector2(0.5f, 1f), new Vector2(40f, -30f), new Vector2(360f, 90f));
             // The map behind is bright in places (fog, snow): the top line gets an ink rim.
-            foreach (TextMeshProUGUI label in new[] { nameText, chapterText, powerText })
+            foreach (TextMeshProUGUI label in new[] { nameText, chapterText, powerText, onlineText })
             {
                 label.outlineWidth = 0.18f;
                 label.outlineColor = new Color32(26, 26, 26, 220);
