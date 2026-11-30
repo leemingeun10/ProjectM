@@ -99,21 +99,9 @@ namespace ProjectM.Training
         // Oldest entries drop out beyond this, so the pool stays one small item.
         public const int MaxPoolEntries = 200;
 
-        // The stand-in opponents when no other player has an entry: the same seeded AI
-        // techniques the game used before (LocalFakePvpBackend), difficulty spread 3/4/3.
-        public static readonly (AiDifficulty difficulty, ulong seed)[] AiPool =
-        {
-            (AiDifficulty.Easy, 0x3C6EF372FE94F82BUL),
-            (AiDifficulty.Easy, 0xA54FF53A5F1D36F1UL),
-            (AiDifficulty.Easy, 0x510E527FADE682D1UL),
-            (AiDifficulty.Normal, 0x9B05688C2B3E6C1FUL),
-            (AiDifficulty.Normal, 0x1F83D9ABFB41BD6BUL),
-            (AiDifficulty.Normal, 0x5BE0CD19137E2179UL),
-            (AiDifficulty.Normal, 0xCBBB9D5DC1059ED8UL),
-            (AiDifficulty.Hard, 0x629A292A367CD507UL),
-            (AiDifficulty.Hard, 0x9159015A3070DD17UL),
-            (AiDifficulty.Hard, 0x152FECD8F70E5939UL),
-        };
+        // The stand-in opponents when no other player has an entry (Game.Shared.PvpAiPool, the
+        // same table the game's offline backend uses).
+        public static readonly (AiDifficulty difficulty, ulong seed)[] AiPool = Game.Shared.PvpAiPool.All;
 
         private static readonly string[] NameHeads = { "청풍", "백운", "흑월", "적염", "설산", "유수", "금강", "비연", "청룡", "현무", "낙엽", "단심" };
         private static readonly string[] NameTails = { "검객", "도객", "낭인", "협객", "무사", "은자", "선객", "검수" };
@@ -260,7 +248,7 @@ namespace ProjectM.Training
             }
             int index = aiChoices[pick(aiChoices.Count)];
             (AiDifficulty difficulty, ulong seed) = AiPool[index];
-            return ("ai:" + index, $"무인 {index + 1}호", "ai", AiTechniqueGenerator.Generate(difficulty, seed));
+            return ("ai:" + index, Game.Shared.PvpAiPool.NameOf(index), "ai", AiTechniqueGenerator.Generate(difficulty, seed));
         }
 
         // Battle-unit steps as technique JSON (the builder takes them as they are; its 내공 budget

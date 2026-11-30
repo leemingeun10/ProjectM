@@ -148,8 +148,14 @@ namespace Game.Client.Stage
             pvpEntryButton.onClick.AddListener(ChooseEntry);
             var source = (RectTransform)pvpButton.transform;
             var rt = (RectTransform)pvpEntryButton.transform;
+            // Same size as the start button, right under it: two lines (the label and which
+            // entry is kept) need the full height.
             rt.anchoredPosition = source.anchoredPosition - new Vector2(0f, source.rect.height + 24f);
-            rt.sizeDelta = new Vector2(source.sizeDelta.x, source.sizeDelta.y * 0.7f);
+            rt.sizeDelta = source.sizeDelta;
+            Text label = pvpEntryButton.GetComponentInChildren<Text>(true);
+            label.fontSize = 40;
+            label.lineSpacing = 0.9f;
+            label.verticalOverflow = VerticalWrapMode.Overflow;
         }
 
         // The popup belongs to whichever screen opened it.

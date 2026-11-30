@@ -17,21 +17,8 @@ namespace Game.Client.Pvp
     {
         private const string FileName = "pvp_record.json";
 
-        // Content constants like StageCatalog's seeds (and distinct from them): changing one
-        // changes that fake opponent for every player. Difficulty is spread 3/4/3.
-        private static readonly (AiDifficulty difficulty, ulong seed)[] PoolDefinitions =
-        {
-            (AiDifficulty.Easy, 0x3C6EF372FE94F82BUL),
-            (AiDifficulty.Easy, 0xA54FF53A5F1D36F1UL),
-            (AiDifficulty.Easy, 0x510E527FADE682D1UL),
-            (AiDifficulty.Normal, 0x9B05688C2B3E6C1FUL),
-            (AiDifficulty.Normal, 0x1F83D9ABFB41BD6BUL),
-            (AiDifficulty.Normal, 0x5BE0CD19137E2179UL),
-            (AiDifficulty.Normal, 0xCBBB9D5DC1059ED8UL),
-            (AiDifficulty.Hard, 0x629A292A367CD507UL),
-            (AiDifficulty.Hard, 0x9159015A3070DD17UL),
-            (AiDifficulty.Hard, 0x152FECD8F70E5939UL),
-        };
+        // The shared stand-in opponents (Game.Shared.PvpAiPool, also used by the server).
+        private static readonly (AiDifficulty difficulty, ulong seed)[] PoolDefinitions = Game.Shared.PvpAiPool.All;
 
         private readonly IReadOnlyList<TechniqueStep>[] pool;
         private int lastPickedIndex = -1;
