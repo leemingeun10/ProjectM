@@ -223,6 +223,17 @@ namespace Game.Tests.Online
         }
 
         [Test]
+        public void SignIn_RefusesAPasswordThatBreaksTheRulesBeforeAnyCall()
+        {
+            auth.Accounts["verify_p1"] = (Password, "acc");
+            Start();
+            AccountResult r = Result(AccountService.SignInAsync("verify_p1", "abc"));
+            Assert.AreEqual("비밀번호는 8~30자로 정하세요.", r.Message);
+            CollectionAssert.DoesNotContain(auth.Log, "signin verify_p1");
+            CollectionAssert.DoesNotContain(auth.Log, "signout False");
+        }
+
+        [Test]
         public void SignIn_WrongPassword_KeepsTheGuest()
         {
             auth.Accounts["verify_p1"] = (Password, "acc");

@@ -85,7 +85,9 @@ namespace Game.Client.Online
         // If the sign-in fails, the previous guest is signed in again from its session token.
         public static async Task<AccountResult> SignInAsync(string username, string password)
         {
-            string invalid = AccountRules.CheckUsername(username) ?? (string.IsNullOrEmpty(password) ? "비밀번호를 입력하세요." : null);
+            // Same rules as when the account was made: a password that breaks them cannot be
+            // right, so it is refused here without a request.
+            string invalid = AccountRules.CheckUsername(username) ?? AccountRules.CheckPassword(password);
             if (invalid != null)
                 return AccountResult.Invalid(invalid);
             IAuthBackend auth = OnlineService.Backend;
