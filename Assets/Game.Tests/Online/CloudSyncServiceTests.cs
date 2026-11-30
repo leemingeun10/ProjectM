@@ -111,13 +111,12 @@ namespace Game.Tests.Online
 
             Assert.AreEqual(1, cloud.Saves);
             CollectionAssert.AreEquivalent(new[] { SaveKeys.Story, SaveKeys.Slot(1) }, cloud.SavedKeys[0], "cultivation is never uploaded by the client");
-            Assert.AreEqual(100, server.Server.InternalPower, "the device's training was imported once by the server");
-            Assert.AreEqual(1, server.ImportCalls);
+            Assert.AreEqual(0, server.ImportCalls, "device training is not imported any more");
             Assert.IsTrue(CloudSyncRules.TryReadSlotEnvelope(cloud.Data[SaveKeys.Slot(1)], out int rev, out string text));
             Assert.AreEqual(1, rev);
             Assert.AreEqual("{\"slot\":1}", text);
             Assert.AreEqual(2, OnlineCallCounter.CloudSave, "one load, one save");
-            Assert.AreEqual(2, OnlineCallCounter.CloudCode, "status, import");
+            Assert.AreEqual(1, OnlineCallCounter.CloudCode, "status");
         }
 
         [Test]

@@ -14,9 +14,10 @@ namespace ProjectM.Training
     // Cloud Code module "ProjectMTraining": the once-a-day training (단련) judged by the server.
     public class TrainingModule
     {
-        // Device stats from before training moved to the server may be brought in once. Stays on
-        // until the real account's move has been seen to succeed (backend phase 2, step 0).
-        public const bool ImportDeviceStatsEnabled = true;
+        // Device stats from before training moved to the server could be brought in once. Turned
+        // off on 2026-11-30 after the real account's move succeeded (130/140 imported); a player
+        // with no server record now starts from 0.
+        public const bool ImportDeviceStatsEnabled = false;
 
         private readonly IGameApiClient api;
         private readonly ILogger<TrainingModule> logger;

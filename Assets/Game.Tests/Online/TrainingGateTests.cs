@@ -169,25 +169,15 @@ namespace Game.Tests.Online
         }
 
         [Test]
-        public void DeviceStats_AreImportedOnceWhenTheServerHasNoRecord()
+        public void DeviceStats_AreNotImported_ANewPlayerStartsFromZero()
         {
+            // E.g. the cache another account left on this device.
             CultivationStore.Save(new CultivationStats(0, 100, 20261127));
             GoOnline();
 
-            Assert.AreEqual(1, server.ImportCalls);
-            Assert.AreEqual(100, server.Server.InternalPower);
-            Assert.AreEqual(100, CultivationStore.Load().InternalPower);
-        }
-
-        [Test]
-        public void RefusedImport_TheDeviceFollowsTheServer()
-        {
-            CultivationStore.Save(new CultivationStats(15, 0, 20261127));
-            GoOnline();
-
-            Assert.AreEqual(1, server.ImportCalls);
+            Assert.AreEqual(0, server.ImportCalls);
             Assert.IsFalse(server.HasRecord("guest-1"));
-            Assert.AreEqual(0, CultivationStore.Load().ExternalPower);
+            Assert.AreEqual(0, CultivationStore.Load().InternalPower);
         }
 
         [Test]

@@ -111,8 +111,7 @@ namespace Game.Client.Online
 
         // Once per session after the sync: the server's day and stats, which replace the device's.
         // The stats live in Cloud Save's Protected data, which only the server can write; the
-        // device copy is only a cache of them. A player with no server record yet brings the
-        // device's stats in once (ImportDeviceCultivation; the server checks them).
+        // device copy is only a cache of them.
         public static async Task RefreshStatusAsync()
         {
             if (!OnlineService.CanUseCloud)
@@ -125,23 +124,13 @@ namespace Game.Client.Online
             if (r == null)
                 return;
 
-            CultivationStats local = CultivationStore.Load();
-            bool deviceHasStats = local.ExternalPower != 0 || local.InternalPower != 0 || local.LastTrainingDate != 0;
-            if (!r.hasRecord && deviceHasStats)
+            // The one-time import of device stats is over (turned off on the server, 2026-11-30):
+            // a player with no server record starts from 0 and the device copy follows.
+            if (!r.hasRecord)
             {
-                string json = CultivationJsonSerializer.Serialize(local);
-                TrainingResponse imported = await OnlineRetry.RunAsync(() =>
-                {
-                    OnlineCallCounter.CountCloudCode("ImportDeviceCultivation");
-                    return Backend.ImportAsync(json);
-                }, "단련 기록 옮기기");
-                if (imported != null)
-                {
-                    Debug.Log($"[Training] 기기 단련 기록을 서버로 옮기기: {imported.reason} (외공 {imported.externalPower}, 내공 {imported.internalPower})");
-                    if (imported.reason == "invalid_import")
-                        Debug.LogWarning("[Training] 서버가 기기의 단련 수치를 받지 않았습니다. 서버 값(0)을 따릅니다.");
-                    r = imported;
-                }
+                CultivationStats local = CultivationStore.Load();
+                if (local.ExternalPower != 0 || local.InternalPower != 0 || local.LastTrainingDate != 0)
+                    Debug.Log("[Training] 서버에 단련 기록이 없어 0부터 시작합니다 (기기 사본은 들여오지 않습니다).");
             }
             Apply(r);
         }
