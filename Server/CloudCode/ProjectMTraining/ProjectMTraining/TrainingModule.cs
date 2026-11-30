@@ -14,6 +14,10 @@ namespace ProjectM.Training
     // Cloud Code module "ProjectMTraining": the once-a-day training (단련) judged by the server.
     public class TrainingModule
     {
+        // Device stats from before training moved to the server may be brought in once. Stays on
+        // until the real account's move has been seen to succeed (backend phase 2, step 0).
+        public const bool ImportDeviceStatsEnabled = true;
+
         private readonly IGameApiClient api;
         private readonly ILogger<TrainingModule> logger;
 
@@ -50,7 +54,7 @@ namespace ProjectM.Training
         {
             if (string.IsNullOrEmpty(context.PlayerId))
                 throw new InvalidOperationException("A signed-in player is required.");
-            return new TrainingService(new CloudSaveCultivationRepository(api, context), () => DateTime.UtcNow);
+            return new TrainingService(new CloudSaveCultivationRepository(api, context), () => DateTime.UtcNow, ImportDeviceStatsEnabled);
         }
     }
 

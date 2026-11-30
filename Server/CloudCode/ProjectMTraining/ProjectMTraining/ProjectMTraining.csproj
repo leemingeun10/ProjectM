@@ -11,13 +11,9 @@
     <PackageReference Include="Com.Unity.Services.CloudCode.Core" Version="0.0.5" />
     <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="7.0.1" />
   </ItemGroup>
-  <!-- Game.Sim's cultivation rules, linked (not copied) so the server judges with the same code. -->
+  <!-- All of Game.Sim, linked (not copied) so the server judges with the same code as the game. -->
   <ItemGroup>
-    <Compile Include="..\..\..\..\Assets\Game.sim\Cultivation\CultivationRules.cs" Link="GameSim\CultivationRules.cs" />
-    <Compile Include="..\..\..\..\Assets\Game.sim\Cultivation\CultivationStats.cs" Link="GameSim\CultivationStats.cs" />
-    <Compile Include="..\..\..\..\Assets\Game.sim\Cultivation\CultivationJsonSerializer.cs" Link="GameSim\CultivationJsonSerializer.cs" />
-    <Compile Include="..\..\..\..\Assets\Game.sim\Cultivation\CultivationJsonException.cs" Link="GameSim\CultivationJsonException.cs" />
-    <Compile Include="..\..\..\..\Assets\Game.sim\Common\JsonReader.cs" Link="GameSim\JsonReader.cs" />
+    <Compile Include="..\..\..\..\Assets\Game.sim\**\*.cs" Link="GameSim\%(RecursiveDir)%(Filename)%(Extension)" />
   </ItemGroup>
   <PropertyGroup>
     <PublishReadyToRunComposite>true</PublishReadyToRunComposite>

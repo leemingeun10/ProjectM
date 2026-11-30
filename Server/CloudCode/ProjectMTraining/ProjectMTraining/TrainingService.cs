@@ -67,9 +67,13 @@ namespace ProjectM.Training
 
         private readonly ICultivationRepository repository;
         private readonly Func<DateTime> utcNow;
+        private readonly bool importEnabled;
 
-        public TrainingService(ICultivationRepository repository, Func<DateTime> utcNow)
+        // importEnabled: whether ImportAsync may bring device stats in (off = a player with no
+        // record starts from 0).
+        public TrainingService(ICultivationRepository repository, Func<DateTime> utcNow, bool importEnabled = true)
         {
+            this.importEnabled = importEnabled;
             this.repository = repository ?? throw new ArgumentNullException(nameof(repository));
             this.utcNow = utcNow ?? throw new ArgumentNullException(nameof(utcNow));
         }
@@ -94,6 +98,12 @@ namespace ProjectM.Training
         public async Task<TrainingResult> ImportAsync(string deviceJson)
         {
             int today = TrainingClock.KoreaDate(utcNow());
+            if (!importEnabled)
+            {
+                StoredCultivation current = await repository.LoadAsync();
+                TryRead(current, out CultivationStats kept);
+                return Result(false, "import_disabled", kept, today, current?.Json != null);
+            }
             CultivationStats device;
             try
             {
