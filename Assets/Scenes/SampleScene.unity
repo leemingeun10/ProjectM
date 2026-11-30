@@ -8668,6 +8668,8 @@ MonoBehaviour:
   artBackground: {fileID: 1568191145}
   artImage: {fileID: 782280913}
   artCaption: {fileID: 1558542562}
+  art: {fileID: 11400000, guid: 7ea436ac348e0744086628b1a902ec1c, type: 2}
+  finishStrength: 1
   speakerText: {fileID: 1578468433}
   lineText: {fileID: 341684034}
   panelView: {fileID: 1515258662}

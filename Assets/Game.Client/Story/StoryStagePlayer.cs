@@ -33,6 +33,12 @@ namespace Game.Client.Story
         [SerializeField] private Image artBackground;
         [SerializeField] private RawImage artImage;
         [SerializeField] private Text artCaption;
+        // The cut illustrations, by stage and cut number (StoryCutArt.Key). A cut without one
+        // shows its placeholder.
+        [SerializeField] private StoryArtCatalog art;
+        // How strongly the common finish (CutFinish: paper wash and hanji grain) lies over an
+        // illustration. 0 = none.
+        [SerializeField, Range(0f, 1f)] private float finishStrength = 1f;
         [SerializeField] private Text speakerText;
         [SerializeField] private Text lineText;
         [Header("Panel (tutorial, battle, defeat, choice)")]
@@ -45,6 +51,8 @@ namespace Game.Client.Story
         [SerializeField] private Text secondaryLabel;
 
         private static readonly Color PlaceholderColor = new Color(0.78f, 0.78f, 0.77f);
+        // Behind an illustration (seen only while none is set): the finish's paper.
+        private static readonly Color PaperColor = new Color(0.93f, 0.89f, 0.78f);
         private static readonly Color BlackoutColor = new Color(0.067f, 0.078f, 0.09f);
         private static readonly Color BlackoutCaptionColor = new Color(0.79f, 0.8f, 0.81f);
         // A cut the script describes with this one word is a black frame, not a picture.
@@ -75,7 +83,21 @@ namespace Game.Client.Story
         // The last line shown, repeated on the choice panel so the question is on screen.
         private StoryEntry lastLine;
 
+        // The layer of the common finish, made on first use over the illustration.
+        private RawImage finishLayer;
+
         public bool IsRunning => run != null;
+
+        // The common finish's strength, 0..1. Setting it shows at once on the cut on screen.
+        public float FinishStrength
+        {
+            get => finishStrength;
+            set
+            {
+                finishStrength = Mathf.Clamp01(value);
+                ApplyFinish(artImage.enabled);
+            }
+        }
         public StoryRun Run => run;
 
         private void Awake()
@@ -196,7 +218,11 @@ namespace Game.Client.Story
             PlayCues(stage, entry);
             string cut = stage.cuts[entry.cut];
             bool black = cut == BlackoutWord;
-            ShowArt(black, black ? $"<b>{BlackoutWord}</b>" : $"<b>일러스트 자리 {entry.cut + 1}/{stage.cuts.Length}</b>\n{cut}");
+            Texture2D picture = black || art == null ? null : art.FindCut(stage.id, entry.cut);
+            if (picture != null)
+                ShowPicture(picture);
+            else
+                ShowArt(black, black ? $"<b>{BlackoutWord}</b>" :$"<b>일러스트 자리 {entry.cut + 1}/{stage.cuts.Length}</b>\n{cut}");
 
             bool spoken = entry.Kind == StoryEntryKind.Line;
             speakerText.gameObject.SetActive(spoken);
@@ -223,13 +249,56 @@ namespace Game.Client.Story
             lineText.text = string.Empty;
         }
 
-        // No illustration exists yet: every cut is a placeholder naming the picture to come.
+        // A cut with its illustration: the picture fills the square without being stretched (what
+        // sticks out of the square is cut off evenly), under the common finish.
+        private void ShowPicture(Texture2D picture)
+        {
+            cutView.SetActive(true);
+            panelView.SetActive(false);
+            Rect box = artImage.rectTransform.rect;
+            artImage.texture = picture;
+            artImage.uvRect = StoryCutArt.CoverUv(picture.width, picture.height, box.width, box.height);
+            artImage.color = Color.white;
+            artImage.enabled = true;
+            ApplyFinish(true);
+            artBackground.color = PaperColor;
+            artCaption.text = string.Empty;
+        }
+
+        // Shows or hides the finish layer. It sits right above the illustration (below the
+        // caption) and never takes a tap.
+        private void ApplyFinish(bool shown)
+        {
+            shown = shown && finishStrength > 0f;
+            if (finishLayer == null)
+            {
+                if (!shown)
+                    return;
+                var go = new GameObject("CutFinish", typeof(RectTransform), typeof(CanvasRenderer), typeof(RawImage));
+                var rect = (RectTransform)go.transform;
+                rect.SetParent(artImage.transform.parent, false);
+                rect.SetSiblingIndex(artImage.transform.GetSiblingIndex() + 1);
+                rect.anchorMin = artImage.rectTransform.anchorMin;
+                rect.anchorMax = artImage.rectTransform.anchorMax;
+                rect.offsetMin = artImage.rectTransform.offsetMin;
+                rect.offsetMax = artImage.rectTransform.offsetMax;
+                finishLayer = go.GetComponent<RawImage>();
+                finishLayer.texture = CutFinish.Texture;
+                finishLayer.uvRect = new Rect(0f, 0f, CutFinish.Tiling, CutFinish.Tiling);
+                finishLayer.raycastTarget = false;
+            }
+            finishLayer.color = new Color(1f, 1f, 1f, finishStrength);
+            finishLayer.gameObject.SetActive(shown);
+        }
+
+        // A cut without an illustration (or a blackout): a plain frame naming the picture to come.
         private void ShowArt(bool black, string caption)
         {
             cutView.SetActive(true);
             panelView.SetActive(false);
             artImage.texture = null;
             artImage.enabled = false;
+            ApplyFinish(false);
             artBackground.color = black ? BlackoutColor : PlaceholderColor;
             artCaption.text = caption;
             artCaption.color = black ? BlackoutCaptionColor : StoryMapPalette.InkSoft;
