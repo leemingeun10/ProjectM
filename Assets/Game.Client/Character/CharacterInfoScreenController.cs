@@ -3,6 +3,7 @@ using System.Collections;
 using Game.Client.Battle;
 using Game.Client.Cultivation;
 using Game.Client.Flow;
+using Game.Client.Online;
 using Game.Client.Story;
 using Game.Client.Ui;
 using Game.Sim.Battle;
@@ -113,26 +114,45 @@ namespace Game.Client.Character
 
         public void TrainExternal() => StartTraining(external: true);
 
-        private void StartTraining(bool external)
-        {
-            if (show != null)
-                return;
+        private bool asking;
 
-            int today = CultivationStore.Today();
-            CultivationStats before = CultivationStore.Load();
-            // The buttons are disabled once trained; this guards against a stale click.
-            if (CultivationRules.HasTrainedToday(before, today))
+        // The server judges the day (TrainingGate); the result is saved when it answers.
+        private async void StartTraining(bool external)
+        {
+            if (show != null || asking)
+                return;
+            CultivationStats current = CultivationStore.Load();
+            // The buttons are locked unless training is open; this guards against a stale click.
+            if (TrainingGate.Current(current) != TrainingAvailability.Available)
             {
-                Refresh(before);
+                Refresh(current);
                 return;
             }
 
-            CultivationStats after = external
-                ? CultivationRules.AddExternalPower(before, today)
-                : CultivationRules.AddInternalPower(before, today);
-            CultivationStore.Save(after);
-            Sound.Play(external ? SoundIds.CultivationExternal : SoundIds.CultivationInternal);
-            show = StartCoroutine(Show(external, before, after));
+            asking = true;
+            internalButton.interactable = false;
+            externalButton.interactable = false;
+            statusText.text = "오늘의 단련: 서버에 묻는 중…";
+            TrainingOutcome outcome = await TrainingGate.TrainAsync(external);
+            asking = false;
+            if (this == null || !isActiveAndEnabled)
+                return;
+            switch (outcome.Kind)
+            {
+                case TrainingOutcomeKind.Trained:
+                    Sound.Play(external ? SoundIds.CultivationExternal : SoundIds.CultivationInternal);
+                    show = StartCoroutine(Show(external, outcome.Before, outcome.After));
+                    break;
+                case TrainingOutcomeKind.AlreadyTrained:
+                    Refresh(outcome.After);
+                    statusText.text = "오늘의 단련: 이미 마쳤습니다 (서버 기준) · 내일 다시 단련할 수 있습니다";
+                    break;
+                default:
+                    Refresh(CultivationStore.Load());
+                    if (outcome.Kind == TrainingOutcomeKind.Failed)
+                        statusText.text = "오늘의 단련: 서버에 닿지 않았습니다 · 잠시 뒤 다시 시도하세요";
+                    break;
+            }
         }
 
         private IEnumerator Show(bool external, CultivationStats before, CultivationStats after)
@@ -275,12 +295,14 @@ namespace Game.Client.Character
         {
             ShowNumbers(stats);
 
-            bool trained = CultivationRules.HasTrainedToday(stats, CultivationStore.Today());
-            internalButton.interactable = !trained;
-            externalButton.interactable = !trained;
-            statusText.text = trained
-                ? "오늘의 단련: 완료 · 내일 다시 단련할 수 있습니다"
-                : "오늘의 단련: 아직 하지 않음 · 하루 한 번, 내공과 외공 중 하나";
+            TrainingAvailability availability = TrainingGate.Current(stats);
+            internalButton.interactable = availability == TrainingAvailability.Available;
+            externalButton.interactable = availability == TrainingAvailability.Available;
+            statusText.text = availability == TrainingAvailability.NeedsOnline
+                ? "오늘의 단련: " + TrainingGate.NeedsOnlineText + " · 단련은 서버에서 판정합니다"
+                : availability == TrainingAvailability.TrainedToday
+                    ? "오늘의 단련: 완료 · 내일 다시 단련할 수 있습니다"
+                    : "오늘의 단련: 아직 하지 않음 · 하루 한 번, 내공과 외공 중 하나";
         }
 
         private void ShowNumbers(CultivationStats stats)

@@ -1,0 +1,6 @@
+bin/
+obj/
+*.ccm
+*.user
+!*.sln
+!*.csproj

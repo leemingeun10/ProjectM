@@ -20,8 +20,10 @@ namespace Game.Client.Online
         {
             if (!await OnlineService.StartAsync())
                 return;
-            if (!CloudSyncService.IsSynced)
-                await CloudSyncService.SyncAsync();
+            if (CloudSyncService.IsSynced)
+                return;
+            await CloudSyncService.SyncAsync();
+            await TrainingGate.RefreshStatusAsync();
         }
 
         public IEnumerator Prepare(Action<float> report)

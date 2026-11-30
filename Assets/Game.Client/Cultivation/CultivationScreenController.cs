@@ -1,6 +1,7 @@
 using System.Collections;
 using Game.Client.Battle;
 using Game.Client.Flow;
+using Game.Client.Online;
 using Game.Client.Ui;
 using Game.Sim.Battle;
 using Game.Sim.Cultivation;
@@ -49,6 +50,7 @@ namespace Game.Client.Cultivation
         private Text tierUpText;
         private Image flash;
         private Coroutine show;
+        private bool asking;
 
         private void OnEnable()
         {
@@ -85,25 +87,43 @@ namespace Game.Client.Cultivation
 
         private void TrainInternal() => StartTraining(external: false);
 
-        private void StartTraining(bool external)
+        // The server judges the day (TrainingGate); the result is saved when it answers, so
+        // leaving mid-show cannot train twice.
+        private async void StartTraining(bool external)
         {
-            if (show != null)
+            if (show != null || asking)
                 return;
-
-            int today = CultivationStore.Today();
-            CultivationStats before = CultivationStore.Load();
-            // The buttons are disabled once trained; this guards against a stale click.
-            if (CultivationRules.HasTrainedToday(before, today))
+            CultivationStats current = CultivationStore.Load();
+            // The buttons are locked unless training is open; this guards against a stale click.
+            if (TrainingGate.Current(current) != TrainingAvailability.Available)
             {
-                Refresh(before);
+                Refresh(current);
                 return;
             }
 
-            CultivationStats after = external
-                ? CultivationRules.AddExternalPower(before, today)
-                : CultivationRules.AddInternalPower(before, today);
-            CultivationStore.Save(after);
-            show = StartCoroutine(Show(external, before, after));
+            asking = true;
+            externalButton.interactable = false;
+            internalButton.interactable = false;
+            statusText.text = "서버에 묻는 중…";
+            TrainingOutcome outcome = await TrainingGate.TrainAsync(external);
+            asking = false;
+            if (this == null || !isActiveAndEnabled)
+                return;
+            switch (outcome.Kind)
+            {
+                case TrainingOutcomeKind.Trained:
+                    show = StartCoroutine(Show(external, outcome.Before, outcome.After));
+                    break;
+                case TrainingOutcomeKind.AlreadyTrained:
+                    Refresh(outcome.After);
+                    statusText.text = "오늘은 이미 수련했습니다 (서버 기준)";
+                    break;
+                default:
+                    Refresh(CultivationStore.Load());
+                    if (outcome.Kind == TrainingOutcomeKind.Failed)
+                        statusText.text = "서버에 닿지 않았습니다. 잠시 뒤 다시 시도하세요";
+                    break;
+            }
         }
 
         private IEnumerator Show(bool external, CultivationStats before, CultivationStats after)
@@ -189,12 +209,14 @@ namespace Game.Client.Cultivation
             SetStat(externalValue, externalTier, stats.ExternalPower);
             SetStat(internalValue, internalTier, stats.InternalPower);
 
-            bool trained = CultivationRules.HasTrainedToday(stats, CultivationStore.Today());
-            externalButton.interactable = !trained;
-            internalButton.interactable = !trained;
-            statusText.text = trained
-                ? "오늘의 수련을 마쳤습니다"
-                : "하루 한 번, 외공과 내공 중 하나를 수련할 수 있습니다";
+            TrainingAvailability availability = TrainingGate.Current(stats);
+            externalButton.interactable = availability == TrainingAvailability.Available;
+            internalButton.interactable = availability == TrainingAvailability.Available;
+            statusText.text = availability == TrainingAvailability.NeedsOnline
+                ? TrainingGate.NeedsOnlineText + " · 단련은 서버에서 판정합니다"
+                : availability == TrainingAvailability.TrainedToday
+                    ? "오늘의 수련을 마쳤습니다"
+                    : "하루 한 번, 외공과 내공 중 하나를 수련할 수 있습니다";
 
             // What the trained values are worth in battle: each is added to the base 100.
             CombatStats combat = CombatPowerRules.FromCultivation(stats);

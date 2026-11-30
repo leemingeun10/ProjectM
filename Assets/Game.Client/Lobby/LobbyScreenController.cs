@@ -130,6 +130,8 @@ namespace Game.Client.Lobby
             OnlineState state = OnlineService.State;
             onlineText.text = OnlineText.Status(state);
             onlineText.color = state == OnlineState.Online ? InkTheme.Jade : InkTheme.TextMuted;
+            if (chapterText != null)
+                Refresh();
         }
 
         private void EnsureBook()
@@ -214,8 +216,10 @@ namespace Game.Client.Lobby
             continueButton.interactable = more;
             continueStage.text = more ? $"{number}  {title}" : "모든 이야기를 마쳤다";
 
-            bool trained = CultivationRules.HasTrainedToday(stats, CultivationStore.Today());
-            trainingState.text = trained
+            TrainingAvailability availability = TrainingGate.Current(stats);
+            trainingState.text = availability == TrainingAvailability.NeedsOnline
+                ? "<color=#" + ColorUtility.ToHtmlStringRGB(InkTheme.TextMuted) + ">" + TrainingGate.NeedsOnlineText + "</color>\n<size=26>단련은 온라인에서 할 수 있다</size>"
+                : availability == TrainingAvailability.TrainedToday
                 ? "<color=#" + ColorUtility.ToHtmlStringRGB(InkTheme.TextMuted) + ">오늘은 마쳤다</color>\n<size=26>내일 다시 단련할 수 있다</size>"
                 : "<color=#" + ColorUtility.ToHtmlStringRGB(InkTheme.Gold) + ">단련 가능</color>\n<size=26>내공 또는 외공 +" + CultivationRules.DailyGain + "</size>";
         }

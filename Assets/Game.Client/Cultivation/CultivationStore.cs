@@ -48,12 +48,14 @@ namespace Game.Client.Cultivation
             }
         }
 
-        public static void Save(CultivationStats stats)
+        // upload: false when the stats came from the server, which has already stored them.
+        public static void Save(CultivationStats stats, bool upload = true)
         {
             File.WriteAllText(FilePath, CultivationJsonSerializer.Serialize(stats), new UTF8Encoding(false));
             Debug.Log($"[Cultivation] 저장 완료 (외공 {stats.ExternalPower}, 내공 {stats.InternalPower}, 마지막 수련 {stats.LastTrainingDate}): {FilePath}");
             Saved?.Invoke(stats);
-            SaveEvents.Raise(SaveKeys.Cultivation);
+            if (upload)
+                SaveEvents.Raise(SaveKeys.Cultivation);
         }
     }
 }

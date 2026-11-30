@@ -39,6 +39,8 @@ namespace Game.Tests.Online
             cloud = new FakeCloudSaveBackend();
             OnlineService.Backend = auth;
             CloudSyncService.Backend = cloud;
+            TrainingGate.Reset();
+            TrainingGate.Backend = new FakeTrainingBackend();
         }
 
         [TearDown]
@@ -46,6 +48,7 @@ namespace Game.Tests.Online
         {
             OnlineService.Reset();
             CloudSyncService.Reset();
+            TrainingGate.Reset();
             OnlineRetry.Delay = previousRetryDelay;
             CloudSyncService.Delay = previousSyncDelay;
             SaveLocation.VerifyRoot = previousRoot;
@@ -108,7 +111,7 @@ namespace Game.Tests.Online
             Assert.IsTrue(CloudSyncRules.TryReadSlotEnvelope(cloud.Data[SaveKeys.Slot(1)], out int rev, out string text));
             Assert.AreEqual(1, rev);
             Assert.AreEqual("{\"slot\":1}", text);
-            Assert.AreEqual(2, OnlineCallCounter.Total);
+            Assert.AreEqual(2, OnlineCallCounter.CloudSave, "one load, one save");
         }
 
         [Test]
