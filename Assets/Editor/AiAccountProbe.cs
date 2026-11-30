@@ -71,5 +71,80 @@ namespace Game.Editor
             }
             return $"agreed={agreed} settingsTerms={tos} enginePopupTerms={engineTerms} pointsAvailable={available} pointsAllocated={allocated} signIn={signedValue} generatorsEnabled={enabled}";
         }
+
+        // Price quotes: what the generator window shows on its Generate button, asked without
+        // generating anything (the package's own AssetGenerators.QuoteAsync). Quotes are asked one
+        // after another; read QuoteReport once they have come back.
+        private static readonly System.Collections.Generic.List<string> quoteLabels = new System.Collections.Generic.List<string>();
+        private static readonly System.Collections.Generic.List<object[]> quoteArgs = new System.Collections.Generic.List<object[]>();
+        private static readonly System.Collections.Generic.List<string> quoteResults = new System.Collections.Generic.List<string>();
+        private static System.Threading.Tasks.Task quoteRunning;
+
+        // referenceImageInstanceId: -1 for none.
+        public static void QueueImageQuote(string modelId, string prompt, int width, int height, long referenceImageInstanceId = -1)
+        {
+            quoteLabels.Add($"{modelId} {width}x{height}{(referenceImageInstanceId != -1 ? " +reference" : "")}");
+            quoteArgs.Add(new object[] { modelId, prompt, width, height, referenceImageInstanceId });
+            EditorApplication.update -= PumpQuotes;
+            EditorApplication.update += PumpQuotes;
+        }
+
+        public static string QuoteReport()
+            => $"done {quoteResults.Count}, waiting {quoteArgs.Count}{(quoteRunning != null ? " (one running)" : "")}\n" + string.Join("\n", quoteResults);
+
+        private static void PumpQuotes()
+        {
+            if (quoteRunning != null)
+            {
+                if (!quoteRunning.IsCompleted)
+                    return;
+                string label = quoteLabels[0];
+                quoteLabels.RemoveAt(0);
+                string text;
+                if (quoteRunning.IsFaulted)
+                    text = "failed: " + quoteRunning.Exception?.GetBaseException().Message;
+                else
+                    text = (quoteRunning.GetType().GetProperty("Result")?.GetValue(quoteRunning)?.ToString() ?? "no quote") + " points";
+                quoteResults.Add($"{label}: {text}");
+                quoteRunning = null;
+            }
+            if (quoteArgs.Count == 0)
+            {
+                EditorApplication.update -= PumpQuotes;
+                return;
+            }
+            object[] args = quoteArgs[0];
+            quoteArgs.RemoveAt(0);
+            try
+            {
+                quoteRunning = StartQuote((string)args[0], (string)args[1], (int)args[2], (int)args[3], (long)args[4]);
+            }
+            catch (Exception e)
+            {
+                quoteRunning = System.Threading.Tasks.Task.FromException(e);
+            }
+        }
+
+        private static System.Threading.Tasks.Task StartQuote(string modelId, string prompt, int width, int height, long reference)
+        {
+            Type generators = null, commands = null;
+            foreach (var asm in AppDomain.CurrentDomain.GetAssemblies())
+            {
+                generators ??= asm.GetType("Unity.AI.Generators.Tools.AssetGenerators");
+                commands ??= asm.GetType("Unity.AI.Generators.Tools.GenerationCommands");
+            }
+            if (generators == null || commands == null)
+                throw new InvalidOperationException("Quote API not found.");
+            Type parametersType = generators.GetNestedType("QuoteParameters", Any);
+            object parameters = Activator.CreateInstance(parametersType);
+            parametersType.GetField("Command", Any).SetValue(parameters, Enum.Parse(commands, "GenerateImage"));
+            parametersType.GetField("Prompt", Any).SetValue(parameters, prompt);
+            parametersType.GetField("ModelId", Any).SetValue(parameters, modelId);
+            parametersType.GetField("ReferenceImageInstanceId", Any).SetValue(parameters, reference);
+            parametersType.GetField("Width", Any).SetValue(parameters, width);
+            parametersType.GetField("Height", Any).SetValue(parameters, height);
+            MethodInfo quote = generators.GetMethod("QuoteAsync", Any);
+            return (System.Threading.Tasks.Task)quote.Invoke(null, new[] { parameters, (object)System.Threading.CancellationToken.None });
+        }
     }
 }

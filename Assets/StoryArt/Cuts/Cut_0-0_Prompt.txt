@@ -1,0 +1,42 @@
+서장(0-0) 컷 생성 기록 (2026-12-01)
+====================================
+
+화풍 기준: Docs/Art/StyleGuide.md. 문구 = 공통 화풍 문단 + Accent 문장 + Scene 문장.
+대본의 컷: 눈 덮인 초가와 등불 / 궤짝 틈으로 보이는 흰 옷의 등과 매화 소매 / 눈밭에 혼자 선 아이
+
+컷 1 "눈 덮인 초가와 등불", 1회차
+--------------------------------
+명령:        GenerateImage
+모델:        gemini-3.0-pro
+크기:        1024 x 1024 요청, 1024 x 1024 받음
+참조 이미지: 없음
+시드:        무작위 (-1)
+저장:        Assets/StoryArt/Cuts/Cut_0-0_1.png (guid f3baf1c924d70a541af9df812f0ee1a6)
+기록:        GeneratedAssets/f3baf1c924d70a541af9df812f0ee1a6/01a22e5e-a6ff-782b-80bf-63953b2c0ca2.png(.json)
+비용:        21포인트 (잔액 847 -> 826). 생성 전 견적 기능이 알려 주는 값은 23포인트.
+문구 길이:   984자 (생성기는 1024자에서 자른다)
+
+문구:
+Hand-painted East Asian ink-wash picture-book illustration with pale watercolor tints on absorbent paper. Loose visible brush strokes, uneven washes, bleeding edges, dry-brush texture, simple shapes, wide quiet empty areas. Not 3D, not photoreal, not anime, not smooth digital art; no glossy light effects, no fine detail. Palette: pale gray, faded ochre, blue-gray and soot-black ink only. People are small and distant, seen from behind, from the side or as silhouettes; no close-up faces or hands. Full-bleed square: paint reaches every edge; no border, frame, paper margin, text, seal or signature. Accent: the only saturated color is a small touch of warm red lantern glow on the snowy eaves. Scene: a snowy winter night at the foot of a mountain range in old China. One small thatched cottage half buried in snow, low in the picture, with a single lantern hanging under its eaves. Snow is falling. Dark sky, pale snowfield and faint mountains fill most of the picture. No people.
+
+결과:
+- 화풍: 수묵 담채. 번진 먹, 마른 붓 자국, 종이 결이 보인다. 3D나 사진 느낌은 없다.
+- 색: 먹색, 청회색, 옅은 황토. 선명한 색은 붉은 등불 하나.
+- 구도: 초가는 아래쪽에 작게, 위는 어두운 밤하늘, 가운데는 넓은 눈밭. 눈이 내린다. 사람 없음.
+- 테두리, 액자, 글자, 낙관 없음. 오른쪽 위와 가장자리에 칠하지 않은 종이가 조금 보이지만 그림의 여백으로 읽힌다.
+- 대본과 다른 점: 지문은 "처마에 쌓인 눈이 등불 빛을 받아 붉었다"인데, 그림은 등불만 붉고 처마의 눈은 희다.
+- 다시 생성하지 않았다 (명백한 실패가 아니다).
+
+중단 (2026-12-01)
+-----------------
+1장 비용이 21포인트로, 정해 둔 한도(6포인트)를 넘었다. 2회차(다른 해석)와 컷 2, 3은 만들지 않았다.
+미리 정해 둔 문구는 아래와 같다. 쓰지 않았다.
+
+2회차용 (먹 위주의 다른 해석, 컷 1, 976자):
+Hand-painted East Asian monochrome ink painting on absorbent paper, almost black and white. Bold soot-black brush strokes, pale gray ink washes, bleeding edges, dry-brush texture, simple shapes, large areas of bare paper. Not 3D, not photoreal, not anime, not smooth digital art; no glossy light effects, no fine detail. Palette: black ink and gray washes only, no watercolor tints. People are small and distant, seen from behind, from the side or as silhouettes; no close-up faces or hands. Full-bleed square: paint reaches every edge; no border, frame, paper margin, text, seal or signature. Accent: the only saturated color is a small touch of warm red lantern glow on the snowy eaves. Scene: a snowy winter night at the foot of a mountain range in old China. One small thatched cottage half buried in snow, low in the picture, with a single lantern hanging under its eaves. Snow is falling. Dark sky, pale snowfield and faint mountains fill most of the picture. No people.
+
+컷 3 "눈밭에 혼자 선 아이" (아이 모습의 기준이 되므로 컷 2보다 먼저. 참조: Cut_0-0_1.png):
+[공통 화풍 문단] Accent: the only saturated color is the boy's small jade-green headband. Scene: after the snowfall, grey dawn. A six-year-old boy in a padded winter jacket stands alone in a wide empty snowfield, very small, seen from behind, a jade-green cloth band tied around his forehead with its ends hanging at the back of his head. A short trail of footprints behind him. Faint mountains far away. Nobody else.
+
+컷 2 "궤짝 틈으로 보이는 흰 옷의 등과 매화 소매" (참조: Cut_0-0_1.png):
+[공통 화풍 문단] Accent: the only saturated color is a small touch of plum red, plum blossoms embroidered at the end of one white sleeve. Scene: seen from inside a dark wooden chest through a narrow horizontal gap; the dark chest boards fill the top and bottom of the picture. Through the gap, in dim lantern light, the back of a standing man in a long white robe, seen from behind, no face. Beyond him only a dim room. No weapon raised, no violence.

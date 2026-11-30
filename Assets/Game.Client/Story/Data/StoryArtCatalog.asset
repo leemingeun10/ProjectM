@@ -17,3 +17,5 @@ MonoBehaviour:
     image: {fileID: 2800000, guid: 31e7baf8b996dd249ae9f7cbb36dc393, type: 3}
   - key: Cut_1-2a_B1
     image: {fileID: 2800000, guid: d0305bf125eaf004394ba9fe90bc7a68, type: 3}
+  - key: 0-0/1
+    image: {fileID: 2800000, guid: f3baf1c924d70a541af9df812f0ee1a6, type: 3}
