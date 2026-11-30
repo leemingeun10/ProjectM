@@ -119,7 +119,7 @@ namespace Game.Client.Online
             try
             {
                 changed = await CloudSyncService.SyncAsync();
-                await TrainingGate.RefreshStatusAsync();
+                await OnlineStartupWork.Background();
             }
             catch (Exception e)
             {

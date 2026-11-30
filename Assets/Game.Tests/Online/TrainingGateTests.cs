@@ -62,7 +62,7 @@ namespace Game.Tests.Online
             task.GetAwaiter().GetResult();
         }
 
-        private void GoOnline() => Wait(OnlineStartupWork.RunAsync());
+        private void GoOnline() => Wait(OnlineStartupWork.RunAllAsync());
 
         [Test]
         public void Availability_Rules()

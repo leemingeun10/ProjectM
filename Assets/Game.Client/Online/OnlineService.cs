@@ -45,6 +45,10 @@ namespace Game.Client.Online
 
         public static string PlayerId => IsOnline ? Backend.PlayerId : null;
 
+        // How long the last start took, for the start-up timing log (ms; -1 = not run).
+        public static long InitMs { get; private set; } = -1;
+        public static long SignInMs { get; private set; } = -1;
+
         // Raised on every state change (on the main thread).
         public static event Action Changed;
 
@@ -73,9 +77,12 @@ namespace Game.Client.Online
                 return false;
             }
 
+            var watch = System.Diagnostics.Stopwatch.StartNew();
             try
             {
                 await Backend.InitializeAsync(Profile, AuthProfileRules.EnvironmentName);
+                InitMs = watch.ElapsedMilliseconds;
+                watch.Restart();
                 if (!AuthProfileRules.IsSafeProfile(Backend.ActiveProfile, verify))
                 {
                     Debug.LogError($"[Online] 인증 프로필이 '{Backend.ActiveProfile}'라서 로그인하지 않습니다 (필요: '{Profile}').");
@@ -85,6 +92,7 @@ namespace Game.Client.Online
 
                 if (!Backend.IsSignedIn)
                     await OnlineRetry.RunAsync(() => Backend.SignInAnonymouslyAsync(), "게스트 로그인");
+                SignInMs = watch.ElapsedMilliseconds;
 
                 Debug.Log($"[Online] 로그인 완료 (프로필 {Backend.ActiveProfile}, 환경 {AuthProfileRules.EnvironmentName}, "
                     + $"{(Backend.Username != null ? "아이디 " + Backend.Username : "게스트")}, 플레이어 {Backend.PlayerId})");
@@ -118,6 +126,8 @@ namespace Game.Client.Online
             State = OnlineState.NotStarted;
             Profile = null;
             ForceOffline = false;
+            InitMs = -1;
+            SignInMs = -1;
             Changed = null;
         }
 

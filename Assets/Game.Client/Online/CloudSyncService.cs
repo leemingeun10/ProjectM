@@ -37,6 +37,10 @@ namespace Game.Client.Online
         // Replaced by tests so the debounce does not wait.
         public static Func<int, Task> Delay = ms => Task.Delay(ms);
 
+        // Raised (on the main thread) after a merge that changed device files, so screens that
+        // already read the saves can read them again.
+        public static event Action DeviceChanged;
+
         // What the last merge did, for logs and checks.
         public static string LastReport { get; private set; } = "";
 
@@ -76,6 +80,8 @@ namespace Game.Client.Online
             SyncedPlayerId = OnlineService.PlayerId;
             LastReport = report.Length > 0 ? report.ToString().TrimEnd() : "변경 없음";
             Debug.Log($"[CloudSync] 동기화 완료 (기기 변경 {(changed ? "있음" : "없음")}, 올린 키 {upload.Count}개)\n{LastReport}");
+            if (changed)
+                DeviceChanged?.Invoke();
             return changed;
         }
 
@@ -193,6 +199,7 @@ namespace Game.Client.Online
             flushing = null;
             SyncedPlayerId = null;
             LastReport = "";
+            DeviceChanged = null;
             SaveEvents.Written -= OnWritten;
             SaveEvents.Written += OnWritten;
         }

@@ -66,7 +66,7 @@ namespace Game.Tests.Online
 
         private void SignInAndSync()
         {
-            Wait(OnlineStartupWork.RunAsync());
+            Wait(OnlineStartupWork.RunAllAsync());
         }
 
         private static string Local(string key)
@@ -215,6 +215,36 @@ namespace Game.Tests.Online
             SaveEvents.Raise(SaveKeys.Story);
             Assert.AreEqual(0, cloud.Saves);
             Assert.AreEqual(0, cloud.Loads);
+        }
+
+        [Test]
+        public void LoadingPart_WaitsOnlyForSignInAndMerge_TheRestRunsBehind()
+        {
+            Wait(OnlineStartupWork.RunAsync());
+            Assert.AreEqual(1, cloud.Loads);
+            Assert.AreEqual(0, server.StatusCalls, "the training status is not waited for");
+
+            Wait(OnlineStartupWork.Background());
+            Assert.AreEqual(1, server.StatusCalls);
+        }
+
+        [Test]
+        public void MergeThatChangesTheDevice_TellsTheScreens()
+        {
+            cloud.Data[SaveKeys.Story] = CloudSyncRulesTests.Story(6);
+            int told = 0;
+            CloudSyncService.DeviceChanged += () => told++;
+            SignInAndSync();
+            Assert.AreEqual(1, told);
+        }
+
+        [Test]
+        public void MergeThatChangesNothing_StaysQuiet()
+        {
+            int told = 0;
+            CloudSyncService.DeviceChanged += () => told++;
+            SignInAndSync();
+            Assert.AreEqual(0, told);
         }
 
         [Test]

@@ -104,6 +104,8 @@ namespace Game.Client.Story
 
             progress = StoryProgressStore.Load(book);
             currentChapter = StoryProgressRules.CurrentChapter(book, progress);
+            // A cloud merge that lands after this screen first read the save (late start-up sync).
+            Game.Client.Online.CloudSyncService.DeviceChanged += OnSavesChanged;
 
             foreach (StoryChapter chapter in book.chapters)
             {
@@ -127,6 +129,18 @@ namespace Game.Client.Story
                 nodes.Add(node);
             }
         }
+
+        private void OnSavesChanged()
+        {
+            if (book == null || this == null)
+                return;
+            progress = StoryProgressStore.Load(book);
+            currentChapter = StoryProgressRules.CurrentChapter(book, progress);
+            if (isActiveAndEnabled && !player.IsRunning)
+                Refresh();
+        }
+
+        private void OnDestroy() => Game.Client.Online.CloudSyncService.DeviceChanged -= OnSavesChanged;
 
         private void OnEnable()
         {

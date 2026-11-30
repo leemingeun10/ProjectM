@@ -67,7 +67,7 @@ namespace Game.Tests.Online
             task.GetAwaiter().GetResult();
         }
 
-        private void Start() => Wait(OnlineStartupWork.RunAsync());
+        private void Start() => Wait(OnlineStartupWork.RunAllAsync());
 
         private static void WriteLocal(string key, string text) => File.WriteAllText(SaveLocation.PathFor(SaveKeys.FileName(key)), text);
 

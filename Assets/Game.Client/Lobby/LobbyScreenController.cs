@@ -93,6 +93,7 @@ namespace Game.Client.Lobby
             Refresh();
             CultivationStore.Saved += OnCultivationSaved;
             OnlineService.Changed += RefreshOnline;
+            CloudSyncService.DeviceChanged += OnSavesChanged;
             RefreshOnline();
         }
 
@@ -100,6 +101,7 @@ namespace Game.Client.Lobby
         {
             CultivationStore.Saved -= OnCultivationSaved;
             OnlineService.Changed -= RefreshOnline;
+            CloudSyncService.DeviceChanged -= OnSavesChanged;
             stage?.SetActive(false);
             if (hidden && nav != null)
                 nav.SetChromeHidden(false);
@@ -121,6 +123,14 @@ namespace Game.Client.Lobby
         private void LateUpdate() => stage?.ApplyLock();
 
         private void OnCultivationSaved(CultivationStats stats) => Refresh();
+
+        // A cloud merge landed after the lobby was drawn (late start-up sync): draw it again.
+        private void OnSavesChanged()
+        {
+            RefreshBackdrop();
+            RefreshCharacter();
+            Refresh();
+        }
 
         // The small 온라인 / 오프라인 mark under the chapter line.
         private void RefreshOnline()
