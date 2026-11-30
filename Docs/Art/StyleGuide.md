@@ -1,15 +1,31 @@
 # 스토리 컷 화풍 기준
 
-스토리 컷 일러스트(1부 73장)를 한 벌처럼 보이게 하는 기준이다. 서장 테스트(2026-12-01)에서 처음 정했고, 테스트 결과는 `Docs/Art/PrologueTest/Report.md`에 있다.
+스토리 컷 일러스트(1부 73장)를 한 벌처럼 보이게 하는 기준이다.
+
+- **기준 그림: `Assets/StoryArt/Cuts/Cut_0-0_3.png`** (서장 컷 3 "눈밭에 혼자 선 아이", seedream-4-5, 2026-12-01).
+- **모델: seedream-4-5.** 장당 실제 7포인트.
+- 처음(2026-12-01 오전)에는 gemini-3.0-pro의 수묵 담채를 기준으로 삼았다. 장당 21포인트라 73장을 만들 수 없어 기준을 바꿨다. 그때의 문단과 그림(`Cut_0-0_1_gemini.png`, `Cut_0-0_3_flux.png`)은 기록으로 남아 있고 게임에는 쓰지 않는다. 경과는 `Docs/Art/PrologueTest/`에 있다.
 
 ## 1. 방향
 
-수묵과 담채의 그림책풍이다. 붓 자국이 보이는 단순한 형태로 그리고, 색은 옅은 회색·바랜 황토·청회색으로 제한한다. 선명한 색은 주인공의 청록 머리띠뿐이다.
+애니메이션 영화의 배경화 같은 부드러운 그림책풍이다. 안개 낀 듯 매끄럽게 번지는 하늘과 땅 위에, 가는 윤곽선으로 그린 작은 인물이 선다. 수묵의 흔적은 화면 아래쪽의 먹 얼룩과 마른 붓 자국 몇 개로만 남는다. 색은 차가운 회색과 청회색, 따뜻한 미색, 먹색으로 제한하고 한 컷에 선명한 색은 한 가지만 쓴다.
 
 가장 중요한 세 가지:
-1. AI로 만든 티가 나지 않을 것.
-2. 모든 컷이 같은 화풍일 것.
-3. 지문과 함께 볼 때 거부감이 없을 것.
+1. 모든 컷이 같은 화풍일 것.
+2. 지문과 함께 볼 때 거부감이 없을 것.
+3. 시대에 맞지 않는 것이 없을 것(옛 동아시아의 옷과 물건).
+
+### 기준 그림이 실제로 가진 특징
+
+| 항목 | 관찰 |
+|---|---|
+| 색 | 차가운 회색 하늘, 청회색 그늘이 진 흰 눈밭, 아래쪽은 따뜻한 미색. 선명한 색은 청록 머리띠 하나. 지평선 오른쪽에 주황빛 노을이 있다(**따르지 않을 요소**) |
+| 붓질 | 하늘과 땅은 붓 자국 없이 매끄러운 그러데이션이다. 붓 자국은 아래쪽의 검은 먹 얼룩 서너 개와 마른 붓 줄기뿐이다. 종이 결은 거의 없다 |
+| 윤곽선 | 인물은 굵기가 고른 가는 먹선으로 윤곽을 땄다. 배경에는 윤곽선이 없다 |
+| 인물 표현 | 뒷모습, 화면 높이의 약 1/4. 평평한 채색에 옅은 얼룩 음영. 머리 크기가 큰 어린아이 비례. 발밑에 옅은 푸른 그림자 |
+| 옷 | 격자 누빔이 보이는 솜저고리와 띠, 짧은 바지, 짚신 |
+| 하늘과 땅 | 위 1/4은 어두운 하늘, 가운데는 완만한 눈 언덕과 멀리 흐린 능선, 아래는 넓은 빈 눈밭. 높은 데서 내려다본 시점 |
+| 여백 | 화면의 2/3 이상이 비어 있다 |
 
 ## 2. 구도 규칙
 
@@ -19,31 +35,34 @@
 | 인물은 작게, 뒷모습·옆모습·실루엣 위주로 | 컷마다 얼굴이 달라지는 문제를 피한다. 인물은 옷 색과 머리띠로 알아본다 |
 | 그림 안에 글자, 서명, 낙관, 테두리, 액자를 넣지 않는다 | 지문은 그림 아래에 따로 나온다 |
 | 화면을 가장자리까지 채운다 | 컷 화면의 그림 자리는 정사각형(1080×1080)이고 빈 종이 여백이 그대로 보인다 |
-| 매끈한 3D 렌더 느낌, 과한 세부 묘사, 화려한 빛 효과를 피한다 | 세 가지 모두 AI 티가 난다 |
-| 넓은 여백(빈 하늘, 눈밭, 안개)을 둔다 | 수묵화의 여백이고, 지문과 함께 볼 때 눈이 쉰다 |
+| 3D 렌더 느낌, 과한 세부 묘사, 화려한 빛 효과를 피한다 | 기준 그림에 없는 것들이다 |
+| 옛 동아시아의 옷과 물건만 그린다 (누비 솜옷, 짚신) | 현대식 패딩이나 신발 밑창 같은 것이 한 번 나왔다 |
+| 넓은 여백(빈 하늘, 눈밭, 안개)을 둔다 | 기준 그림의 2/3가 여백이고, 지문과 함께 볼 때 눈이 쉰다 |
 | 폭력은 그리지 않는다 | 대본 1절: 암전, 소리, 쓰러진 자세로 처리한다 |
 
 ## 3. 색 규칙
 
 | 색 | 쓰임 |
 |---|---|
-| 옅은 회색, 바랜 황토, 청회색, 먹색 | 모든 컷의 바탕 |
+| 차가운 회색, 청회색, 따뜻한 미색, 먹색 | 모든 컷의 바탕 |
 | 청록 (물 빠진 청록 천) | 주인공의 머리띠, 설아의 댕기. **주인공이 나오는 컷에서 유일하게 선명한 색** |
-| 붉은 매화색 | 대본이 붉다고 쓴 것에만 작게: 육소의 소매 끝 매화, 붉은 선, 등불에 물든 눈 |
+| 붉은 매화색 | 대본이 붉다고 쓴 것에만 작게: 육소의 소매 끝 매화, 붉은 선, 등불 |
 
 - 한 컷에 선명한 색은 한 가지, 작은 면적으로만 쓴다.
-- 붉은 매화색은 이 문서에서 더한 규칙이다. 처음 받은 방향에는 청록만 있었다. 서장의 컷 묘사("매화 소매")와 지문("붉은 매화", "붉은 선")이 붉은색을 이야기의 실마리로 쓰기 때문에 넣었다. 빼려면 3절의 이 줄과 문구의 강조색 문장만 지우면 된다.
+- 주황이나 분홍 노을, 햇빛 번짐은 넣지 않는다. 기준 그림에 들어간 노을은 문구로 막는다("overcast, no orange or pink sky, no sunset glow").
+- 밤 장면은 어두운 청회색으로 그린다. 검정으로 꽉 채우지 않는다.
 
 ## 4. 공통 화풍 문단 (모든 문구에 똑같이 붙인다)
 
 ```
-Hand-painted East Asian ink-wash picture-book illustration with pale watercolor tints on absorbent paper. Loose visible brush strokes, uneven washes, bleeding edges, dry-brush texture, simple shapes, wide quiet empty areas. Not 3D, not photoreal, not anime, not smooth digital art; no glossy light effects, no fine detail. Palette: pale gray, faded ochre, blue-gray and soot-black ink only. People are small and distant, seen from behind, from the side or as silhouettes; no close-up faces or hands. Full-bleed square: paint reaches every edge; no border, frame, paper margin, text, seal or signature.
+Soft hand-painted picture-book illustration like an East Asian animated-film background: smooth misty gradient washes, a few loose black ink-brush blots and dry strokes near the bottom edge, wide quiet empty areas. Figures are small, thin dark outline, flat muted fills, seen from behind or the side; no close-up faces or hands. Old East Asia: quilted cotton robes, straw sandals, no modern objects. Palette: cool gray, blue-gray, warm off-white, soot-black; overcast, no orange or pink sky, no sunset glow. Full-bleed square, paint to every edge; no border, frame, text, seal or signature.
 ```
 
-- 길이: 601자. 문구 전체는 **1024자 이하**로 쓴다. Unity AI 생성기는 문구를 1024자에서 자른다(`PromptUtilities.maxPromptLength`). 장면 문장에 쓸 수 있는 길이는 약 400자다.
-- 기존 시험 그림의 문구(Survey.md 부록 A-24, A-25)에서 가져온 것: ink-wash, watercolor, visible brush strokes, simple shapes, 색 세 가지, "fills the entire canvas edge to edge: no border, no frame, no paper margin, no text".
-- 새로 넣은 것: 사람을 작게·뒤나 옆에서, 얼굴과 손 클로즈업 금지, 낙관·서명 금지, 매끈한 디지털 그림과 빛 효과 금지, 번짐과 마른 붓 질감, 넓은 여백.
-- 뺀 것: "storybook style … Simple face with few lines"(얼굴을 그리게 만든다), "Do not copy its 3D rendering"(3D 컨셉을 참조로 쓰지 않으므로 필요 없다).
+- 길이: 590자. 문구 전체는 **1024자 이하**로 쓴다. Unity AI 생성기는 문구를 1024자에서 자른다. 장면 문장에 쓸 수 있는 길이는 약 430자다.
+- 기준 그림의 특징을 그대로 말로 옮긴 문단이다: 매끄러운 그러데이션, 아래쪽의 먹 얼룩, 가는 윤곽선과 평평한 채색의 작은 인물, 넓은 여백.
+- **seedream이 따르지 않아서 뺀 지시:** "ink-wash", "visible brush strokes", "bleeding edges", "not anime", "not smooth digital art", "no outline", 인물 크기를 "1/8 이하"로 정하는 숫자. 지난 시험에서 모두 무시됐다.
+- **seedream이 따라서 남긴 지시:** 무엇을 그릴지에 관한 것. 옷(누비 솜옷), 신발(짚신), 뒷모습, 머리띠 색, 테두리와 글자 없음.
+- 새로 넣은 것: 노을 금지, 현대 물건 금지.
 
 ### 문구의 짜임
 
@@ -55,23 +74,20 @@ Hand-painted East Asian ink-wash picture-book illustration with pale watercolor 
 
 | 컷 | 문장 |
 |---|---|
-| 주인공이 나오는 컷 | `Accent: the only saturated color is the boy's small jade-green headband.` |
-| 대본이 붉다고 쓴 것이 나오는 컷 | `Accent: the only saturated color is a small touch of plum red on …` |
+| 주인공이 나오는 컷 | `Accent: the only saturated color is the boy's jade-green headband.` |
+| 대본이 붉다고 쓴 것이 나오는 컷 | `Accent: the only saturated color is …` (붉은 것을 한 가지 적는다) |
 | 둘 다 없는 컷 | `Accent: none, no saturated color at all.` |
 
 ### 참조 이미지
 
-- 화풍을 맞추려고 **첫 컷의 결과를 참조 이미지로** 넣는다(강도는 도구 기본값 0.25).
-- 3D 렌더풍 컨셉(`Protagonist_Concept_A1_Front.png`)은 컷의 참조로 쓰지 않는다. 지난 시험에서 렌더 느낌이 따라왔다.
-- 참조를 넣으면 결과 크기가 참조 크기를 따른다. 정사각형 참조만 쓴다.
+- **모든 컷에 기준 그림(`Cut_0-0_3.png`)을 참조 이미지로 넣는다.** 강도는 도구 기본값 0.25이고 바꿀 수 없다.
+- 참조는 정사각형만 쓴다. 결과의 비율이 참조를 따른다.
 
-### 다른 해석 (서장 테스트 2회차용)
+### 장면 문장을 쓸 때
 
-같은 컷을 "먹 위주, 거의 흑백"으로 한 번 더 만들어 비교한다. 공통 문단에서 화풍과 색 문장만 바꾼다.
-
-```
-Hand-painted East Asian monochrome ink painting on absorbent paper, almost black and white. Bold soot-black brush strokes, pale gray ink washes, bleeding edges, dry-brush texture, simple shapes, large areas of bare paper. Not 3D, not photoreal, not anime, not smooth digital art; no glossy light effects, no fine detail. Palette: black ink and gray washes only, no watercolor tints. People are small and distant, seen from behind, from the side or as silhouettes; no close-up faces or hands. Full-bleed square: paint reaches every edge; no border, frame, paper margin, text, seal or signature.
-```
+- 인물은 "small", "seen from behind"로 쓴다. 숫자로 크기를 정해도 따르지 않는다.
+- 옛 옷과 신발은 장면 문장에서 한 번 더 적는다(예: "quilted cotton robe, straw sandals").
+- 밤이나 실내처럼 기준 그림과 밝기가 다른 장면은 "dark gray-blue"처럼 색 범위 안의 말로 어둡기를 적는다.
 
 ## 5. 공통 마감 (게임 안에서 덧씌움)
 
@@ -79,7 +95,7 @@ Hand-painted East Asian monochrome ink painting on absorbent paper, almost black
 
 | 요소 | 내용 |
 |---|---|
-| 색 보정 | 한지색(따뜻한 미색)을 옅게 덮는다. 채도와 대비가 조금 내려가고 모든 컷이 같은 종이 위에 놓인 것처럼 보인다 |
+| 색 보정 | 한지색(따뜻한 미색)을 옅게 덮는다. 채도와 대비가 조금 내려가고 모든 컷이 같은 종이 위에 놓인 것처럼 보인다. 매끄러운 그러데이션에 종이 느낌을 더하는 구실도 한다 |
 | 한지 결 | 밝은 섬유 결과 어두운 티를 불규칙하게 얹는다 |
 | 강도 | `StoryStagePlayer`의 `finishStrength`(0~1) 하나로 조절한다. 0이면 마감이 없다 |
 
@@ -120,6 +136,8 @@ Hand-painted East Asian monochrome ink painting on absorbent paper, almost black
 - 인물 특징 누락 (주인공인데 머리띠가 없음 등)
 - 손이나 얼굴이 무너짐
 - 3D 렌더나 사진처럼 나옴
+- 현대식 물건이 들어감
+- 기준 그림과 화풍이 뚜렷이 다름
 
 취향 차이(구도가 조금 다름, 색이 조금 다름)로는 다시 만들지 않는다. 공통 마감이 묶어 준다.
 
@@ -128,7 +146,9 @@ Hand-painted East Asian monochrome ink painting on absorbent paper, almost black
 | 항목 | 규칙 |
 |---|---|
 | 저장 폴더 | `Assets/StoryArt/Cuts/` |
-| 파일 이름 | `Cut_<스테이지 ID>_<컷 번호>.png` (예: `Cut_0-0_1.png`). 다른 해석이나 버린 것은 뒤에 `_alt`, `_x1`을 붙인다 |
+| 파일 이름 | `Cut_<스테이지 ID>_<컷 번호>.png` (예: `Cut_0-0_1.png`). 쓰지 않는 그림은 뒤에 모델 이름이나 `_x1`을 붙인다 (`Cut_0-0_1_gemini.png`) |
 | 카탈로그 키 | `<스테이지 ID>/<컷 번호>` (예: `0-0/1`). `StoryCutArt.Key`가 만든다 |
-| 기록 | 그림 옆 `Cut_<스테이지 ID>_Prompt.txt`에 문구 전문, 모델, 참조, 날짜, 결과 관찰을 적는다 |
-| 크기 | 1:1. 생성 크기 1024×1024 |
+| 게임에 넣는 크기 | **2048×2048 PNG.** seedream이 주는 4096×4096을 절반으로 줄인다. 임포트 최대 크기는 1024 (안드로이드 ASTC 6×6) |
+| 4096 원본 | 저장소 밖 `D:\ProjectM_ArtOriginals\`에 `Cut_<스테이지 ID>_<컷 번호>_4096.png`로 보관한다. 커밋하지 않는다 |
+| 생성 기록 | `GeneratedAssets/<guid>/`의 `.json`만 저장소에 둔다. 그 옆의 큰 원본(`.jpg`)은 `D:\ProjectM_ArtOriginals\GeneratedAssets\<guid>\`로 옮긴다 |
+| 문구 기록 | 그림 옆 `Cut_<스테이지 ID>_Prompt.txt`에 문구 전문, 모델, 참조, 날짜, 실제 비용, 결과 관찰을 적는다 |
