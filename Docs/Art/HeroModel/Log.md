@@ -125,3 +125,76 @@
 - 뒤집힌 면: 꼭짓점 법선과 반대인 삼각형 19개(0.2%)를 찾았으나 모두 옷 주름·띠 접힌 곳의 가는 삼각형(법선과 90~148°, 넓이 1.4 cm² 이하)이라 실제로 뒤집힌 면은 아니다. 고치지 않았다.
 - 떠 있는 조각: 없음.
 - 겹침 그림 (회색 = Mixamo, 파랑 = 새 모델, 남색 = 겹침, 왼쪽 눈금 10 cm): `Docs/Art/HeroModel/hero_fit_vs_mixamo_front.png`, `hero_fit_vs_mixamo_side.png`.
+
+## 5. 리깅과 아바타
+
+### 리깅
+- `RigMesh`, `model3d-tripo-rigging-v1`, 대상 `Assets/CharacterArt/Generated/Hero/Hero.prefab`(4절의 맞춘 메시). 실제 비용 **42** (282 → 240).
+- 첫 호출은 "glTFast is required"로 검증에서 멈췄다(패키지 설치 여부를 비동기로 확인하는 중이었음). 비용 0, 바로 다시 호출해 성공. 다시 생성으로 세지 않는다.
+- 결과는 FBX가 아니라 **GLB**(`Hero_Assets/selected.glb`)였다. 입력이 프리팹이면 생성기가 GLB로 내보내 올리고 GLB로 받는다. GLB에는 ModelImporter가 없어 기존 후처리(HumanoidSetup 등)가 그대로 돌지 않으므로, 같은 일을 하는 `HeroRig.cs`를 새로 만들었다(아래).
+- 리깅 서비스가 모델을 다시 **1 m로 줄여** 돌려준다(적 모델과 같음).
+
+**뼈대 구성** (Tripo 2족, 41개, 손가락 없음)
+`Root` / `Hip` / { `Pelvis` / {`L_Thigh` / `L_Calf` / `L_Foot` / `L_ToeBase`, 같은 오른쪽, 넓적다리·종아리 비틀림 뼈 2개씩}, `Waist` / `Spine01` / `Spine02` / { `NeckTwist01` / `NeckTwist02` / `Head`, `L_Clavicle` / `L_Upperarm` / `L_Forearm` / `L_Hand`(+ 위팔·아래팔 비틀림 2개씩), 같은 오른쪽 } }.
+Humanoid 매핑 22개(적과 같은 표): Hips, Spine, Chest, UpperChest, Neck, Head, 좌우 Shoulder/UpperArm/LowerArm/Hand, UpperLeg/LowerLeg/Foot/Toes.
+
+### 후처리 (`Assets/Editor/CharacterPipeline/HeroRig.cs`, 적 모델 후처리와 같은 단계)
+| 단계 | 결과 |
+|---|---|
+| 크기 | 1 m 정규화를 되돌림: 뼈 위치와 메시를 ×1.9457 (루트 배율 1 유지, 적은 루트 배율을 썼음) |
+| 이음매 용접 (`HemWeights.WeldSeams`) | 713곳 가중치 평균 |
+| T자 (`TPoseSolver`) | 전: 골반 4.9°, 척추 6.8°, 쇄골 11.2°/6.2°, 위팔 8.8°/7.0°, 아래팔 1.8°/2.2°, 넓적다리 5.7°/8.1°, 종아리 3.7°/2.3° → 후: 모두 0.00° |
+| 원점 | 엉덩이 뼈 바로 아래 바닥 (x +0.9 cm, z -4.4 cm 옮김) |
+| **관절 높이** | Tripo는 고관절을 골반 위(1.001 m)에, 발목을 발바닥(0.00 m)에 둔다. Mixamo 비율대로 고관절 **0.934 m**, 발목 **0.105 m**로 옮김(메시는 그대로). 이것만으로 Idle의 뜬 발이 8.4 → 4.9 cm로 줄었다 |
+| 아바타 | `AvatarBuilder`로 T자 그대로 만듦 → `Hero_Avatar.asset` valid / human |
+| 재질 | URP Lit, Smoothness 0.15, 색·노멀 2048 원본에 UV 섬 여백 16 px 채운 사본 `Hero_Color.png`/`Hero_Normal.png`, 게임 1024 (ASTC 6×6 / 4×4) |
+| 칼 자리 `SwordSocket` | 손이 펴져 있어 주먹 구멍이 없다. Mixamo의 TempSword 쥐는 자리(손목→손끝의 43%)와 같은 비율로 손바닥 가운데에 둠 |
+| 결과 | `Assets/CharacterArt/Generated/Hero/Hero_Player.prefab` (메시 1, 재질 1, 삼각형 9,400) |
+
+### 두 아바타 비교 (T자 기준 자세, 월드 좌표 m)
+| 뼈 | Mixamo | 새 모델 | 차이 | 다음 뼈 방향 차이 |
+|---|---|---|---|---|
+| Hips | (0, 0.998, 0) | (0, 1.001, 0) | 0.3 cm | 0.7° |
+| Spine | (0, 1.097, -0.012) | (0, 1.001, 0) | 9.6 cm | 7.0° |
+| Chest | (0, 1.214, -0.026) | (0, 1.095, 0) | 12.1 cm | 1.7° |
+| Neck | (0, 1.498, -0.035) | (0, 1.446, 0) | 6.3 cm | 16.9° (Mixamo 머리가 앞으로 숙여짐) |
+| L/R Shoulder | (∓0.061, 1.438) | (∓0.039, 1.445) | 4.0~4.5 cm | 11.7° |
+| L/R UpperArm | (∓0.188, 1.436, -0.062) | (∓0.203, 1.445, 0) | 6.1~6.8 cm | **0.0°** (둘 다 수평) |
+| L/R LowerArm | (∓0.462, 1.436) | (∓0.452, 1.445) | 6.0~6.7 cm | **0.0°** |
+| L/R UpperLeg | (∓0.091, 0.931) | (∓0.104, 0.934) | 1.3~1.4 cm | 0.8° |
+| L/R LowerLeg | (∓0.094, 0.525) | (∓0.104, 0.522) | 1.1~1.3 cm | 2.8° |
+| L/R Foot | (∓0.091, 0.105, -0.026) | (∓0.104, 0.105, 0) | 2.7~2.8 cm | 발끝 방향 차이 있음 |
+- 팔·다리는 두 아바타 모두 정확한 T자(팔 수평, 다리 수직)라 기준 자세가 같다. 앞뒤 3~6 cm 차이는 Mixamo 인형의 어깨가 뒤로(z -0.06) 가 있기 때문이다.
+- humanScale: Mixamo 1.035, 새 모델 1.007.
+- 척추 뼈 배치는 다르다(Tripo 척추가 엉덩이와 같은 높이에서 시작). 근육 값은 비율로 옮겨지므로 동작에는 큰 영향이 없다.
+
+### 동작 재생 (`HeroClips.cs`, 그림 `motions_hero_1.png` / `motions_hero_2.png`: 줄마다 한 동작, 6프레임)
+팔이 몸을 뚫는지: 손·아래팔 중간점이 척추 축(엉덩이→목)에서 가장 가까워지는 거리. 새 모델 몸통 반폭은 옷 포함 약 15 cm.
+| 동작 | 새 모델 | Mixamo |
+|---|---|---|
+| 대기 Idle | 33.3 cm | 23.4 cm |
+| 방어 Guard | 33.6 | 23.7 |
+| 베기 Slash | 33.5 | 23.7 |
+| 찌르기 Thrust | 24.9 | 21.5 |
+| 좌→우 SlashLR | 34.1 | 28.1 |
+| 우→좌 SlashRL | 32.1 | 26.1 |
+| 내려베기 SlashDown | 27.5 | 24.9 |
+| 반격 Counter | 37.7 | 31.8 |
+| (컨트롤러 밖) SlashUp | 36.3 | 32.3 |
+| 피격 Battle_Ready / Hit_Light / Hit_Heavy | 팔이 몸통 높이에 오지 않음 | 같음 |
+| 단련 가부좌 / 팔굽혀펴기 / 목각인형 / 물구나무 | 36.6 / 29.2 / 몸통 높이에 안 옴 / 52.4 | 31.6 / 25.2 / 21.9 / 50.1 |
+| 걷기 Walking | 30.3 | 31.4 |
+- 모두 재생되고 팔이 몸을 뚫는 동작은 없다. 그림으로 어깨가 꺾이는 곳도 찾지 못했다. 근육 설정은 고치지 않았다.
+
+### 발 높이 (적 모델 때의 방식: 모델별로 발을 땅에 붙여 구운 클립 + override 컨트롤러)
+| 클립 | 원래 클립을 새 모델에 그대로 | 새로 구운 클립 |
+|---|---|---|
+| Idle | 한 발 4.4~4.9 cm 뜨고 다른 발 0.7~0.9 cm 묻힘 | 낮은 발 0.00 cm, 두 발 높이 차 최대 0.8 cm |
+| Guard | 낮은 발이 최대 22.4 cm 뜸 | 낮은 발 0.00 cm, 두 발 높이 차 최대 1.8 cm |
+- 굽는 법(`HeroClips.BakeGrounded`): 원래 클립을 Foot IK를 켜고 재생(클립의 발 목표 = Mixamo의 땅에 붙은 발)한 자세를 Humanoid 근육 값으로 다시 적고, 낮은 발이 바닥에 닿도록 몸을 내린다. 결과 `Clips/Hero_Idle.anim`, `Clips/Hero_Guard.anim`.
+- **다시 구운 피격 클립 3개**: `HitReactionBaker.BakePrefab`(새로 추가한 한 모델용 입구)로 새 모델의 Guard에서 `HitReactions/Hero/Battle_Ready`, `Hit_Light`(머리 7.4 cm·14°), `Hit_Heavy`(17.6 cm·31.8°), 발 움직임 0 mm. 기존 `HitReactions/Player`는 CharacterB(비무의 Mixamo 인형)가 계속 쓰므로 그대로 둠.
+- `Hero_Animator.overrideController`: Idle, Guard, Battle_Ready, Hit_Light, Hit_Heavy 다섯 상태를 새 클립으로 바꿈.
+
+### 걷기 미끄럼
+- 걷기 클립을 제자리 재생할 때 디딘 발이 뒤로 가는 속도: Mixamo **0.910** humanoid 단위/초(2026-11-27 Play에서 잰 `walkClipSpeed` 0.91과 같음, 측정 방법 확인), 새 모델 **0.943**. 0.91 그대로면 새 모델의 디딘 발이 약 3.5% 미끄러지므로 6단계에서 0.943으로 바꾼다.
+- 디딘 발목 높이 평균: Mixamo 10.2 cm, 새 모델 10.3 cm.

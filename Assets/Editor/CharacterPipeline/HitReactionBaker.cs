@@ -281,6 +281,24 @@ namespace CharacterPipeline
             return report.ToString();
         }
 
+        // Bakes the three clips for one model prefab only (e.g. the player model, with its own
+        // grounded Guard / Idle), into `folder`. Controllers are not touched. Returns a report.
+        public static string BakePrefab(GameObject prefab, AnimationClip guard, AnimationClip idle, string folder, string label, out AnimationClip[] clips)
+        {
+            var report = new StringBuilder();
+            GameObject copy = HiddenCopy(prefab);
+            try
+            {
+                clips = BakeModel(copy, guard, idle, folder, label, report);
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(copy);
+            }
+            AssetDatabase.SaveAssets();
+            return report.ToString();
+        }
+
         // A copy nothing in the scene refers to: sampling poses it, and the scene must not change.
         static GameObject HiddenCopy(GameObject source)
         {
