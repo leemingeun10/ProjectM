@@ -19,3 +19,56 @@
 - 그림: `training_tab_before.png`, `training_tab_during.png`, `training_tab_after.png`, 나란히 `training_tab_before_during_after.png`.
 - 오프라인("온라인 필요") 확인은 3절.
 - 서버 호출: 원인 확인 Play 2회, 확인 Play 4회(불러오기, 단련 상태, 외공 단련, 두 번째 단련).
+
+## 2. 로비 양손 잡기
+
+**방법: 1안(Great Sword Idle) + 왼손 IK 보정.** `C:\Users\신\Downloads\Great Sword Idle.fbx`를 복사해(원본은 그대로) `Assets/CharacterArt/Lobby/Great Sword Idle.fbx`로 들였다. Humanoid(이 모델로 아바타 생성), 재질 없음, 반복, 루트 고정이고 클립 이름은 `GreatSwordIdle`(2.0초)이다. 씬의 `LobbyScreenController.idleClip`을 Hero_Idle에서 이것으로 바꿨다. 이 클립만으로는 칼이 거의 수직(위쪽 성분 0.96)이고, 왼손바닥이 칼 축에서 19 cm 아래·19 cm 옆, 28° 어긋나 있었다. 그래서 2안의 왼손 IK(`LeftHandOnGrip`, 두 뼈 IK)를 덧붙여 왼주먹을 칼자루 위 오른주먹 아래에 맞췄다.
+
+**조정값** (`LobbyScreenController`)
+- `HiltBelowRightFist = 0.18` m: 로비에서만 칼을 칼날 방향으로 18 cm 뒤로 물려, 오른주먹 아래로 칼자루가 나오게 했다.
+- `FistSpacing = 0.10` m: 두 주먹 중심 사이 거리(칼자루 축 위).
+- 왼손 소켓 `SwordSocketL`: L_Hand 아래 로컬 (-0.0199, 0.1283, -0.0176), 왼주먹의 쥔 축 방향.
+- 단련 동작 중에는 IK 무게를 동작 무게에 맞춰 1 → 0으로 부드럽게 줄인다.
+- 결과(Play): 오차 0.00 cm, 축 어긋남 0.0°, 뼈 길이 그대로, 팔꿈치 125~128°, 몸을 뚫지 않음(왼팔꿈치가 척추 축에서 33 cm, IK 없이 26 cm).
+
+**왼손 메시: 공통.** 오른손과 같은 도구(`HeroGrip`)에 좌우 대칭(`side = -1`)을 더해 왼손가락과 엄지를 쥔 모양으로 굽혔다. 결과는 새 에셋 `Hero_SkinMesh_GripBoth.asset`이며, 원본 메시와 오른손 메시 에셋은 고치지 않았다.
+- 왼손 값(`ChosenLeft`): knuckleX 0.885, fingerMidY 1.446, fingerHalf 0.0145, minHandWeight 0.3, thumb X 0.775~0.885. 나머지는 오른손 값과 같다.
+- 결과: 손가락 정점 65개를 152° 말았고, 엄지는 43° 돌렸다. 오른손은 그대로(156°). 가장 많이 늘어난 모서리는 1.91배다.
+- 처음 대칭으로 굽혔을 때 찢긴 가시가 생겼다. 원인은 왼손바닥·엄지의 일부 가중치와 다른 손가락 마디선이었다. 손 가중치 문턱(minHandWeight)과 왼손에서 잰 값으로 고쳤다.
+- 이 메시를 플레이어 프리팹 `Hero_Player.prefab`과 씬 CharacterA 양쪽에 썼다.
+
+**다른 동작에서 왼주먹** (`left_fist_other_motions.png`, `battle_left_hand.png`)
+- 전투 대기·베기·찌르기·피격, 걷기, 팔굽혀펴기, 물구나무, 명상 모두 주먹 쥔 손으로 자연스럽다.
+- 팔굽혀펴기 손 깊이는 -6.6 cm다(편 손 -7.7 cm). 바닥 아래로 더 들어가지 않는다.
+- 스토리 전투(1-5 다시 보기, 슬롯 1)에서도 전투 카메라 거리에서는 주먹으로 보인다.
+- 다만 아주 가까이, 아래에서 보면 손가락 끝 안쪽에 뾰족한 모서리가 보인다(`battle_left_hand.png` 아래 셋째 칸). 4절에 적었다.
+
+**로비 확인 그림**
+- 세 외형 정면·비스듬: `lobby_looks_front_three_quarter.png`
+- 양손 가까이: `lobby_hands_closeup.png`
+- Play 무대: `lobby_stage_live.png`
+- UI 있음/숨김(실제 "UI 숨기기" 버튼 누름): `lobby_ui.png`, `lobby_ui_hidden.png`
+
+## 3. 확인
+
+- **EditMode 전체**: 1186 통과, 0 실패, 5 건너뜀. 콘솔 에러 3개는 모두 실패 경우를 일부러 시험하는 테스트(잘못된 프로필, 재생 불일치)의 기록이다.
+- **온라인 Play** (verify 프로필, 확인용 세이브 Temp/VerifySave)
+  - 로비: 양손 잡기 모델 Hero_Player_Ch3, 메시 GripBoth, IK 준비됨·오차 0.
+  - 단련 탭: 단련 한 번과 같은 날 두 번째 거절(1절).
+  - 스토리 전투: 한 판 재생. 슬롯 선택 창은 실제 누름으로 골랐다.
+- **오프라인 Play** (강제 오프라인): 단련 탭에서 외공 단련을 실제로 누름 → 상태 "오늘의 단련: 온라인 필요 · 단련은 서버에서 판정합니다", 서버 호출 0회. 그림 `training_tab_offline.png`.
+- **서버 호출** (Play마다, 상한 100)
+  - 원인 확인: 2
+  - 단련 확인: 4
+  - 로비·전투 확인: 2(불러오기, 단련 상태)
+  - 오프라인: 0
+  - 합계 8. 모두 development 환경이고 서버 모듈은 고치지 않았다.
+- **세이브 해시** (백업 `D:\ProjectM_SaveBackup_LobbyGrip_20261202`)
+  - 게임 파일 11개(진행, 단련, 무공 슬롯, 비무 기록, 스토리 지도, 동기화, 소리 설정, TestResults.xml): 모두 같다. 테스트가 고친 TestResults.xml은 백업에서 되돌렸다.
+  - 다른 것은 Unity 분석 파일뿐이다: 새 파일 48개, 바뀐 파일 1개.
+
+## 4. 남은 문제
+
+- 왼손가락 끝을 아주 가까이·아래에서 보면 뾰족한 모서리가 보인다. 게임 카메라 거리(로비, 단련, 전투)에서는 보이지 않는다. 더 다듬으려면 손가락 끝 정점을 따로 부드럽게 해야 한다.
+- 화면 전환 중(로딩 화면이 떠 있는 동안) 코드가 다시 `GoTo`를 부르면, 앞 전환이 멈추면서 로딩 화면이 닫히지 않는다. 이번에는 확인 스크립트가 일으켰다. 로딩 화면이 누름을 막으므로 플레이어가 직접 일으키기는 어렵다. 고치려면 `GameFlowController.GoTo`가 전환을 멈출 때 로딩 화면도 닫으면 된다(이번 작업 범위 밖이라 손대지 않음).
+- 오프라인 단련 탭에서는 상태 문구 가운데가 로비 탭의 둥근 단추(門)와 조금 겹친다(시뮬레이터 3:4 화면).
