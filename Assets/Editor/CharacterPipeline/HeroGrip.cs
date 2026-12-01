@@ -40,6 +40,18 @@ namespace CharacterPipeline
             public float thumbMinX = 0.755f, thumbMaxX = 0.905f, thumbMaxY = 1.428f, thumbMinZ = -0.035f;
             public Vector3 thumbTipTarget = new Vector3(0.888f, 1.352f, 0.004f); // where the tip goes
             public float thumbBlend = 0.35f;    // fraction of the thumb length over which the turn blends in
+            // +1 = the right hand (the values above); -1 = the left hand, the same values mirrored in X.
+            public float side = 1f;
+            // A vertex follows the bend when at least this much of it is weighted to the hand bone
+            // (the left hand's palm and thumb are partly weighted to the forearm).
+            public float minHandWeight = 0.98f;
+
+            public Settings Mirrored()
+            {
+                var m = (Settings)MemberwiseClone();
+                m.side = -side;
+                return m;
+            }
         }
 
         public sealed class Result
@@ -52,22 +64,29 @@ namespace CharacterPipeline
 
         static float Smooth(float a, float b, float x) => Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(a, b, x));
 
+        // Grip centre in the bind pose (model space) for the settings' hand.
         public static Vector3 HandleCentre(Settings s) =>
-            new Vector3(s.knuckleX, s.fingerMidY - (s.handleRadius + s.fingerHalf + s.handleDrop), 0f);
+            new Vector3(s.side * s.knuckleX, s.fingerMidY - (s.handleRadius + s.fingerHalf + s.handleDrop), 0f);
+
+        static Vector3 MirrorX(Vector3 p, float side) => new Vector3(side * p.x, p.y, p.z);
 
         public static Result Bend(Settings s, UnityEngine.Mesh source, UnityEngine.Mesh target, int handBone)
         {
             var r = new Result();
-            Vector3[] v = source.vertices;
-            Vector3[] n = source.normals;
-            Vector4[] tg = source.tangents;
+            // The left hand is bent in a mirrored copy of the model (so the right-hand maths applies
+            // as it is) and mirrored back at the end.
+            float side = s.side;
+            Vector3[] v = source.vertices.Select(p => MirrorX(p, side)).ToArray();
+            Vector3[] n = source.normals.Select(p => MirrorX(p, side)).ToArray();
+            Vector4[] tg = source.tangents.Select(t => { Vector3 d = MirrorX(new Vector3(t.x, t.y, t.z), side); return new Vector4(d.x, d.y, d.z, t.w); }).ToArray();
             BoneWeight[] bw = source.boneWeights;
-            Vector3 c = HandleCentre(s);
-            r.handleCentre = c;
+            Vector3 c = new Vector3(s.knuckleX, s.fingerMidY - (s.handleRadius + s.fingerHalf + s.handleDrop), 0f);
+            r.handleCentre = MirrorX(c, side);
             float rm = s.handleRadius + s.fingerHalf; // radius of the finger slab's middle surface
             float maxPhi = s.maxAngle * Mathf.Deg2Rad;
 
-            bool OnHand(int i) => bw[i].boneIndex0 == handBone && bw[i].weight0 > 0.98f;
+            float HandWeight(BoneWeight w) => (w.boneIndex0 == handBone ? w.weight0 : 0f) + (w.boneIndex1 == handBone ? w.weight1 : 0f) + (w.boneIndex2 == handBone ? w.weight2 : 0f) + (w.boneIndex3 == handBone ? w.weight3 : 0f);
+            bool OnHand(int i) => HandWeight(bw[i]) >= s.minHandWeight;
 
             // Thumb pivot and tip.
             var thumb = Enumerable.Range(0, v.Length).Where(i => OnHand(i) && v[i].x > s.thumbMinX && v[i].x < s.thumbMaxX && v[i].y < s.thumbMaxY && v[i].z > s.thumbMinZ).ToList();
@@ -123,12 +142,12 @@ namespace CharacterPipeline
                     r.thumbVerts++;
                 }
             }
-            target.vertices = outV;
-            target.normals = outN;
+            target.vertices = outV.Select(p => MirrorX(p, side)).ToArray();
+            target.normals = outN.Select(p => MirrorX(p, side)).ToArray();
             if (tg.Length == v.Length)
-                target.tangents = outT;
+                target.tangents = outT.Select(t => { Vector3 d = MirrorX(new Vector3(t.x, t.y, t.z), side); return new Vector4(d.x, d.y, d.z, t.w); }).ToArray();
             target.RecalculateBounds();
-            r.report = $"fingers {r.fingerVerts} verts (curl up to {r.maxFingerAngle:F0}°), thumb {r.thumbVerts} verts (pivot {pivot.ToString("F3")}, tip {tip.ToString("F3")} -> {(pivot + thumbTurn * thumbAxis).ToString("F3")}, turned {Quaternion.Angle(Quaternion.identity, thumbTurn):F0}°), grip centre {c.ToString("F3")}, grip radius {s.handleRadius * 100f:F1} cm";
+            r.report = $"{(side > 0 ? "right" : "left")} hand: fingers {r.fingerVerts} verts (curl up to {r.maxFingerAngle:F0}°), thumb {r.thumbVerts} verts (pivot {MirrorX(pivot, side).ToString("F3")}, tip {MirrorX(tip, side).ToString("F3")} -> {MirrorX(pivot + thumbTurn * thumbAxis, side).ToString("F3")}, turned {Quaternion.Angle(Quaternion.identity, thumbTurn):F0}°), grip centre {r.handleCentre.ToString("F3")}, grip radius {s.handleRadius * 100f:F1} cm";
             return r;
         }
 
@@ -213,6 +232,123 @@ namespace CharacterPipeline
             AssetDatabase.SaveAssets();
             r.report += "\n" + StretchReport(source, mesh) + "\n" + ClearanceReport(mesh, s, new Vector3(0.025f, 0.025f, 0f), hand);
             return r;
+        }
+
+        public const string BothHandsMesh = Folder + "/Hero_SkinMesh_GripBoth.asset";
+
+        // Both hands closed (the left one mirrored from the right's settings), as a separate asset.
+        public static string MakeBothHandsMesh(Settings right, out UnityEngine.Mesh mesh, out Vector3 leftCentre)
+        {
+            var source = AssetDatabase.LoadAssetAtPath<UnityEngine.Mesh>(SourceMesh);
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(Folder + "/Hero_Player.prefab");
+            var smr = prefab.GetComponentInChildren<SkinnedMeshRenderer>(true);
+            int rHand = System.Array.FindIndex(smr.bones, b => b.name == "R_Hand");
+            int lHand = System.Array.FindIndex(smr.bones, b => b.name == "L_Hand");
+            mesh = AssetDatabase.LoadAssetAtPath<UnityEngine.Mesh>(BothHandsMesh);
+            bool fresh = mesh == null;
+            if (fresh)
+                mesh = Object.Instantiate(source);
+            else
+            {
+                mesh.Clear();
+                mesh.vertices = source.vertices;
+                mesh.normals = source.normals;
+                mesh.tangents = source.tangents;
+                mesh.uv = source.uv;
+                mesh.boneWeights = source.boneWeights;
+                mesh.bindposes = source.bindposes;
+                mesh.subMeshCount = source.subMeshCount;
+                for (int k = 0; k < source.subMeshCount; k++)
+                    mesh.SetTriangles(source.GetTriangles(k), k);
+            }
+            mesh.name = "Hero_SkinMesh_GripBoth";
+            Settings left = ChosenLeft();
+            Result r1 = Bend(right, source, mesh, rHand);
+            var afterRight = Object.Instantiate(mesh);
+            Result r2 = Bend(left, afterRight, mesh, lHand);
+            Object.DestroyImmediate(afterRight);
+            leftCentre = r2.handleCentre;
+            if (fresh)
+                AssetDatabase.CreateAsset(mesh, BothHandsMesh);
+            EditorUtility.SetDirty(mesh);
+            AssetDatabase.SaveAssets();
+            return r1.report + "\n" + r2.report + "\n" + StretchReport(source, mesh) + "\n left " + ClearanceReport(mesh, left, new Vector3(0.025f, 0.025f, 0f), lHand);
+        }
+
+        public const string LeftSocketName = "SwordSocketL";
+
+        // Puts the both-hands mesh on the player prefab (its variants inherit it) and on the open
+        // scene's CharacterA; adds the left socket.
+        public static string ApplyBothHands()
+        {
+            if (EditorApplication.isPlayingOrWillChangePlaymode)
+                return "Not in Play mode, please.";
+            string report = MakeBothHandsMesh(Chosen(), out UnityEngine.Mesh mesh, out Vector3 leftCentre) + "\n";
+            report += AddLeftSocket(leftCentre) + "\n";
+            string prefabPath = Folder + "/Hero_Player.prefab";
+            GameObject root = PrefabUtility.LoadPrefabContents(prefabPath);
+            try
+            {
+                root.GetComponentInChildren<SkinnedMeshRenderer>(true).sharedMesh = mesh;
+                PrefabUtility.SaveAsPrefabAsset(root, prefabPath);
+                report += $"{prefabPath}: Body mesh -> {mesh.name}\n";
+            }
+            finally
+            {
+                PrefabUtility.UnloadPrefabContents(root);
+            }
+            GameObject a = GameObject.Find("CharacterA");
+            if (a != null && a.transform.Find("Body") != null)
+            {
+                a.transform.Find("Body").GetComponent<SkinnedMeshRenderer>().sharedMesh = mesh;
+                UnityEditor.SceneManagement.EditorSceneManager.MarkSceneDirty(a.scene);
+                UnityEditor.SceneManagement.EditorSceneManager.SaveScene(a.scene);
+                report += $"scene CharacterA: Body mesh -> {mesh.name}; saved\n";
+            }
+            AssetDatabase.SaveAssets();
+            return report;
+        }
+
+        // A socket at the left fist's grip centre (bind pose), oriented like the right one (blade
+        // along the body's forward axis), on the player prefab (its chapter variants inherit it).
+        public static string AddLeftSocket(Vector3 leftCentre)
+        {
+            string prefabPath = Folder + "/Hero_Player.prefab";
+            GameObject root = PrefabUtility.LoadPrefabContents(prefabPath);
+            try
+            {
+                root.transform.SetPositionAndRotation(Vector3.zero, Quaternion.identity);
+                Transform hand = root.GetComponent<Animator>().GetBoneTransform(HumanBodyBones.LeftHand);
+                Transform socket = hand.Find(LeftSocketName);
+                if (socket == null)
+                {
+                    socket = new GameObject(LeftSocketName).transform;
+                    socket.SetParent(hand, false);
+                }
+                socket.SetPositionAndRotation(leftCentre, Quaternion.LookRotation(Vector3.forward, Vector3.up));
+                PrefabUtility.SaveAsPrefabAsset(root, prefabPath);
+                return $"{prefabPath}: {LeftSocketName} under {hand.name} at local {socket.localPosition.ToString("F4")}";
+            }
+            finally
+            {
+                PrefabUtility.UnloadPrefabContents(root);
+            }
+        }
+
+        // The left hand measured on its own (it is not an exact mirror of the right: the knuckle
+        // line is 1 cm nearer the wrist, the fingers end at 0.965, and its palm and thumb are
+        // partly weighted to the forearm). Values in mirrored (+X) coordinates.
+        public static Settings ChosenLeft()
+        {
+            Settings s = Chosen();
+            s.side = -1f;
+            s.knuckleX = 0.885f;
+            s.fingerMidY = 1.446f;
+            s.fingerHalf = 0.0145f;
+            s.minHandWeight = 0.3f;
+            s.thumbMinX = 0.775f;
+            s.thumbMaxX = 0.885f;
+            return s;
         }
 
         // The chosen values (2026-12-02): see Docs/Art/HeroModel/grip/Grip.md.

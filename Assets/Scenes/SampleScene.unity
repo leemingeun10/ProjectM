@@ -16296,7 +16296,7 @@ SkinnedMeshRenderer:
   m_Quality: 0
   m_UpdateWhenOffscreen: 0
   m_SkinnedMotionVectors: 1
-  m_Mesh: {fileID: 4300000, guid: 597b98685988b824aaadf9cf74da4a08, type: 2}
+  m_Mesh: {fileID: 4300000, guid: 182db38ac3d3de44683f3435299f610c, type: 2}
   m_Bones:
   - {fileID: 346867826}
   - {fileID: 1932886747}
@@ -25700,7 +25700,7 @@ MonoBehaviour:
   nav: {fileID: 1617829241}
   storyData: {fileID: 4900000, guid: 0d18d2ea1e896754b976d5668186aadb, type: 3}
   appearances: {fileID: 11400000, guid: 319702e69fc1f1c42932cf56113fb24a, type: 2}
-  idleClip: {fileID: 7400000, guid: 6a2381cd71805ad40b7cc64d43a0465e, type: 2}
+  idleClip: {fileID: -203655887218126122, guid: f7a12f094cde490448a7144aabdbd15e, type: 3}
   litShader: {fileID: 4800000, guid: 2c932127d592d2742a0c61db27bf2c58, type: 3}
   glowShader: {fileID: 4800000, guid: 31725f2ea7cfe15449a39202c7897ae0, type: 3}
   skyShader: {fileID: 4800000, guid: ab57d8a5df3fe9248a789abdedda35c1, type: 3}

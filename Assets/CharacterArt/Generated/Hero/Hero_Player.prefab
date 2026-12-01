@@ -61,7 +61,8 @@ Transform:
   m_LocalPosition: {x: -0.000011712934, y: 0.31314468, z: 0.000008812834}
   m_LocalScale: {x: 0.99999994, y: 0.99999994, z: 0.9999999}
   m_ConstrainProportionsScale: 0
-  m_Children: []
+  m_Children:
+  - {fileID: 7465221897519875406}
   m_Father: {fileID: 1139690520585960046}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &562184258076407809
@@ -379,6 +380,37 @@ Transform:
   m_Children:
   - {fileID: 4234170977048445342}
   m_Father: {fileID: 8884937468313441184}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &2462125542095641655
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 7465221897519875406}
+  m_Layer: 0
+  m_Name: SwordSocketL
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &7465221897519875406
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2462125542095641655}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0.10179614, y: 0.003966594, z: 0.7784662, w: -0.6193642}
+  m_LocalPosition: {x: -0.019893687, y: 0.12832807, z: -0.017569428}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 4310289737188382133}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &2495902543605868174
 GameObject:
@@ -1294,7 +1326,7 @@ SkinnedMeshRenderer:
   m_Quality: 0
   m_UpdateWhenOffscreen: 0
   m_SkinnedMotionVectors: 1
-  m_Mesh: {fileID: 4300000, guid: 597b98685988b824aaadf9cf74da4a08, type: 2}
+  m_Mesh: {fileID: 4300000, guid: 182db38ac3d3de44683f3435299f610c, type: 2}
   m_Bones:
   - {fileID: 6782782421230731173}
   - {fileID: 8420089044443883254}

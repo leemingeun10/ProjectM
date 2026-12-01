@@ -29,12 +29,16 @@ namespace Game.Client.Lobby
         private static readonly Vector3 StageOrigin = new Vector3(-300f, 0f, -300f);
         private const int StageWidth = 720;
         private const int StageHeight = 1280;
+        // Two-handed hold: the blade reaches this far below the right fist (its hilt), and the left
+        // fist's centre sits this far below the right one's (metres).
+        private const float HiltBelowRightFist = 0.18f;
+        private const float FistSpacing = 0.10f;
 
         [SerializeField] private GameFlowController flow;
         [SerializeField] private NavShell nav;
         [SerializeField] private TextAsset storyData;
         [SerializeField] private CharacterAppearanceTable appearances;
-        [Tooltip("The battle idle (ready stance), looped.")]
+        [Tooltip("The lobby stance, looped: a two-handed sword idle (the left hand is put on the grip by LeftHandOnGrip).")]
         [SerializeField] private AnimationClip idleClip;
         [Header("Map shaders (as on the story field)")]
         [SerializeField] private Shader litShader;
@@ -274,6 +278,8 @@ namespace Game.Client.Lobby
             if (stage != null)
                 return;
             stage = new CharacterInfoStage(idleClip, InkTheme.Ink, StageWidth, StageHeight, StageOrigin, trainingSet: false, name: "LobbyStage");
+            // The lobby stance holds the sword in both hands (idleClip: a two-handed great-sword idle).
+            stage.UseTwoHandedGrip(HiltBelowRightFist, FistSpacing);
 
             var rootRect = (RectTransform)transform;
             view = new GameObject("Stage", typeof(RectTransform), typeof(CanvasRenderer), typeof(RawImage)).GetComponent<RawImage>();

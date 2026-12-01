@@ -47,6 +47,12 @@ namespace Game.Client.Character
         private Transform hips;
         private Transform sword;
         private Vector3 swordScale;
+        // Two-handed hold (the lobby): the blade reaches gripBack metres below the right fist as a
+        // hilt and the left fist holds it there (LeftHandOnGrip).
+        private bool twoHanded;
+        private float gripBack;
+        private float gripSpacing;
+        private LeftHandOnGrip leftGrip;
 
         private AnimationClipPlayable action;
         private AnimationClip actionClip;
@@ -132,6 +138,9 @@ namespace Game.Client.Character
                 hips = animator.GetBoneTransform(HumanBodyBones.Hips);
                 // Still in the bind T-pose: the graph has not evaluated this Animator yet.
                 AttachSword(animator, model.transform);
+                leftGrip = null;
+                if (twoHanded)
+                    AddLeftGrip();
 
                 if (output.IsOutputValid())
                 {
@@ -202,6 +211,39 @@ namespace Game.Client.Character
             actionWeight = 0f;
         }
 
+        // Hold the sword in both hands (the lobby). gripBack: how far the blade reaches below the
+        // right fist (metres, its hilt); spacing: the two fists' centre-to-centre distance on it.
+        // Models without a left-hand socket keep the one-handed hold.
+        public void UseTwoHandedGrip(float hiltBelowRightFist, float spacing)
+        {
+            twoHanded = true;
+            gripBack = hiltBelowRightFist;
+            gripSpacing = spacing;
+            if (animator != null)
+            {
+                if (sword != null)
+                    UnityEngine.Object.Destroy(sword.gameObject);
+                AttachSword(animator, model.transform);
+                AddLeftGrip();
+            }
+        }
+
+        public bool HoldsWithBothHands => leftGrip != null && leftGrip.Ready;
+
+        private void AddLeftGrip()
+        {
+            leftGrip = model.GetComponent<LeftHandOnGrip>();
+            if (leftGrip == null)
+                leftGrip = model.AddComponent<LeftHandOnGrip>();
+            leftGrip.spacing = gripSpacing;
+            leftGrip.Bind(animator, CharacterModelSwitcher.SwordSocketName);
+            if (!leftGrip.Ready)
+            {
+                UnityEngine.Object.Destroy(leftGrip);
+                leftGrip = null;
+            }
+        }
+
         // Brief camera shake, e.g. on the tier-3 qi burst.
         public void Shake(float strength) => shake = Mathf.Max(shake, strength);
 
@@ -237,6 +279,8 @@ namespace Game.Client.Character
             // The blade is put away for the training motions (hands on the floor, seated).
             if (sword != null)
                 sword.localScale = swordScale * (1f - Mathf.SmoothStep(0f, 1f, actionWeight));
+            if (leftGrip != null)
+                leftGrip.weight = 1f - Mathf.SmoothStep(0f, 1f, actionWeight);
 
             shake = Mathf.MoveTowards(shake, 0f, deltaTime * 1.5f);
             PlaceCamera(actionSeated ? Mathf.SmoothStep(0f, 1f, actionWeight) : 0f,
@@ -375,7 +419,7 @@ namespace Game.Client.Character
             Transform parent = socket != null ? socket : hand;
             blade.transform.SetParent(parent, true);
             if (socket != null)
-                blade.transform.SetPositionAndRotation(socket.position + socket.forward * SwordForwardOffset, socket.rotation);
+                blade.transform.SetPositionAndRotation(socket.position + socket.forward * (SwordForwardOffset - (twoHanded ? gripBack : 0f)), socket.rotation);
             else
                 blade.transform.SetPositionAndRotation(
                     hand.position + body.right * SwordRightOffset + body.forward * SwordForwardOffset,
