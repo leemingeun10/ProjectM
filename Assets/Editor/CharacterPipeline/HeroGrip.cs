@@ -282,6 +282,40 @@ namespace CharacterPipeline
 
         // ---- close-ups ----
 
+        // A hidden edit-mode instance's SkinnedMeshRenderer can draw the pose of an earlier
+        // evaluation (its skinning is not refreshed for a manual Render), while plain meshes
+        // follow the bones at once. For captures, each skinned mesh is drawn as a mesh baked in
+        // the current pose instead.
+        public static List<GameObject> BakeStandIns(GameObject instance)
+        {
+            var list = new List<GameObject>();
+            foreach (SkinnedMeshRenderer smr in instance.GetComponentsInChildren<SkinnedMeshRenderer>(true))
+            {
+                var baked = new UnityEngine.Mesh();
+                smr.BakeMesh(baked, true);
+                var go = new GameObject("StandIn") { hideFlags = HideFlags.HideAndDontSave };
+                go.transform.SetPositionAndRotation(smr.transform.position, smr.transform.rotation);
+                go.AddComponent<MeshFilter>().sharedMesh = baked;
+                go.AddComponent<MeshRenderer>().sharedMaterials = smr.sharedMaterials;
+                smr.forceRenderingOff = true;
+                list.Add(go);
+            }
+            return list;
+        }
+
+        public static void RestoreStandIns(GameObject instance, List<GameObject> standIns)
+        {
+            if (standIns == null)
+                return;
+            foreach (GameObject go in standIns)
+            {
+                Object.DestroyImmediate(go.GetComponent<MeshFilter>().sharedMesh);
+                Object.DestroyImmediate(go);
+            }
+            foreach (SkinnedMeshRenderer smr in instance.GetComponentsInChildren<SkinnedMeshRenderer>(true))
+                smr.forceRenderingOff = false;
+        }
+
         // Renders the model (bind pose) and a grey box standing in for the sword around the right
         // hand, orthographic, from `viewDir`, `halfSize` metres around `centre`.
         public static void RenderHand(GameObject instance, Vector3 centre, Vector3 viewDir, float halfSize, Transform socket, string path, int size = 768)
@@ -291,6 +325,7 @@ namespace CharacterPipeline
             var camGo = new GameObject("GripCam") { hideFlags = HideFlags.HideAndDontSave };
             var lightGo = new GameObject("GripLight") { hideFlags = HideFlags.HideAndDontSave };
             GameObject box = null;
+            List<GameObject> standIns = null;
             var rt = new RenderTexture(size, size, 24) { antiAliasing = 4 };
             try
             {
@@ -318,6 +353,7 @@ namespace CharacterPipeline
                 cam.targetTexture = rt;
                 Vector3 up = Mathf.Abs(Vector3.Dot(viewDir.normalized, Vector3.up)) > 0.95f ? Vector3.forward : Vector3.up;
                 camGo.transform.SetPositionAndRotation(centre + away - viewDir.normalized * 3f, Quaternion.LookRotation(viewDir, up));
+                standIns = BakeStandIns(instance);
                 cam.Render();
                 RenderTexture.active = rt;
                 var tex = new Texture2D(size, size, TextureFormat.RGBA32, false);
@@ -330,6 +366,7 @@ namespace CharacterPipeline
             }
             finally
             {
+                RestoreStandIns(instance, standIns);
                 instance.transform.position -= away;
                 if (box != null)
                 {

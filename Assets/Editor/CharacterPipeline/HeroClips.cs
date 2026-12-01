@@ -284,11 +284,86 @@ namespace CharacterPipeline
             return $"planted foot moves back {metres:F3} m/s = {unitsPerSecond:F3} humanoid units/s (humanScale {animator.humanScale:F3}); mean planted ankle height {(planted > 0f ? soleSum / planted : 0f) * 100f:F1} cm";
         }
 
+        // A grey 5 x 5 x 80 cm box like the scene's TempSword at the model's SwordSocket (the blade
+        // centre 0.4 m along it), parented to the socket so it follows the hand.
+        public static GameObject AddSword(GameObject instance)
+        {
+            var animator = instance.GetComponent<Animator>();
+            Transform socket = animator.GetBoneTransform(HumanBodyBones.RightHand).Find(BattlePrefab.SocketName);
+            var box = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            box.name = "CheckSword";
+            box.hideFlags = HideFlags.HideAndDontSave;
+            Object.DestroyImmediate(box.GetComponent<Collider>());
+            box.transform.SetParent(socket, false);
+            box.transform.localPosition = Vector3.forward * 0.4f;
+            box.transform.localRotation = Quaternion.identity;
+            Vector3 s = socket.lossyScale;
+            box.transform.localScale = new Vector3(0.05f / s.x, 0.05f / s.x, 0.8f / s.x);
+            return box;
+        }
+
+        // Frames of `clip` where the blade (socket + 8..80 cm along it) goes into the body: a blade
+        // sample counts as inside when it is within 4 cm of a body vertex and behind that vertex's
+        // normal. The right hand and forearm (what holds the sword) are left out.
+        public static string BladeIntoBody(GameObject instance, AnimationClip clip, bool footIK, out int badFrames, out int frames)
+        {
+            var animator = instance.GetComponent<Animator>();
+            var smr = instance.GetComponentsInChildren<SkinnedMeshRenderer>(true).OrderByDescending(r => r.sharedMesh.vertexCount).First();
+            Transform socket = animator.GetBoneTransform(HumanBodyBones.RightHand).Find(BattlePrefab.SocketName);
+            var skip = new HashSet<Transform>(animator.GetBoneTransform(HumanBodyBones.RightLowerArm).GetComponentsInChildren<Transform>(true));
+            BoneWeight[] bw = smr.sharedMesh.boneWeights;
+            Transform[] bones = smr.bones;
+            var keep = Enumerable.Range(0, bw.Length).Where(i => !skip.Contains(bones[bw[i].boneIndex0])).ToArray();
+            frames = Mathf.Max(2, Mathf.RoundToInt(clip.length * 30f) + 1);
+            badFrames = 0;
+            var baked = new UnityEngine.Mesh();
+            var bad = new List<string>();
+            float deepest = 0f;
+            for (int f = 0; f < frames; f++)
+            {
+                float t = clip.length * f / (frames - 1);
+                Evaluate(animator, clip, t, footIK);
+                smr.BakeMesh(baked, true);
+                Matrix4x4 m = Matrix4x4.TRS(smr.transform.position, smr.transform.rotation, Vector3.one);
+                Vector3[] v = baked.vertices;
+                Vector3[] n = baked.normals;
+                bool hit = false;
+                for (float d = 0.08f; d <= 0.80f && !hit; d += 0.04f)
+                {
+                    Vector3 p = socket.position + socket.forward * d;
+                    float best = 0.04f * 0.04f;
+                    int nearest = -1;
+                    foreach (int i in keep)
+                    {
+                        Vector3 w = m.MultiplyPoint3x4(v[i]);
+                        float sq = (w - p).sqrMagnitude;
+                        if (sq < best)
+                        {
+                            best = sq;
+                            nearest = i;
+                        }
+                    }
+                    if (nearest >= 0 && Vector3.Dot(p - m.MultiplyPoint3x4(v[nearest]), m.MultiplyVector(n[nearest])) < 0f)
+                    {
+                        hit = true;
+                        deepest = Mathf.Max(deepest, Mathf.Sqrt(best));
+                        bad.Add($"{t:F2}s@{d * 100f:F0}cm({bones[bw[nearest].boneIndex0].name})");
+                    }
+                }
+                if (hit)
+                    badFrames++;
+            }
+            Object.DestroyImmediate(baked);
+            return $"{clip.name}: {badFrames}/{frames} frames with the blade in the body" + (bad.Count > 0 ? ": " + string.Join(", ", bad.Take(8)) + (bad.Count > 8 ? " …" : "") : "");
+        }
+
         // Contact sheet: `columns` evenly spaced frames per clip, one row per clip, fixed camera
         // (3/4 front view), same scale for every model.
-        public static void RenderSheet(string prefabPath, IList<(string label, AnimationClip clip, bool footIK)> rows, string outPath, int columns = 6, int cell = 220)
+        public static void RenderSheet(string prefabPath, IList<(string label, AnimationClip clip, bool footIK)> rows, string outPath, int columns = 6, int cell = 220, bool withSword = false, float orthoSize = 1.25f, Vector3? lookAt = null, float yaw = 35f)
         {
             GameObject instance = HiddenInstance(prefabPath);
+            if (withSword)
+                AddSword(instance);
             var camGo = new GameObject("SheetCam") { hideFlags = HideFlags.HideAndDontSave };
             var lightGo = new GameObject("SheetLight") { hideFlags = HideFlags.HideAndDontSave };
             Vector3 away = new Vector3(5000f, 0f, -5000f);
@@ -302,13 +377,13 @@ namespace CharacterPipeline
                 lightGo.transform.rotation = Quaternion.Euler(40f, 150f, 0f);
                 var cam = camGo.AddComponent<Camera>();
                 cam.orthographic = true;
-                cam.orthographicSize = 1.25f;
+                cam.orthographicSize = orthoSize;
                 cam.clearFlags = CameraClearFlags.SolidColor;
                 cam.backgroundColor = new Color(0.87f, 0.87f, 0.85f);
                 cam.targetTexture = rt;
                 cam.nearClipPlane = 0.1f;
                 cam.farClipPlane = 30f;
-                Quaternion view = Quaternion.Euler(8f, 180f + 35f, 0f);
+                Quaternion view = Quaternion.Euler(8f, 180f + yaw, 0f);
                 var animator = instance.GetComponent<Animator>();
                 for (int r = 0; r < rows.Count; r++)
                 {
@@ -317,8 +392,10 @@ namespace CharacterPipeline
                         float t = rows[r].clip.length * c / (columns - 1);
                         Evaluate(animator, rows[r].clip, t, rows[r].footIK);
                         instance.transform.position = away;
-                        camGo.transform.SetPositionAndRotation(away + new Vector3(0f, 1.0f, 0f) - view * Vector3.forward * 10f, view);
+                        camGo.transform.SetPositionAndRotation(away + (lookAt ?? new Vector3(0f, 1.0f, 0f)) - view * Vector3.forward * 10f, view);
+                        var standIns = HeroGrip.BakeStandIns(instance);
                         cam.Render();
+                        HeroGrip.RestoreStandIns(instance, standIns);
                         RenderTexture.active = rt;
                         frameTex.ReadPixels(new Rect(0, 0, rt.width, rt.height), 0, 0);
                         frameTex.Apply();
