@@ -1,0 +1,41 @@
+{
+    "asset": "9302742ec893ea5479068822a88b649f",
+    "fileName": "01a22ee6-9a5f-753c-b0b6-4dce91943ca2.png",
+    "prompt": "Hand-painted East Asian ink-wash picture-book illustration with pale watercolor tints on absorbent paper: loose visible brush strokes, uneven bleeding washes, dry-brush texture, simple shapes, wide quiet empty areas. Palette of pale gray, faded ochre, blue-gray and soot-black ink. Old East Asian setting. Figures are small and distant, seen from behind or from the side. The painting fills the whole square to every edge. Accent: muted colors only. Beggar: lean man near fifty, messy gray topknot, short gray beard, worn indigo jacket, straw-rope belt, straw sandals, staff. Scene: deep autumn night at the riverbank by the old wooden bridge, dark gray-blue, dry reeds. The beggar sits facing the dark river, seen from behind, a gourd bottle beside him. Far across the water, an inn with a single dimly lit upstairs window.",
+    "negativePrompt": "",
+    "model": "gemini-3.0-pro",
+    "modelName": "Gemini 3.0 Pro",
+    "customSeed": -1,
+    "w3CTraceId": "",
+    "feedback": 0,
+    "refinementMode": "Generation",
+    "pixelateTargetSize": 0,
+    "pixelateKeepImageSize": false,
+    "pixelatePixelBlockSize": 0,
+    "pixelatePixelGridSize": 0,
+    "pixelateMode": 0,
+    "pixelateOutlineThickness": 0,
+    "doodles": {
+        "m_Items": [
+            {
+                "doodleReferenceType": 7,
+                "doodle": [],
+                "label": "Image",
+                "strength": 0.25,
+                "invertStrength": false,
+                "assetReferenceGuid": "f3baf1c924d70a541af9df812f0ee1a6",
+                "unlabeledIndex": -1
+            }
+        ]
+    },
+    "upscaleFactor": 0,
+    "dimensions": {
+        "width": 1024,
+        "height": 1024
+    },
+    "spriteSheet": false,
+    "duration": 0.0,
+    "dynamicParams": {
+        "serializedData": []
+    }
+}

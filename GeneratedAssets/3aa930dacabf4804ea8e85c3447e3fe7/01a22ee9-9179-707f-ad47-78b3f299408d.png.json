@@ -1,0 +1,41 @@
+{
+    "asset": "3aa930dacabf4804ea8e85c3447e3fe7",
+    "fileName": "01a22ee9-9179-707f-ad47-78b3f299408d.png",
+    "prompt": "Hand-painted East Asian ink-wash picture-book illustration with pale watercolor tints on absorbent paper: loose visible brush strokes, uneven bleeding washes, dry-brush texture, simple shapes, wide quiet empty areas. Palette of pale gray, faded ochre, blue-gray and soot-black ink. Old East Asian setting. Figures are small and distant, seen from behind or from the side. The painting fills the whole square to every edge. Accent: the only saturated color is the boy's small jade-green headband. Boy: thin teen about a fifth of the picture height, short black ponytail ending at the neck, jade-green headband, patched gray jacket, frayed gray trousers, barefoot. Beggar: lean man near fifty, messy gray topknot, short gray beard, worn indigo jacket, straw-rope belt, straw sandals, staff. Scene: moonless autumn night on the old wooden bridge, the whole picture in dark gray-blue ink. The beggar lies face down. The boy stands over him, seen from behind, holding a broken oar. Two black-robed swordsmen stand far ahead.",
+    "negativePrompt": "",
+    "model": "gemini-3.0-pro",
+    "modelName": "Gemini 3.0 Pro",
+    "customSeed": -1,
+    "w3CTraceId": "",
+    "feedback": 0,
+    "refinementMode": "Generation",
+    "pixelateTargetSize": 0,
+    "pixelateKeepImageSize": false,
+    "pixelatePixelBlockSize": 0,
+    "pixelatePixelGridSize": 0,
+    "pixelateMode": 0,
+    "pixelateOutlineThickness": 0,
+    "doodles": {
+        "m_Items": [
+            {
+                "doodleReferenceType": 7,
+                "doodle": [],
+                "label": "Image",
+                "strength": 0.25,
+                "invertStrength": false,
+                "assetReferenceGuid": "f3baf1c924d70a541af9df812f0ee1a6",
+                "unlabeledIndex": -1
+            }
+        ]
+    },
+    "upscaleFactor": 0,
+    "dimensions": {
+        "width": 1024,
+        "height": 1024
+    },
+    "spriteSheet": false,
+    "duration": 0.0,
+    "dynamicParams": {
+        "serializedData": []
+    }
+}

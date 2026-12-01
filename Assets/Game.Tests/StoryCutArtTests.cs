@@ -264,6 +264,63 @@ namespace Game.Tests
             Assert.That(ratio, Is.InRange(0.9, 1.1), $"rows {alongRows / count:0.00} vs columns {alongColumns / count:0.00}");
         }
 
+        // Chapter 1 (stages 1-1 to 1-7) is fully illustrated: every cut has a picture.
+        [Test]
+        public void Catalog_ChapterOne_EveryCutHasAPicture()
+        {
+            var catalog = AssetDatabase.LoadAssetAtPath<StoryArtCatalog>(CatalogPath);
+            StoryBook book = StoryBook.Parse(StoryDataTests.LoadJson());
+            int cuts = 0;
+            foreach (StoryStage stage in book.stages)
+            {
+                if (!stage.id.StartsWith("1-"))
+                    continue;
+                for (int cut = 0; cut < stage.cuts.Length; cut++)
+                {
+                    cuts++;
+                    Assert.IsNotNull(catalog.FindCut(stage.id, cut), $"Cut {StoryCutArt.Key(stage.id, cut)} has no picture.");
+                }
+            }
+            Assert.AreEqual(20, cuts);
+        }
+
+        // Cuts that show one continuing moment share a picture, so the screen does not change
+        // between them; the cuts around them have pictures of their own.
+        [TestCase("1-2", 1, "1-3", 0)]
+        [TestCase("1-4", 0, "1-4", 1)]
+        [TestCase("1-6", 1, "1-6", 2)]
+        [TestCase("1-7", 0, "1-7", 1)]
+        public void Catalog_ChapterOne_GroupedCutsShareOnePicture(string stageA, int cutA, string stageB, int cutB)
+        {
+            var catalog = AssetDatabase.LoadAssetAtPath<StoryArtCatalog>(CatalogPath);
+            Assert.IsNotNull(catalog.FindCut(stageA, cutA));
+            Assert.AreSame(catalog.FindCut(stageA, cutA), catalog.FindCut(stageB, cutB));
+        }
+
+        [Test]
+        public void Catalog_ChapterOne_HasSixteenPictures()
+        {
+            var catalog = AssetDatabase.LoadAssetAtPath<StoryArtCatalog>(CatalogPath);
+            var pictures = new List<Texture2D>();
+            foreach (StoryArtCatalog.Entry entry in catalog.Entries)
+            {
+                if (StoryCutArt.TryParseKey(entry.key, out string stageId, out _) && stageId.StartsWith("1-") && !pictures.Contains(entry.image))
+                    pictures.Add(entry.image);
+            }
+            Assert.AreEqual(16, pictures.Count);
+        }
+
+        // The prologue keeps its first cut only; cuts 2 and 3 show their placeholders until they
+        // are drawn in the same style.
+        [Test]
+        public void Catalog_Prologue_OnlyTheFirstCutHasAPicture()
+        {
+            var catalog = AssetDatabase.LoadAssetAtPath<StoryArtCatalog>(CatalogPath);
+            Assert.IsNotNull(catalog.FindCut("0-0", 0));
+            Assert.IsNull(catalog.FindCut("0-0", 1));
+            Assert.IsNull(catalog.FindCut("0-0", 2));
+        }
+
         private static void AssertRect(Rect expected, Rect actual)
         {
             Assert.AreEqual(expected.x, actual.x, 1e-4f, "x");

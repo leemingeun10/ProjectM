@@ -1,0 +1,41 @@
+{
+    "asset": "2921f07b3208c634fad3884ba05d5b3a",
+    "fileName": "01a22ee7-5618-7c17-970e-6f05faaaeab9.png",
+    "prompt": "Hand-painted East Asian ink-wash picture-book illustration with pale watercolor tints on absorbent paper: loose visible brush strokes, uneven bleeding washes, dry-brush texture, simple shapes, wide quiet empty areas. Palette of pale gray, faded ochre, blue-gray and soot-black ink. Old East Asian setting. Figures are small and distant, seen from behind or from the side. The painting fills the whole square to every edge. Accent: the only saturated color is the boy's small jade-green headband. Boy: thin teen about a fifth of the picture height, short black ponytail ending at the neck, jade-green headband, patched gray jacket, frayed gray trousers, barefoot. Boss: big one-eyed man with a black eyepatch, topknot, dark robe, sabre. Scene: dry gray autumn day on the old wooden bridge with railings, bare dry planks. The boss stands with his sabre drawn, seen from the side. The boy faces him from several steps away, seen from behind.",
+    "negativePrompt": "",
+    "model": "gemini-3.0-pro",
+    "modelName": "Gemini 3.0 Pro",
+    "customSeed": -1,
+    "w3CTraceId": "",
+    "feedback": 0,
+    "refinementMode": "Generation",
+    "pixelateTargetSize": 0,
+    "pixelateKeepImageSize": false,
+    "pixelatePixelBlockSize": 0,
+    "pixelatePixelGridSize": 0,
+    "pixelateMode": 0,
+    "pixelateOutlineThickness": 0,
+    "doodles": {
+        "m_Items": [
+            {
+                "doodleReferenceType": 7,
+                "doodle": [],
+                "label": "Image",
+                "strength": 0.25,
+                "invertStrength": false,
+                "assetReferenceGuid": "f3baf1c924d70a541af9df812f0ee1a6",
+                "unlabeledIndex": -1
+            }
+        ]
+    },
+    "upscaleFactor": 0,
+    "dimensions": {
+        "width": 1024,
+        "height": 1024
+    },
+    "spriteSheet": false,
+    "duration": 0.0,
+    "dynamicParams": {
+        "serializedData": []
+    }
+}

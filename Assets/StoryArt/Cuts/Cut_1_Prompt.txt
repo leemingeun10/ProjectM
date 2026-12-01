@@ -130,3 +130,155 @@ Hand-painted East Asian ink-wash picture-book illustration with pale watercolor 
 - 문구와 다른 점: 인물이 작지 않다(화면 높이의 약 40%). 꼬리머리가 "짧은"이 아니라 등까지 내려온다.
 - 화풍: 서장 컷 1과 같은 종이 바탕, 같은 회색·황토·청회색. 컷 1은 번진 먹 위주이고 이 그림은 가는 붓선에 담채를 얹은 쪽이다.
 - 참조의 초가, 눈, 붉은 등불은 섞이지 않았다.
+
+
+1장 본 제작: gemini-3.0-pro (2026-12-01)
+==========================================
+계획: Docs/Art/Chapter1Scenes.md. 결과: Docs/Art/Chapter1Final/Report.md.
+공통 설정: GenerateImage, gemini-3.0-pro, 1024 x 1024, 참조 = Cut_0-0_1.png (강도 0.25, 도구 기본값), 시드 무작위.
+실제 비용: 한 장에 23포인트. 생성 16회(그림 15장 + 다시 그리기 1회).
+생성기 원본 png는 D:\ProjectM_ArtOriginals\GeneratedAssets\<guid>\ 로 옮겼다.
+
+Cut_1-1_1.png  (컷 1-1/1)
+------------------------------------------------------------
+guid:   99a2d4d6831a5be47965f921402308b2
+기록:   GeneratedAssets/99a2d4d6831a5be47965f921402308b2/01a22ede-6836-7c6e-a9a3-3a67a179e3d1.png.json
+판정:   성공
+문구 (859자):
+Hand-painted East Asian ink-wash picture-book illustration with pale watercolor tints on absorbent paper: loose visible brush strokes, uneven bleeding washes, dry-brush texture, simple shapes, wide quiet empty areas. Palette of pale gray, faded ochre, blue-gray and soot-black ink. Old East Asian setting. Figures are small and distant, seen from behind or from the side. The painting fills the whole square to every edge. Accent: the only saturated color is the boy's small jade-green headband. Boy: thin teen about a fifth of the picture height, short black ponytail ending at the neck, jade-green headband, patched gray jacket, frayed gray trousers, barefoot. Scene: gray autumn morning under an old wooden bridge beside a wide river. The boy sits up on a straw mat next to a bridge post, one hand on his forehead, seen from the side. Reeds and calm water.
+결과:   다리 기둥 옆 거적에서 몸을 일으켜 이마에 손을 댄 소년. 꼬리머리, 청록 머리띠, 기운 회색 옷, 맨발. 강과 갈대. 인물은 화면 높이의 약 1/3.
+
+Cut_1-1_2.png  (컷 1-1/2)
+------------------------------------------------------------
+guid:   bf4ffffa4fb743a46a4f0600f942cf72
+기록:   GeneratedAssets/bf4ffffa4fb743a46a4f0600f942cf72/01a22edf-26f1-7241-98f7-534efd2b0e55.png.json
+판정:   성공 (흠 있음)
+문구 (899자):
+Hand-painted East Asian ink-wash picture-book illustration with pale watercolor tints on absorbent paper: loose visible brush strokes, uneven bleeding washes, dry-brush texture, simple shapes, wide quiet empty areas. Palette of pale gray, faded ochre, blue-gray and soot-black ink. Old East Asian setting. Figures are small and distant, seen from behind or from the side. The painting fills the whole square to every edge. Accent: the only saturated color is the boy's small jade-green headband. Boy: thin teen about a fifth of the picture height, short black ponytail ending at the neck, jade-green headband, patched gray jacket, frayed gray trousers, barefoot. Scene: under the old wooden bridge on a gray day. The boy, seen from behind, swings a thin branch; one bold sweeping black brush stroke hangs in the air in front of him. Three ruffians in dull robes with topknots stand a few steps away.
+결과:   뒷모습의 소년이 나뭇가지를 휘두르고 허공에 굵은 먹 한 획, 몇 걸음 앞에 낭인 셋. 다리 난간과 땅이 희어서 눈이 쌓인 것처럼 보인다. 머리가 꼬리머리가 아니라 청록 끈으로 묶은 상투처럼 보인다.
+
+Cut_1-1_3.png  (컷 1-1/3)
+------------------------------------------------------------
+guid:   bc532d83601cec84a895f4ba89fe8eaf
+기록:   GeneratedAssets/bc532d83601cec84a895f4ba89fe8eaf/01a22edf-dc48-7031-b646-5f49c421f27a.png.json
+판정:   성공
+문구 (748자):
+Hand-painted East Asian ink-wash picture-book illustration with pale watercolor tints on absorbent paper: loose visible brush strokes, uneven bleeding washes, dry-brush texture, simple shapes, wide quiet empty areas. Palette of pale gray, faded ochre, blue-gray and soot-black ink. Old East Asian setting. Figures are small and distant, seen from behind or from the side. The painting fills the whole square to every edge. Accent: muted colors only. Scene: the world seen upside down by someone knocked flat on the ground under the old wooden bridge: the river and its bank are at the top of the picture, the gray sky is at the bottom, the bridge hangs downward. At one edge, upside down, the legs and one stepping foot of a big man in a dark robe.
+결과:   거꾸로 선 세상: 강과 둑이 위, 하늘이 아래, 다리가 아래로 매달림. 오른쪽에 거꾸로 선 어두운 옷의 큰 사내. 다리만이 아니라 온몸이 뒷모습으로 나왔다.
+
+Cut_1-2_2.png  (컷 1-2/2, 1-3/1)
+------------------------------------------------------------
+guid:   a2072fe907d8af34788062b108ec5918
+기록:   GeneratedAssets/a2072fe907d8af34788062b108ec5918/01a22ee1-d174-7cf4-a4af-5df37b4472f9.png.json
+판정:   성공 (다시 그린 것)
+문구 (1019자):
+Hand-painted East Asian ink-wash picture-book illustration with pale watercolor tints on absorbent paper: loose visible brush strokes, uneven bleeding washes, dry-brush texture, simple shapes, wide quiet empty areas. Palette of pale gray, faded ochre, blue-gray and soot-black ink. Old East Asian setting. Figures are small and distant, seen from behind or from the side. The painting fills the whole square to every edge. Accent: the only saturated color is the boy's small jade-green headband. Boy: thin teen about a fifth of the picture height, short black ponytail ending at the neck, jade-green headband, patched gray jacket, frayed gray trousers, barefoot. Beggar: lean man near fifty, messy gray topknot, short gray beard, worn indigo jacket, straw-rope belt, straw sandals, staff. Scene: dry autumn evening, a back alley behind an old inn, dry ground, a tall firewood stack by an earthen wall. The beggar lies on top with a gourd bottle. The boy crouches in a gap at the foot of the stack eating a steaming bun.
+결과:   장작더미 위에 호리병을 들고 앉은 노팔, 그 아래 벽 옆에 웅크려 김 나는 만두를 먹는 소년. 마른 땅, 낙엽. 노팔이 눕지 않고 앉아 있고, 소년은 더미의 틈이 아니라 벽과 장작 사이에 있다.
+
+_Unused/Cut_1-2_2_x1.png  (컷 1-2/2, 1-3/1의 첫 시도)
+------------------------------------------------------------
+guid:   d7947e00b809aee428ef793192310f8a
+기록:   GeneratedAssets/d7947e00b809aee428ef793192310f8a/01a22ee0-9454-71ec-8378-20e255f085d9.png.json
+판정:   실패
+문구 (1023자):
+Hand-painted East Asian ink-wash picture-book illustration with pale watercolor tints on absorbent paper: loose visible brush strokes, uneven bleeding washes, dry-brush texture, simple shapes, wide quiet empty areas. Palette of pale gray, faded ochre, blue-gray and soot-black ink. Old East Asian setting. Figures are small and distant, seen from behind or from the side. The painting fills the whole square to every edge. Accent: the only saturated color is the boy's small jade-green headband. Boy: thin teen about a fifth of the picture height, short black ponytail ending at the neck, jade-green headband, patched gray jacket, frayed gray trousers, barefoot. Beggar: lean man near fifty, messy gray topknot, short gray beard, worn indigo jacket, straw-rope belt, straw sandals, staff. Scene: gray evening, a back alley behind an old inn, a tall stack of firewood against an earthen wall. The beggar lies on top with a gourd bottle, looking down. The boy crouches in a gap at the foot of the stack eating a steaming bun.
+결과:   장면은 맞지만 눈이 내리고 장작 위에 눈이 쌓였다(참조 그림의 눈이 섞임). 대본은 가을이다. 인물도 크다.
+
+Cut_1-3_2.png  (컷 1-3/2)
+------------------------------------------------------------
+guid:   32165ed2fee30a04196c63160ac0aeed
+기록:   GeneratedAssets/32165ed2fee30a04196c63160ac0aeed/01a22ee2-844b-740d-8ea2-4b8afe8401f1.png.json
+판정:   성공
+문구 (1006자):
+Hand-painted East Asian ink-wash picture-book illustration with pale watercolor tints on absorbent paper: loose visible brush strokes, uneven bleeding washes, dry-brush texture, simple shapes, wide quiet empty areas. Palette of pale gray, faded ochre, blue-gray and soot-black ink. Old East Asian setting. Figures are small and distant, seen from behind or from the side. The painting fills the whole square to every edge. Accent: the only saturated color is the boy's small jade-green headband. Boy: thin teen about a fifth of the picture height, short black ponytail ending at the neck, jade-green headband, patched gray jacket, frayed gray trousers, barefoot. Beggar: lean man near fifty, messy gray topknot, short gray beard, worn indigo jacket, straw-rope belt, straw sandals, staff. Scene: dry autumn day, the back alley with the tall firewood stack, bare dry ground. The beggar sits on top of the stack holding up three fingers. The boy sits on the ground below, seen from behind, looking up at him.
+결과:   더미 위에 책상다리로 앉아 손가락 셋을 든 노팔, 아래에서 올려다보는 소년의 뒷모습. 소년의 허리에 청록 띠가 하나 더 생겼다.
+
+Cut_1-3_3.png  (컷 1-3/3)
+------------------------------------------------------------
+guid:   e81c63debefa13648b0afb394df4a38b
+기록:   GeneratedAssets/e81c63debefa13648b0afb394df4a38b/01a22ee3-2ed5-7dbb-8618-e174b292d50b.png.json
+판정:   성공
+문구 (947자):
+Hand-painted East Asian ink-wash picture-book illustration with pale watercolor tints on absorbent paper: loose visible brush strokes, uneven bleeding washes, dry-brush texture, simple shapes, wide quiet empty areas. Palette of pale gray, faded ochre, blue-gray and soot-black ink. Old East Asian setting. Figures are small and distant, seen from behind or from the side. The painting fills the whole square to every edge. Accent: the only saturated color is the boy's small jade-green headband. Boy: thin teen about a fifth of the picture height, short black ponytail ending at the neck, jade-green headband, patched gray jacket, frayed gray trousers, barefoot. Doctor: mild man in a plain gray robe, topknot, wooden medicine box on his back. Scene: dry autumn day, the back alley by the firewood stack, bare dry ground. The doctor crouches beside the seated boy and holds the boy's wrist to feel his pulse, both seen from the side at a distance.
+결과:   골목에서 앉은 소년의 손목을 잡은 의원. 상투, 회색 옷, 어깨에 멘 나무 상자. 옆에 장작더미.
+
+Cut_1-4_1.png  (컷 1-4/1, 1-4/2)
+------------------------------------------------------------
+guid:   f824aefb267beb148985259b8b741732
+기록:   GeneratedAssets/f824aefb267beb148985259b8b741732/01a22ee3-dc8f-704b-bedc-284c81b2591d.png.json
+판정:   성공 (흠 있음)
+문구 (893자):
+Hand-painted East Asian ink-wash picture-book illustration with pale watercolor tints on absorbent paper: loose visible brush strokes, uneven bleeding washes, dry-brush texture, simple shapes, wide quiet empty areas. Palette of pale gray, faded ochre, blue-gray and soot-black ink. Old East Asian setting. Figures are small and distant, seen from behind or from the side. The painting fills the whole square to every edge. Accent: the only saturated color is the boy's small jade-green headband. Boy: thin teen about a fifth of the picture height, short black ponytail ending at the neck, jade-green headband, patched gray jacket, frayed gray trousers, barefoot. Scene: dry gray autumn day, an old wooden bridge with railings over a wide river, seen from the side at a distance, yellowed reeds. The boy walks along the top of the railing, one arm stretched straight out holding a begging bowl.
+결과:   갈대 우거진 강의 나무다리 위에서 한 팔을 곧게 뻗어 사발을 든 소년. 난간 위를 걷는지 다리 널 위를 걷는지 분명하지 않다. 다리가 작은 징검다리 같은 나무다리로 나왔다.
+
+Cut_1-4_3.png  (컷 1-4/3)
+------------------------------------------------------------
+guid:   0b23c8c91ac36fd4894fb90a748afbc4
+기록:   GeneratedAssets/0b23c8c91ac36fd4894fb90a748afbc4/01a22ee4-9a56-7950-b4e6-3ac83db1b5dd.png.json
+판정:   성공
+문구 (878자):
+Hand-painted East Asian ink-wash picture-book illustration with pale watercolor tints on absorbent paper: loose visible brush strokes, uneven bleeding washes, dry-brush texture, simple shapes, wide quiet empty areas. Palette of pale gray, faded ochre, blue-gray and soot-black ink. Old East Asian setting. Figures are small and distant, seen from behind or from the side. The painting fills the whole square to every edge. Accent: the only saturated color is the boy's small jade-green headband. Boy: thin teen about a fifth of the picture height, short black ponytail ending at the neck, jade-green headband, patched gray jacket, frayed gray trousers, barefoot. Scene: under the old wooden bridge on a dry gray autumn day, bare dry ground. Two ruffians in dull robes with topknots lie face down on the ground. The boy stands seen from behind, looking down at his own bare feet.
+결과:   다리 밑 마른 땅에 엎어진 졸개 둘(상투), 서서 제 발을 내려다보는 소년. 소년이 어려 보인다.
+
+Cut_1-5_1.png  (컷 1-5/1)
+------------------------------------------------------------
+guid:   cf10dd902f6ba9b409cc10c7cfb0a593
+기록:   GeneratedAssets/cf10dd902f6ba9b409cc10c7cfb0a593/01a22ee5-4a34-7c4b-8684-343c613f3e6e.png.json
+판정:   성공
+문구 (976자):
+Hand-painted East Asian ink-wash picture-book illustration with pale watercolor tints on absorbent paper: loose visible brush strokes, uneven bleeding washes, dry-brush texture, simple shapes, wide quiet empty areas. Palette of pale gray, faded ochre, blue-gray and soot-black ink. Old East Asian setting. Figures are small and distant, seen from behind or from the side. The painting fills the whole square to every edge. Accent: the only saturated color is the boy's small jade-green headband. Boy: thin teen about a fifth of the picture height, short black ponytail ending at the neck, jade-green headband, patched gray jacket, frayed gray trousers, barefoot. Beggar: lean man near fifty, messy gray topknot, short gray beard, worn indigo jacket, straw-rope belt, straw sandals, staff. Scene: dry autumn evening under the old wooden bridge, bare dry ground. The beggar swings his staff in a wide downward sword stroke. The boy sits on the ground watching, seen from behind.
+결과:   다리 밑에서 지팡이를 내리긋는 노팔과 휘두른 자국, 앉아서 보는 소년의 뒷모습.
+
+Cut_1-5_2.png  (컷 1-5/2)
+------------------------------------------------------------
+guid:   e05271d6f4e3aae4bb0cd14bb86aa018
+기록:   GeneratedAssets/e05271d6f4e3aae4bb0cd14bb86aa018/01a22ee5-f19d-7838-894b-f2f726ad80b4.png.json
+판정:   성공
+문구 (640자):
+Hand-painted East Asian ink-wash picture-book illustration with pale watercolor tints on absorbent paper: loose visible brush strokes, uneven bleeding washes, dry-brush texture, simple shapes, wide quiet empty areas. Palette of pale gray, faded ochre, blue-gray and soot-black ink. Old East Asian setting. Figures are small and distant, seen from behind or from the side. The painting fills the whole square to every edge. Accent: muted colors only. Scene: dry autumn day, the riverbank under the old wooden bridge. One upright firewood log split cleanly into two halves that lean apart, alone on the bare dry ground. Nobody in the picture.
+결과:   다리가 보이는 강가의 마른 땅에 둘로 갈라져 벌어진 장작 하나. 사람 없음. 가을 나무.
+
+Cut_1-5_3.png  (컷 1-5/3)
+------------------------------------------------------------
+guid:   9302742ec893ea5479068822a88b649f
+기록:   GeneratedAssets/9302742ec893ea5479068822a88b649f/01a22ee6-9a5f-753c-b0b6-4dce91943ca2.png.json
+판정:   성공 (흠 있음)
+문구 (824자):
+Hand-painted East Asian ink-wash picture-book illustration with pale watercolor tints on absorbent paper: loose visible brush strokes, uneven bleeding washes, dry-brush texture, simple shapes, wide quiet empty areas. Palette of pale gray, faded ochre, blue-gray and soot-black ink. Old East Asian setting. Figures are small and distant, seen from behind or from the side. The painting fills the whole square to every edge. Accent: muted colors only. Beggar: lean man near fifty, messy gray topknot, short gray beard, worn indigo jacket, straw-rope belt, straw sandals, staff. Scene: deep autumn night at the riverbank by the old wooden bridge, dark gray-blue, dry reeds. The beggar sits facing the dark river, seen from behind, a gourd bottle beside him. Far across the water, an inn with a single dimly lit upstairs window.
+결과:   강을 보고 앉은 노팔의 뒷모습, 호리병, 지팡이. 강 건너 객점 이층에 불 켜진 창 하나. 밤인데 하늘과 땅이 밝다. 객점 둘레만 어둡다.
+
+Cut_1-6_1.png  (컷 1-6/1)
+------------------------------------------------------------
+guid:   2921f07b3208c634fad3884ba05d5b3a
+기록:   GeneratedAssets/2921f07b3208c634fad3884ba05d5b3a/01a22ee7-5618-7c17-970e-6f05faaaeab9.png.json
+판정:   성공
+문구 (938자):
+Hand-painted East Asian ink-wash picture-book illustration with pale watercolor tints on absorbent paper: loose visible brush strokes, uneven bleeding washes, dry-brush texture, simple shapes, wide quiet empty areas. Palette of pale gray, faded ochre, blue-gray and soot-black ink. Old East Asian setting. Figures are small and distant, seen from behind or from the side. The painting fills the whole square to every edge. Accent: the only saturated color is the boy's small jade-green headband. Boy: thin teen about a fifth of the picture height, short black ponytail ending at the neck, jade-green headband, patched gray jacket, frayed gray trousers, barefoot. Boss: big one-eyed man with a black eyepatch, topknot, dark robe, sabre. Scene: dry gray autumn day on the old wooden bridge with railings, bare dry planks. The boss stands with his sabre drawn, seen from the side. The boy faces him from several steps away, seen from behind.
+결과:   다리 위에 칼을 뽑아 든 안대의 사내, 몇 걸음 떨어져 마주 선 소년의 뒷모습. 사내의 허리에 칼집이 둘이다.
+
+Cut_1-6_2.png  (컷 1-6/2, 1-6/3)
+------------------------------------------------------------
+guid:   e7a891d62325d3c46a3500d55c7447e7
+기록:   GeneratedAssets/e7a891d62325d3c46a3500d55c7447e7/01a22ee8-0466-7ecf-abfe-7f5426155f41.png.json
+판정:   성공
+문구 (968자):
+Hand-painted East Asian ink-wash picture-book illustration with pale watercolor tints on absorbent paper: loose visible brush strokes, uneven bleeding washes, dry-brush texture, simple shapes, wide quiet empty areas. Palette of pale gray, faded ochre, blue-gray and soot-black ink. Old East Asian setting. Figures are small and distant, seen from behind or from the side. The painting fills the whole square to every edge. Accent: the only saturated color is the boy's small jade-green headband. Boy: thin teen about a fifth of the picture height, short black ponytail ending at the neck, jade-green headband, patched gray jacket, frayed gray trousers, barefoot. Shop owner: stout man in an apron, topknot. Scene: dry gray autumn day on the old wooden bridge, bare dry planks. In the foreground a sabre is stuck deep in the wooden railing post. Beyond it the shop owner, seen from behind, holds out a round bamboo steamer of dumplings with rising steam toward the boy.
+결과:   앞쪽 난간 기둥에 박힌 칼, 김 오르는 찜통을 든 앞치마 차림의 주인 뒷모습, 멀리 소년. 소년이 주인 쪽을 보지 않고 등을 돌리고 있다.
+
+Cut_1-7_1.png  (컷 1-7/1, 1-7/2)
+------------------------------------------------------------
+guid:   9b6f0b65e44172e4ea5134f980f42bcf
+기록:   GeneratedAssets/9b6f0b65e44172e4ea5134f980f42bcf/01a22ee8-e0f8-7d3c-bc3f-059890be88a5.png.json
+판정:   성공
+문구 (1020자):
+Hand-painted East Asian ink-wash picture-book illustration with pale watercolor tints on absorbent paper: loose visible brush strokes, uneven bleeding washes, dry-brush texture, simple shapes, wide quiet empty areas. Palette of pale gray, faded ochre, blue-gray and soot-black ink. Old East Asian setting. Figures are small and distant, seen from behind or from the side. The painting fills the whole square to every edge. Accent: the only saturated color is the boy's small jade-green headband. Boy: thin teen about a fifth of the picture height, short black ponytail ending at the neck, jade-green headband, patched gray jacket, frayed gray trousers, barefoot. Beggar: lean man near fifty, messy gray topknot, short gray beard, worn indigo jacket, straw-rope belt, straw sandals, staff. Scene: moonless autumn night, the whole picture in dark gray-blue ink. Two swordsmen in black robes stand on the old wooden bridge, pale blades drawn. In front the beggar, seen from behind, grips his staff, the boy just behind him.
+결과:   어두운 청회색 밤. 다리 위에 검을 뽑은 검은 옷 둘, 앞쪽에 지팡이를 쥔 노팔과 그 뒤의 소년.
+
+Cut_1-7_3.png  (컷 1-7/3)
+------------------------------------------------------------
+guid:   3aa930dacabf4804ea8e85c3447e3fe7
+기록:   GeneratedAssets/3aa930dacabf4804ea8e85c3447e3fe7/01a22ee9-9179-707f-ad47-78b3f299408d.png.json
+판정:   성공
+문구 (1019자):
+Hand-painted East Asian ink-wash picture-book illustration with pale watercolor tints on absorbent paper: loose visible brush strokes, uneven bleeding washes, dry-brush texture, simple shapes, wide quiet empty areas. Palette of pale gray, faded ochre, blue-gray and soot-black ink. Old East Asian setting. Figures are small and distant, seen from behind or from the side. The painting fills the whole square to every edge. Accent: the only saturated color is the boy's small jade-green headband. Boy: thin teen about a fifth of the picture height, short black ponytail ending at the neck, jade-green headband, patched gray jacket, frayed gray trousers, barefoot. Beggar: lean man near fifty, messy gray topknot, short gray beard, worn indigo jacket, straw-rope belt, straw sandals, staff. Scene: moonless autumn night on the old wooden bridge, the whole picture in dark gray-blue ink. The beggar lies face down. The boy stands over him, seen from behind, holding a broken oar. Two black-robed swordsmen stand far ahead.
+결과:   어두운 밤 다리 위. 엎어진 노팔과 떨어진 지팡이, 그 앞에 부러진 노를 쥐고 선 소년의 뒷모습, 멀리 검은 옷 둘.
