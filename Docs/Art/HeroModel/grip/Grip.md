@@ -59,3 +59,37 @@
 
 ### 캡처 도구 수정
 숨긴 편집 모드 인스턴스를 직접 렌더하면 SkinnedMeshRenderer가 이전에 평가한 자세를 그린다(손 근처 그림에서 칼만 다른 곳에 떠 보여 찾았다). 캡처할 때 현재 자세로 구운 메시를 대신 그리게 했다(`HeroGrip.BakeStandIns`, `HeroClips.RenderSheet`, `HeroGrip.RenderHand`). 지난번 `motions_hero_1/2.png`도 같은 방식으로 찍었으므로 칸마다 한 샘플 앞의 자세가 그려졌을 수 있다(수치 점검은 메시를 직접 구워서 해서 영향이 없다).
+
+## 3. 다른 동작 점검 (Play, 단련 무대 클래스 `CharacterInfoStage`로 재생)
+
+R_Hand 뼈와 오른손 정점의 가장 낮은 곳을 무대 바닥 기준으로 쟀다(전 = 펴진 손 `Hero_SkinMesh`를 같은 자리에서 바꿔 끼워 잼).
+| 동작 | 클립의 1/3 지점: 뼈 / 손 정점 (전 → 후) | 동작 전체의 가장 낮은 손 정점 (전 → 후) |
+|---|---|---|
+| 팔굽혀펴기 | 11.6 cm / **-3.3 → -7.0 cm** | -7.0 → -9.4 cm |
+| 목각인형 치기 | 127.4 / 125.8 → 125.8 cm | 90.7 → 92.1 cm (바닥과 무관) |
+| 물구나무 | **-3.3 cm** (지난번 -4.1 cm, 뼈는 그대로) / **-9.9 → -10.5 cm** | -16.3 → -19.3 cm |
+- 손바닥이 바닥을 향하는 두 동작에서는 구부린 손가락이 손바닥 쪽(=바닥 쪽)으로 말려 3~4 cm 더 들어간다. 원래 펴진 손도 바닥 아래로 들어가 있었다(물구나무 최대 16 cm). 무대 크기의 그림(`training_before_after.png`, 윗줄 전, 아랫줄 후)에서는 주먹 팔굽혀펴기처럼 보이고, 바닥 아래 부분은 바닥에 가려진다.
+- 칼은 단련 동작 중에 치워지므로 문제가 없다.
+- 로비 대기(`capture_lobby_idle.png`): 칼이 주먹 안에 있다.
+- 1장 맵 걷기(`capture_map_ch1_walk.png`, `capture_map_ch1_walk_hand.png`): 칼 없이 걸을 때 오른손이 가운데가 빈 반쯤 쥔 주먹으로 보인다. 어색하지 않은 정도다.
+
+## 4. 대안 (감개)
+쓰지 않았다. 구부린 손이 칼자루를 감싼 모양으로 보이고, 모든 전투 동작에서 칼자루가 손가락 안에 있어서다.
+
+## 5. 확인
+- EditMode 전체: **1,172 통과, 실패 0, 건너뜀 5**.
+- Play(확인용 세이브, 오프라인): 로비(대기), 스토리 전투 한 판(CharacterA가 `Hero_SkinMesh_Grip`로 `Hero_Idle`, `Combat_SlashLR`, `Battle_Ready`, `Hit_Light`, `Combat_Counter` 재생), 단련 동작 재생(무대 클래스, 외공 3단 + 내공), 1장 맵 걷기. 콘솔 오류 없음.
+- 세이브: 백업 `D:\ProjectM_SaveBackup_HeroGrip_20261202` (1,021개). 끝난 뒤 1,020개 같음, 1개 다름(Unity Insights 자체 기록), 새 파일 24개(Unity Editor Analytics). 게임 세이브는 모두 같음. 테스트가 다시 쓴 `TestResults.xml`은 백업에서 되돌림.
+
+### 캡처 (`Docs/Art/HeroModel/grip/`)
+| 내용 | 파일 |
+|---|---|
+| 오른손 가까이, 바인드 자세 (앞·끝·위·3/4·아래, 칼 상자 포함/제외) | `bind_after_*.png`, 전 `bind_before_*.png` |
+| 고치기 전과 후 나란히 (바인드) | `bind_before_after.png` |
+| 전투 동작 손 가까이 (11개 동작 × 4프레임) | `battle_hand_closeups.png` |
+| 전투 전후 나란히 | `battle_before_after.png` |
+| 전투 전신 (칼 포함) | `battle_sword_sheet.png`, `battle_sword_sheet_1.png`, `battle_sword_sheet_2.png` |
+| Play 전투: 공격·막기(Battle_Ready)·피격 | `capture_battle_attack.png`, `capture_battle_guard.png`, `capture_battle_hit.png` |
+| 로비 대기 | `capture_lobby_idle.png` |
+| 단련 동작 전후 | `training_before_after.png`, 내공 `capture_training_meditation.png` |
+| 1장 맵 걷기 | `capture_map_ch1_walk.png`, `capture_map_ch1_walk_hand.png` |
