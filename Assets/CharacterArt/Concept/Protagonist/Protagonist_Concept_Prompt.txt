@@ -63,3 +63,30 @@ Result (1024 x 1024):
   viewer's right (A1 had two); still a hanging end.
 - Feet: barefoot, a little turned out; faint floor shadow still there.
 - Background: unchanged light gray.
+
+
+Hero model concept B1 (2026-12-02)
+==================================
+Purpose: front T-pose concept for the new protagonist 3D model, posed and proportioned exactly like the
+Mixamo Character_TPose the clips were made on. Record: Docs/Art/HeroModel/Log.md (step 2).
+
+Command:          GenerateImage
+Model:            gemini-3.0-pro, 1024 x 1024, seed random
+Reference image:  Hero_PoseRef_Front.png (Mixamo bind-pose front silhouette, black on white, from
+                  Docs/Art/HeroModel/reference/mixamo_front_silhouette.png); reference strength = tool default
+Save path:        Assets/CharacterArt/Concept/Protagonist/Hero_Concept_B1.png (guid e4171659b4c361c4a9e5d29ed789f1f4)
+Record:           GeneratedAssets/e4171659b4c361c4a9e5d29ed789f1f4/01a2336a-50fb-7c01-bc75-37882ad4838e.png.json
+Cost:             23 points actual (347 -> 324)
+
+Prompt (1008 chars):
+Full-body front view of one game character standing in the exact pose of the black silhouette in the reference image: the same T-pose, arms straight out to the sides and perfectly level at shoulder height, palms facing down, hands open and flat with the fingers straight and pressed together, legs straight with the feet directly below the hips, facing the viewer. Match the silhouette's body proportions, head size and height. Stylized semi-realistic 3D game character, matte cloth, shadowless even front lighting, plain light gray background, the whole body visible from head to toes with space around it, crisp clean outline. Character: a thin teenage boy, smooth beardless face, eyes open. Short black ponytail at the back of the head ending at the neck. Jade-green headband tied flat across the forehead with a small knot at the back. Patched light gray wrap-collar jacket ending at the hips, narrow gray cloth belt, frayed gray trousers ending at mid-calf, everything close-fitting. Barefoot. No props.
+
+Result: pose and body outline lie on the silhouette (overlay: Docs/Art/HeroModel/reference/concept_B1_vs_silhouette.png):
+  arms level at shoulder height, hands open, palms down, legs straight under the hips, same height and head size.
+  Differences: the hair came out as a topknot bun on top (asked: short ponytail ending at the neck), adding about
+  10 cm above the silhouette; the belt knot has two short tails down the front; faint floor shadow (removed with
+  the background). Not redrawn (pose and proportions match).
+
+Background removal: Hero_Concept_B1_nobg.png (copy of B1, RemoveImageBackground photoroom-bg-removal,
+  guid 3971694b5ad1b294c9eb22bcc9df4fdc), 3 points actual (324 -> 321). Transparent corners, one clean figure.
+  Generator originals moved to D:\ProjectM_ArtOriginals\GeneratedAssets\<guid>\.

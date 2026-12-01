@@ -58,3 +58,23 @@
 실루엣 (흰 배경, 검은 실루엣, 직교, 1024px = 2.2m, 바닥이 아래에서 5cm):
 - `Docs/Art/HeroModel/reference/mixamo_front_silhouette.png`
 - `Docs/Art/HeroModel/reference/mixamo_side_silhouette.png`
+
+## 2. 컨셉 그림
+
+### 1장 일러스트에서 확인한 주인공 (chapter1_overview.png, 16장)
+- 밝은 회색의 깃을 여민 저고리, 엉덩이까지. 기운 자국. 소매는 손목 위로 조금 짧음.
+- 회색 바지, 종아리 중간에서 해어진 밑단. 맨발.
+- 청록 머리띠, 뒤에서 묶음(짧은 끝). 검은 머리를 뒤로 묶은 짧은 꼬리머리(목 언저리).
+- 허리띠: 16장 중 몇 장(1-3/2, 1-5/1, 1-6/1 등)은 청록 띠, 나머지는 회색·어두운 끈. 화풍 규칙("채도 있는 색은 머리띠 하나")에 따라 **좁은 회색 천 띠**로 정했다.
+- 마른 십대 소년. 다만 몸의 비율은 지시대로 Mixamo 실루엣(어른 비율)에 맞춘다.
+
+### 생성
+- `Hero_Concept_B1.png` (gemini-3.0-pro, 참조 = Mixamo 정면 실루엣 `Hero_PoseRef_Front.png`). 문구 전문: `Assets/CharacterArt/Concept/Protagonist/Protagonist_Concept_Prompt.txt`.
+- 결과: 자세와 몸의 윤곽이 실루엣과 겹친다(`reference/concept_B1_vs_silhouette.png`: 회색 = 실루엣, 파랑 = 컨셉, 남색 = 겹침). 팔 높이·손 모양·다리 간격·키·머리 크기 일치.
+- 어긋남: 머리가 꼬리머리가 아니라 **정수리 상투**로 나와 실루엣보다 약 10cm 높다. 허리띠 매듭 끝 두 가닥이 앞에 짧게 내려온다. 자세·비율이 맞으므로 다시 그리지 않았다.
+- 배경 제거: `Hero_Concept_B1_nobg.png` (photoroom). 모서리 투명, 한 덩어리, 바닥 그림자 없어짐.
+
+| 호출 | 실제 비용 | 잔액 |
+|---|---|---|
+| 컨셉 생성 (gemini) | 23 | 347 → 324 |
+| 배경 제거 (photoroom) | 3 | 324 → 321 |

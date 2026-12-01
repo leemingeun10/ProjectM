@@ -1,0 +1,41 @@
+{
+    "asset": "e4171659b4c361c4a9e5d29ed789f1f4",
+    "fileName": "01a2336a-50fb-7c01-bc75-37882ad4838e.png",
+    "prompt": "Full-body front view of one game character standing in the exact pose of the black silhouette in the reference image: the same T-pose, arms straight out to the sides and perfectly level at shoulder height, palms facing down, hands open and flat with the fingers straight and pressed together, legs straight with the feet directly below the hips, facing the viewer. Match the silhouette's body proportions, head size and height. Stylized semi-realistic 3D game character, matte cloth, shadowless even front lighting, plain light gray background, the whole body visible from head to toes with space around it, crisp clean outline. Character: a thin teenage boy, smooth beardless face, eyes open. Short black ponytail at the back of the head ending at the neck. Jade-green headband tied flat across the forehead with a small knot at the back. Patched light gray wrap-collar jacket ending at the hips, narrow gray cloth belt, frayed gray trousers ending at mid-calf, everything close-fitting. Barefoot. No props.",
+    "negativePrompt": "",
+    "model": "gemini-3.0-pro",
+    "modelName": "Gemini 3.0 Pro",
+    "customSeed": -1,
+    "w3CTraceId": "",
+    "feedback": 0,
+    "refinementMode": "Generation",
+    "pixelateTargetSize": 0,
+    "pixelateKeepImageSize": false,
+    "pixelatePixelBlockSize": 0,
+    "pixelatePixelGridSize": 0,
+    "pixelateMode": 0,
+    "pixelateOutlineThickness": 0,
+    "doodles": {
+        "m_Items": [
+            {
+                "doodleReferenceType": 7,
+                "doodle": [],
+                "label": "Image",
+                "strength": 0.25,
+                "invertStrength": false,
+                "assetReferenceGuid": "939c8778f50ae234da5c20258e139583",
+                "unlabeledIndex": -1
+            }
+        ]
+    },
+    "upscaleFactor": 0,
+    "dimensions": {
+        "width": 1024,
+        "height": 1024
+    },
+    "spriteSheet": false,
+    "duration": 0.0,
+    "dynamicParams": {
+        "serializedData": []
+    }
+}
