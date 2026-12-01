@@ -129,7 +129,18 @@ namespace Game.Editor
         public static void QueueImageQuote(string modelId, string prompt, int width, int height, long referenceImageInstanceId = -1)
         {
             quoteLabels.Add($"{modelId} {width}x{height}{(referenceImageInstanceId != -1 ? " +reference" : "")}");
-            quoteArgs.Add(new object[] { modelId, prompt, width, height, referenceImageInstanceId });
+            quoteArgs.Add(new object[] { modelId, prompt, width, height, referenceImageInstanceId, "GenerateImage", null });
+            EditorApplication.update -= PumpQuotes;
+            EditorApplication.update += PumpQuotes;
+        }
+
+        // Any other command (GenerateMesh, RigMesh, RemoveImageBackground, ...): targetAssetPath is
+        // the asset the command works on (mesh prefab, image), referenceImageInstanceId the image
+        // a mesh is made from.
+        public static void QueueQuote(string command, string modelId, string prompt, long referenceImageInstanceId = -1, string targetAssetPath = null)
+        {
+            quoteLabels.Add($"{command} {modelId}{(referenceImageInstanceId != -1 ? " +reference" : "")}{(targetAssetPath != null ? " " + targetAssetPath : "")}");
+            quoteArgs.Add(new object[] { modelId, prompt, 0, 0, referenceImageInstanceId, command, targetAssetPath });
             EditorApplication.update -= PumpQuotes;
             EditorApplication.update += PumpQuotes;
         }
@@ -162,7 +173,7 @@ namespace Game.Editor
             quoteArgs.RemoveAt(0);
             try
             {
-                quoteRunning = StartQuote((string)args[0], (string)args[1], (int)args[2], (int)args[3], (long)args[4]);
+                quoteRunning = StartQuote((string)args[0], (string)args[1], (int)args[2], (int)args[3], (long)args[4], (string)args[5], (string)args[6]);
             }
             catch (Exception e)
             {
@@ -170,7 +181,7 @@ namespace Game.Editor
             }
         }
 
-        private static System.Threading.Tasks.Task StartQuote(string modelId, string prompt, int width, int height, long reference)
+        private static System.Threading.Tasks.Task StartQuote(string modelId, string prompt, int width, int height, long reference, string command, string targetAssetPath)
         {
             Type generators = null, commands = null;
             foreach (var asm in AppDomain.CurrentDomain.GetAssemblies())
@@ -182,7 +193,8 @@ namespace Game.Editor
                 throw new InvalidOperationException("Quote API not found.");
             Type parametersType = generators.GetNestedType("QuoteParameters", Any);
             object parameters = Activator.CreateInstance(parametersType);
-            parametersType.GetField("Command", Any).SetValue(parameters, Enum.Parse(commands, "GenerateImage"));
+            parametersType.GetField("Command", Any).SetValue(parameters, Enum.Parse(commands, command));
+            parametersType.GetField("TargetAssetPath", Any).SetValue(parameters, targetAssetPath);
             parametersType.GetField("Prompt", Any).SetValue(parameters, prompt);
             parametersType.GetField("ModelId", Any).SetValue(parameters, modelId);
             parametersType.GetField("ReferenceImageInstanceId", Any).SetValue(parameters, reference);
