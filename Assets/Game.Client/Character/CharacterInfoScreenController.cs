@@ -49,6 +49,7 @@ namespace Game.Client.Character
 
         private CharacterInfoStage stage;
         private RectTransform root;
+        private RectTransform content;
         private TextMeshProUGUI powerText;
         private TextMeshProUGUI internalValue;
         private TextMeshProUGUI internalDetail;
@@ -86,6 +87,7 @@ namespace Game.Client.Character
             ownedAppearance = OwnedAppearanceIndex();
             ShowAppearance(ownedAppearance);
             Refresh(CultivationStore.Load());
+            content.localScale = Vector3.one * CharacterInfoLayout.Scale(root.rect.height);
         }
 
         private void OnDisable()
@@ -101,6 +103,8 @@ namespace Game.Client.Character
 
         private void Update()
         {
+            if (content != null)
+                content.localScale = Vector3.one * CharacterInfoLayout.Scale(root.rect.height);
             stage?.Tick(Time.deltaTime);
             if (flash != null && flash.color.a > 0f)
                 flash.color = new Color(flash.color.r, flash.color.g, flash.color.b, Mathf.MoveTowards(flash.color.a, 0f, Time.deltaTime * 1.2f));
@@ -372,19 +376,29 @@ namespace Game.Client.Character
             Image background = UiKit.Image(root, "Background", InkTheme.Ink);
             UiKit.Stretch(background.rectTransform, 0f, -BarsBottom, 0f, -BarsTop);
 
+            // Everything else hangs from the page's top in one container that shrinks to fit a
+            // short page (CharacterInfoLayout), so nothing ends up under the tab bar.
+            content = new GameObject("Content", typeof(RectTransform)).GetComponent<RectTransform>();
+            content.SetParent(root, false);
+            content.anchorMin = new Vector2(0.5f, 1f);
+            content.anchorMax = new Vector2(0.5f, 1f);
+            content.pivot = new Vector2(0.5f, 1f);
+            content.anchoredPosition = Vector2.zero;
+            content.sizeDelta = new Vector2(1080f, CharacterInfoLayout.DesignHeight);
+
             var preview = new GameObject("Stage", typeof(RectTransform), typeof(CanvasRenderer), typeof(RawImage)).GetComponent<RawImage>();
-            preview.transform.SetParent(root, false);
+            preview.transform.SetParent(content, false);
             preview.texture = stage.Texture;
             preview.raycastTarget = false;
             Place(preview.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -400f), new Vector2(PreviewWidth, PreviewHeight));
             InkStyle.EnsureBorder(preview.rectTransform, InkTheme.Gold, -4f);
 
-            Image nameBand = UiKit.Image(root, "AppearanceBand", InkTheme.Dim);
+            Image nameBand = UiKit.Image(content, "AppearanceBand", InkTheme.Dim);
             Place(nameBand.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -744f), new Vector2(PreviewWidth - 8f, 72f));
             appearanceText = UiKit.Label(nameBand.transform, "Appearance", "", 32, InkTheme.TextLight);
             Stretch(appearanceText.rectTransform);
 
-            powerText = UiKit.Label(root, "CombatPower", "", 56, InkTheme.Gold, UiFace.Title);
+            powerText = UiKit.Label(content, "CombatPower", "", 56, InkTheme.Gold, UiFace.Title);
             Place(powerText.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -70f), new Vector2(PreviewWidth, 90f));
             powerText.outlineWidth = 0.15f;
             powerText.outlineColor = new Color32(0, 0, 0, 200);
@@ -392,20 +406,20 @@ namespace Game.Client.Character
             BuildStatPanel(new Vector2(-250f, -960f), "내공", "內功 · 최대 체력을 정한다", out internalValue, out internalDetail, out internalTier, out internalEffect);
             BuildStatPanel(new Vector2(250f, -960f), "외공", "外功 · 데미지를 정한다", out externalValue, out externalDetail, out externalTier, out externalEffect);
 
-            internalButton = UiKit.Button(root, "TrainInternal", "내공 단련", UiButtonKind.Primary, TrainInternal, 44f);
-            Place((RectTransform)internalButton.transform, new Vector2(0.5f, 1f), new Vector2(-250f, -1210f), new Vector2(480f, 140f));
-            externalButton = UiKit.Button(root, "TrainExternal", "외공 단련", UiButtonKind.Primary, TrainExternal, 44f);
-            Place((RectTransform)externalButton.transform, new Vector2(0.5f, 1f), new Vector2(250f, -1210f), new Vector2(480f, 140f));
+            internalButton = UiKit.Button(content, "TrainInternal", "내공 단련", UiButtonKind.Primary, TrainInternal, 44f);
+            Place((RectTransform)internalButton.transform, new Vector2(0.5f, 1f), new Vector2(-250f, CharacterInfoLayout.ButtonCentreY), new Vector2(480f, 140f));
+            externalButton = UiKit.Button(content, "TrainExternal", "외공 단련", UiButtonKind.Primary, TrainExternal, 44f);
+            Place((RectTransform)externalButton.transform, new Vector2(0.5f, 1f), new Vector2(250f, CharacterInfoLayout.ButtonCentreY), new Vector2(480f, 140f));
 
-            statusText = UiKit.Label(root, "Status", "", 30, InkTheme.TextMuted);
+            statusText = UiKit.Label(content, "Status", "", 30, InkTheme.TextMuted);
             Place(statusText.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -1320f), new Vector2(1000f, 60f));
 
-            gainText = UiKit.Label(root, "Gain", "", 96, InkTheme.Gold, UiFace.Brush);
+            gainText = UiKit.Label(content, "Gain", "", 96, InkTheme.Gold, UiFace.Brush);
             gainText.outlineWidth = 0.2f;
             gainText.outlineColor = new Color32(0, 0, 0, 204);
             Place(gainText.rectTransform, new Vector2(0.5f, 1f), GainPosition, new Vector2(900f, 140f));
 
-            Image banner = UiKit.Panel(root, "TierUp", InkPanelKind.Hanji);
+            Image banner = UiKit.Panel(content, "TierUp", InkPanelKind.Hanji);
             Place(banner.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -640f), new Vector2(820f, 130f));
             tierUpText = UiKit.Label(banner.transform, "Text", "", 42, InkTheme.TextDark, UiFace.Title);
             Stretch(tierUpText.rectTransform);
@@ -420,7 +434,7 @@ namespace Game.Client.Character
         private void BuildStatPanel(Vector2 position, string name, string subtitle,
             out TextMeshProUGUI value, out TextMeshProUGUI detail, out TextMeshProUGUI tier, out TextMeshProUGUI effect)
         {
-            Image panel = UiKit.Panel(root, name, InkPanelKind.Dark);
+            Image panel = UiKit.Panel(content, name, InkPanelKind.Dark);
             Place(panel.rectTransform, new Vector2(0.5f, 1f), position, new Vector2(480f, 300f));
             Transform p = panel.transform;
 
