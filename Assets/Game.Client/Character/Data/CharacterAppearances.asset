@@ -15,13 +15,13 @@ MonoBehaviour:
   rows:
   - fromChapter: 
     displayName: "1\uC7A5 \uAE38\uBC14\uB2E5"
-    prefab: {fileID: 919132149155446097, guid: f24430f0ac5ba9e4ba49682006db5dbc, type: 3}
-    tint: {r: 0.62, g: 0.48, b: 0.34, a: 1}
+    prefab: {fileID: 7600673437785830091, guid: 9d81c2b53dc9dc2459916e82cbefe183, type: 3}
+    tint: {r: 1, g: 1, b: 1, a: 1}
   - fromChapter: "2\uC7A5"
     displayName: "2\uC7A5 \uC554\uC0B4\uB2E8"
-    prefab: {fileID: 919132149155446097, guid: f24430f0ac5ba9e4ba49682006db5dbc, type: 3}
-    tint: {r: 0.2, g: 0.2, b: 0.27, a: 1}
+    prefab: {fileID: 4596079799586741369, guid: 883efac10dd71a246be430494b9afdac, type: 3}
+    tint: {r: 1, g: 1, b: 1, a: 1}
   - fromChapter: "3\uC7A5"
     displayName: "3\uC7A5 \uD654\uC0B0"
-    prefab: {fileID: 919132149155446097, guid: f24430f0ac5ba9e4ba49682006db5dbc, type: 3}
-    tint: {r: 0.9, g: 0.86, b: 0.82, a: 1}
+    prefab: {fileID: 7596451298872846695, guid: 52fcc7db408edaf4da2367715dad35bd, type: 3}
+    tint: {r: 1, g: 1, b: 1, a: 1}

@@ -198,3 +198,24 @@ Humanoid 매핑 22개(적과 같은 표): Hips, Spine, Chest, UpperChest, Neck, 
 ### 걷기 미끄럼
 - 걷기 클립을 제자리 재생할 때 디딘 발이 뒤로 가는 속도: Mixamo **0.910** humanoid 단위/초(2026-11-27 Play에서 잰 `walkClipSpeed` 0.91과 같음, 측정 방법 확인), 새 모델 **0.943**. 0.91 그대로면 새 모델의 디딘 발이 약 3.5% 미끄러지므로 6단계에서 0.943으로 바꾼다.
 - 디딘 발목 높이 평균: Mixamo 10.2 cm, 새 모델 10.3 cm.
+
+## 6. 게임에 연결 (Survey.md 4-3절 목록대로)
+
+| 곳 | 바꾼 것 |
+|---|---|
+| `CharacterAppearances.asset` (외형 표) | 세 줄의 prefab: `Character_TPose` → `Hero_Player` / `Hero_Player_Ch2` / `Hero_Player_Ch3`. tint: #9E7A57 / #333345 / #E6DBD1 → 모두 흰색(색 곱하기 없음) |
+| 씬 `CharacterA` (전투의 주인공) | Mixamo 인스턴스를 풀고(unpack) 그 안을 바꿈: 새 뼈대 `Armature`와 `Body`를 CharacterA 바로 아래에, Animator의 아바타 `Hero_Avatar`, 컨트롤러 `Hero_Animator.overrideController`. `TempSword`(+`SwordTip` 궤적)를 `R_Hand/SwordSocket`으로(칼 중심이 소켓 앞 0.4 m, `CharacterModelSwitcher`와 같은 규칙). `WorldHpBar`를 키 차이만큼 0.15 m 올림(2.10 → 2.25). Mixamo의 `Alpha_Joints`, `Alpha_Surface`, `mixamorig:Hips` 삭제. CharacterA 오브젝트와 그 컴포넌트는 그대로라 밖에서 가리키는 4곳(BattleReplayController.characterA·worldHpA, StrokeAnimationPlayer.motionPlayer, BattleCameraRig.characterA)은 바뀌지 않음. 도구: `HeroSceneHookup.cs` |
+| 로비 `LobbyScreenController.idleClip` | `Idle.fbx` → `Hero_Idle.anim` (발이 땅에 붙은 대기) |
+| 단련 `CharacterInfoScreenController.idleClip` | 같음 |
+| 스토리 맵 `StoryFieldController.idleClip` | 같음. NPC용 `actorIdleClip`은 그대로 |
+| 스토리 맵 `walkClipSpeed` | 0.91 → **0.943** (5절 측정) |
+| 색 입히는 코드 (`CharacterInfoStage.ApplyTint`, `FieldFigure.Tint`) | 코드는 고치지 않음. 흰색 tint에서는 아무것도 바꾸지 않는다(재질 하나, 밝기 비율 1) |
+| 테스트 `CharacterAppearanceTests` | "모델 하나, 색으로만 구분" 테스트를 "모델이나 색이 다르다"로 바꾸고, "세 줄이 같은 메시, 1장은 흰색" 테스트를 더함 |
+| CharacterB | 바꾸지 않음 (비무 상대 = Mixamo 인형, `HitReactions/Player` 피격 클립) |
+
+### 장별 외형 처리
+- 텍스처 모델에 표의 색을 곱하면 피부·머리·머리띠까지 같이 어두워지거나 바랜다. 그래서 **옷만 바꾼 텍스처 사본**을 쓴다(`HeroLooks.cs`).
+  - 옷 = 머리 상자(바닥 위 1.58 m 이상, 좌우 ±0.14 m) 밖의 삼각형이 덮는 텍셀 가운데 채도가 낮은(회색) 텍셀. 피부·머리카락·청록 머리띠는 채도나 밝기로 빠진다.
+  - 새 색 = 장의 색 × (그 텍셀 밝기 / 옷 평균 밝기, 대비 60%로 줄임). 주름과 기운 자국의 명암이 남는다.
+  - 2장 `Hero_Color_Ch2.png` 검푸른 #333345, 3장 `Hero_Color_Ch3.png` 미색 #E6DBD1. 재질과 프리팹 변형(`Hero_Player_Ch2/Ch3.prefab`) 하나씩. 메시·뼈대·동작은 같은 것.
+- 미리보기: `Docs/Art/HeroModel/chapter_looks_preview.png` (왼쪽부터 1·2·3장).

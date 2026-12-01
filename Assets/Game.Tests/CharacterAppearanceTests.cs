@@ -205,17 +205,31 @@ namespace Game.Tests
             Assert.AreEqual("1장 길바닥", table[table.IndexFor(book, -1)].displayName);
         }
 
-        // One model for now: the appearances are told apart by colour only.
+        // The appearances must look different: by model (the textured player model has one
+        // recoloured variant per chapter) or by tint.
         [Test]
-        public void ShippedTable_RowsDifferInTint()
+        public void ShippedTable_RowsDifferInModelOrTint()
         {
             CharacterAppearanceTable table = LoadTable();
             Assert.AreEqual(3, table.Count);
             for (int i = 0; i < table.Count; i++)
             {
                 for (int j = i + 1; j < table.Count; j++)
-                    Assert.AreNotEqual(table[i].tint, table[j].tint, $"rows {i} and {j}");
+                    Assert.IsTrue(table[i].prefab != table[j].prefab || table[i].tint != table[j].tint, $"rows {i} and {j}");
             }
+        }
+
+        // One body for every chapter (the looks are texture variants of the same mesh), and
+        // chapter 1 shows the texture as it is: no tint on top of it.
+        [Test]
+        public void ShippedTable_AllRowsShareOneMesh_AndChapterOneIsUntinted()
+        {
+            CharacterAppearanceTable table = LoadTable();
+            Mesh first = table[0].prefab.GetComponentInChildren<SkinnedMeshRenderer>(true).sharedMesh;
+            Assert.IsNotNull(first);
+            for (int i = 1; i < table.Count; i++)
+                Assert.AreSame(first, table[i].prefab.GetComponentInChildren<SkinnedMeshRenderer>(true).sharedMesh, $"row {i}");
+            Assert.AreEqual(Color.white, table[0].tint);
         }
 
         [Test]
