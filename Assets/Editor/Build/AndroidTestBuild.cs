@@ -10,14 +10,20 @@ using UnityEngine;
 
 namespace Game.Editor.Build
 {
-    // The phone test build: a development APK (profiler connection on), signed with Unity's
-    // debug key, never uploaded to a store. Output: Builds/Android (outside version control).
+    // The phone test builds, signed with Unity's debug key, never uploaded to a store:
+    // a release APK (no development build, no profiler, no diagnostics) and a development APK
+    // (profiler connection on, 설정 > 진단). Output: Builds/Android (outside version control).
     // The build always runs as the player would: no verify save, default profile, development
     // environment (those are editor-only switches; see SaveLocation / OnlineService).
     public static class AndroidTestBuild
     {
         public const string PackageName = "com.mingeunji.geomro";
         public const string OutputDirectory = "Builds/Android";
+
+        // Raise VersionCode by one for every APK handed to a phone, so it installs over the last
+        // one (same package, same debug key) and keeps the device save.
+        public const string Version = "0.2.0";
+        public const int VersionCode = 2;
 
         public static string LastReport { get; private set; } = "";
 
@@ -40,6 +46,8 @@ namespace Game.Editor.Build
             PlayerSettings.Android.applicationEntry = AndroidApplicationEntry.Activity;
             // Debug-key signing: no keystore of our own.
             PlayerSettings.Android.useCustomKeystore = false;
+            PlayerSettings.bundleVersion = Version;
+            PlayerSettings.Android.bundleVersionCode = VersionCode;
             AssetDatabase.SaveAssets();
             return Describe();
         }
@@ -50,7 +58,7 @@ namespace Game.Editor.Build
             return $"패키지 {PlayerSettings.GetApplicationIdentifier(android)}, 백엔드 {PlayerSettings.GetScriptingBackend(android)}, "
                 + $"아키텍처 {PlayerSettings.Android.targetArchitectures}, 방향 {PlayerSettings.defaultInterfaceOrientation}, "
                 + $"최소 API {PlayerSettings.Android.minSdkVersion}, 대상 API {PlayerSettings.Android.targetSdkVersion}, "
-                + $"자체 키스토어 {PlayerSettings.Android.useCustomKeystore}, 제품 {PlayerSettings.productName} {PlayerSettings.bundleVersion}";
+                + $"자체 키스토어 {PlayerSettings.Android.useCustomKeystore}, 제품 {PlayerSettings.productName} {PlayerSettings.bundleVersion} (코드 {PlayerSettings.Android.bundleVersionCode})";
         }
 
         // Gradle keeps its cache under the user's home by default. When the Windows user name is not
@@ -59,8 +67,20 @@ namespace Game.Editor.Build
         // an ASCII path for this editor process only; the PC's environment is not changed.
         public const string GradleUserHome = @"D:\ProjectM_Gradle";
 
-        [MenuItem("Tools/Build/안드로이드 테스트 APK 만들기")]
-        public static void Build()
+        [MenuItem("Tools/Build/안드로이드 APK 만들기 (일반)")]
+        public static void BuildRelease() => Build(development: false);
+
+        [MenuItem("Tools/Build/안드로이드 APK 만들기 (개발, 진단 포함)")]
+        public static void BuildDevelopment() => Build(development: true);
+
+        // geomro-0.2.0.apk / geomro-0.2.0-dev.apk
+        public static string FileNameFor(string version, bool development)
+            => $"geomro-{version}{(development ? "-dev" : "")}.apk";
+
+        public static BuildOptions OptionsFor(bool development)
+            => development ? BuildOptions.Development | BuildOptions.ConnectWithProfiler : BuildOptions.None;
+
+        public static void Build(bool development)
         {
             Configure();
             string home = Environment.GetEnvironmentVariable("GRADLE_USER_HOME") ?? Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
@@ -72,17 +92,17 @@ namespace Game.Editor.Build
             }
             string[] scenes = EditorBuildSettings.scenes.Where(s => s.enabled).Select(s => s.path).ToArray();
             Directory.CreateDirectory(OutputDirectory);
-            string path = Path.Combine(OutputDirectory, $"geomro-test-{DateTime.Now:yyyyMMdd-HHmm}.apk");
+            string path = Path.Combine(OutputDirectory, FileNameFor(PlayerSettings.bundleVersion, development));
             var options = new BuildPlayerOptions
             {
                 scenes = scenes,
                 locationPathName = path,
                 target = BuildTarget.Android,
                 targetGroup = BuildTargetGroup.Android,
-                options = BuildOptions.Development | BuildOptions.ConnectWithProfiler,
+                options = OptionsFor(development),
             };
             BuildReport report = BuildPipeline.BuildPlayer(options);
-            LastReport = Summarize(report, scenes);
+            LastReport = (development ? "개발 빌드, " : "일반 빌드, ") + Summarize(report, scenes);
             Debug.Log("[Build] " + LastReport);
         }
 
