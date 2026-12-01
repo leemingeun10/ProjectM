@@ -305,13 +305,200 @@ namespace CharacterPipeline
             SavePng(pixels, size, path);
         }
 
+        // ---- mesh landmarks (no bones needed): measured on a fine front silhouette ----
+
+        public sealed class Landmarks
+        {
+            public float height, halfSpanL, halfSpanR;
+            public float armYL, armYR;          // arm centre height at |x| = 0.30 H
+            public float armSlopeL, armSlopeR;  // degrees below horizontal, 0.22 H -> 0.40 H
+            public float shoulderTopL, shoulderTopR; // top of the outline at |x| = 0.11 H
+            public float crotchY;               // lowest filled point of the centre column above the feet
+            public float legSpreadL, legSpreadR; // degrees off vertical (foot outward positive)
+            public float ankleGap;              // between leg centres at 0.08 H
+            public float torsoWidth;            // outline width at 0.62 H (waist/chest, arms excluded)
+
+            public string Format(string name)
+            {
+                return $"{name}: height {height:F3} m | arm centre height L {armYL:F3} R {armYR:F3} ({armYL / height:F3} H) | arm slope L {armSlopeL:F1}° R {armSlopeR:F1}° | " +
+                       $"shoulder top L {shoulderTopL:F3} R {shoulderTopR:F3} ({shoulderTopL / height:F3} H) | crotch {crotchY:F3} ({crotchY / height:F3} H) | " +
+                       $"leg spread L {legSpreadL:F1}° R {legSpreadR:F1}° | ankle gap {ankleGap:F3} ({ankleGap / height:F3} H) | half span L {halfSpanL:F3} R {halfSpanR:F3} ({(halfSpanL + halfSpanR) / height:F3} H) | torso width {torsoWidth:F3} ({torsoWidth / height:F3} H)";
+            }
+        }
+
+        public static Landmarks MeasureLandmarks(Frame f)
+        {
+            const int n = 2048;
+            var mask = new bool[n * n];
+            float floor = f.meshMin.y;
+            Rasterize(f, View.Front, n, mask, floor);
+            float ppm = n / Span;
+            // Image x is the model's -x (we face the model). Helpers in model metres.
+            bool Filled(float modelX, float y)
+            {
+                int px = Mathf.RoundToInt(n * 0.5f - modelX * ppm);
+                int py = Mathf.RoundToInt((y + FloorMargin) * ppm);
+                return px >= 0 && px < n && py >= 0 && py < n && mask[py * n + px];
+            }
+            float H = f.Height;
+            var lm = new Landmarks { height = H };
+            float step = 1f / ppm;
+            float ColumnMean(float x, float yMin, float yMax)
+            {
+                float sum = 0f;
+                int count = 0;
+                for (float y = yMin; y <= yMax; y += step)
+                    if (Filled(x, y)) { sum += y; count++; }
+                return count > 0 ? sum / count : float.NaN;
+            }
+            float ColumnTop(float x, float yMax)
+            {
+                for (float y = yMax; y > 0f; y -= step)
+                    if (Filled(x, y)) return y;
+                return float.NaN;
+            }
+            float RowCentre(float y, float xFrom, float xTo)
+            {
+                float sum = 0f;
+                int count = 0;
+                float a = Mathf.Min(xFrom, xTo), b = Mathf.Max(xFrom, xTo);
+                for (float x = a; x <= b; x += step)
+                    if (Filled(x, y)) { sum += x; count++; }
+                return count > 0 ? sum / count : float.NaN;
+            }
+            // Model's left is -x... no: Mixamo/Unity humanoids face +Z with their left at -x.
+            foreach (int side in new[] { -1, 1 })
+            {
+                float yLo = 0.6f * H, yHi = 0.95f * H;
+                float armY = ColumnMean(side * 0.30f * H, yLo, yHi);
+                float a = ColumnMean(side * 0.22f * H, yLo, yHi), b = ColumnMean(side * 0.40f * H, yLo, yHi);
+                float slope = Mathf.Atan2(a - b, 0.18f * H) * Mathf.Rad2Deg;
+                float shoulder = ColumnTop(side * 0.11f * H, 0.93f * H);
+                float span = 0f;
+                for (float x = 0f; x < Span * 0.5f; x += step)
+                    for (float y = yLo; y < yHi; y += step * 4f)
+                        if (Filled(side * x, y)) { span = x; break; }
+                if (side < 0) { lm.armYL = armY; lm.armSlopeL = slope; lm.shoulderTopL = shoulder; lm.halfSpanL = span; }
+                else { lm.armYR = armY; lm.armSlopeR = slope; lm.shoulderTopR = shoulder; lm.halfSpanR = span; }
+            }
+            for (float y = 0.2f * H; y < 0.8f * H; y += step)
+                if (Filled(0f, y)) { lm.crotchY = y; break; }
+            float lowY = 0.08f * H, highY = lm.crotchY - 0.05f * H;
+            float l0 = RowCentre(lowY, -0.2f * H, -0.002f), l1 = RowCentre(highY, -0.2f * H, -0.002f);
+            float r0 = RowCentre(lowY, 0.002f, 0.2f * H), r1 = RowCentre(highY, 0.002f, 0.2f * H);
+            lm.legSpreadL = Mathf.Atan2(-(l0 - l1), highY - lowY) * Mathf.Rad2Deg;
+            lm.legSpreadR = Mathf.Atan2(r0 - r1, highY - lowY) * Mathf.Rad2Deg;
+            lm.ankleGap = r0 - l0;
+            float w0 = float.NaN, w1 = float.NaN;
+            for (float x = 0f; x < 0.25f * H; x += step) if (Filled(-x, 0.62f * H)) w0 = x;
+            for (float x = 0f; x < 0.25f * H; x += step) if (Filled(x, 0.62f * H)) w1 = x;
+            lm.torsoWidth = w0 + w1;
+            return lm;
+        }
+
+        // ---- coloured previews (a real render, for looks) ----
+
+        // Renders `instance` (already placed) with a temporary orthographic camera looking along
+        // `forward` at its bounds centre. The instance is moved far from the open scene for the
+        // render and put back afterwards. Returns nothing; writes a PNG.
+        public static void RenderPreview(GameObject instance, Vector3 forward, int width, int height, string path, float paddingMetres = 0.1f)
+        {
+            Vector3 oldPos = instance.transform.position;
+            Vector3 away = new Vector3(5000f, 0f, 5000f);
+            instance.transform.position = oldPos + away;
+            var camGo = new GameObject("HeroPreviewCam") { hideFlags = HideFlags.HideAndDontSave };
+            var lightGo = new GameObject("HeroPreviewLight") { hideFlags = HideFlags.HideAndDontSave };
+            RenderTexture rt = null;
+            try
+            {
+                var bounds = new Bounds(instance.transform.position, Vector3.zero);
+                foreach (Renderer r in instance.GetComponentsInChildren<Renderer>())
+                {
+                    if (r is SkinnedMeshRenderer smr)
+                    {
+                        var baked = new UnityEngine.Mesh();
+                        smr.BakeMesh(baked, true);
+                        Matrix4x4 m = Matrix4x4.TRS(smr.transform.position, smr.transform.rotation, Vector3.one);
+                        foreach (Vector3 v in baked.vertices)
+                            bounds.Encapsulate(m.MultiplyPoint3x4(v));
+                        Object.DestroyImmediate(baked);
+                    }
+                    else
+                        bounds.Encapsulate(r.bounds);
+                }
+                var light = lightGo.AddComponent<Light>();
+                light.type = LightType.Directional;
+                light.intensity = 1.1f;
+                lightGo.transform.rotation = Quaternion.LookRotation(forward + Vector3.down * 0.5f + Vector3.Cross(Vector3.up, forward) * 0.3f);
+                var cam = camGo.AddComponent<Camera>();
+                cam.orthographic = true;
+                cam.clearFlags = CameraClearFlags.SolidColor;
+                cam.backgroundColor = new Color(0.86f, 0.86f, 0.84f);
+                float aspect = width / (float)height;
+                Vector3 right = Vector3.Cross(Vector3.up, forward).normalized;
+                float halfW = Mathf.Abs(Vector3.Dot(bounds.extents, new Vector3(Mathf.Abs(right.x), Mathf.Abs(right.y), Mathf.Abs(right.z)))) + paddingMetres;
+                float halfH = bounds.extents.y + paddingMetres;
+                cam.orthographicSize = Mathf.Max(halfH, halfW / aspect);
+                cam.nearClipPlane = 0.01f;
+                cam.farClipPlane = 20f;
+                camGo.transform.SetPositionAndRotation(bounds.center - forward.normalized * 5f, Quaternion.LookRotation(forward, Vector3.up));
+                rt = new RenderTexture(width, height, 24, RenderTextureFormat.ARGB32) { antiAliasing = 4 };
+                cam.targetTexture = rt;
+                cam.aspect = aspect;
+                cam.Render();
+                var prev = RenderTexture.active;
+                RenderTexture.active = rt;
+                var tex = new Texture2D(width, height, TextureFormat.RGBA32, false);
+                tex.ReadPixels(new Rect(0, 0, width, height), 0, 0);
+                tex.Apply();
+                RenderTexture.active = prev;
+                Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(path)));
+                File.WriteAllBytes(Path.GetFullPath(path), tex.EncodeToPNG());
+                Object.DestroyImmediate(tex);
+                cam.targetTexture = null;
+            }
+            finally
+            {
+                instance.transform.position = oldPos;
+                Object.DestroyImmediate(camGo);
+                Object.DestroyImmediate(lightGo);
+                if (rt != null)
+                    Object.DestroyImmediate(rt);
+            }
+        }
+
+        // Front, side, back and three-quarter views side by side in one strip.
+        public static void RenderTurnaround(GameObject instance, string path, int cell = 512)
+        {
+            Vector3 face = instance.transform.forward;
+            Vector3[] dirs =
+            {
+                -face, Quaternion.Euler(0, 90, 0) * -face, face, Quaternion.Euler(0, -45, 0) * -face,
+            };
+            var strip = new Texture2D(cell * dirs.Length, cell * 2, TextureFormat.RGBA32, false);
+            string tmp = Path.Combine(Path.GetTempPath(), "hero_view.png");
+            for (int i = 0; i < dirs.Length; i++)
+            {
+                RenderPreview(instance, dirs[i], cell, cell * 2, tmp);
+                var view = new Texture2D(2, 2);
+                view.LoadImage(File.ReadAllBytes(tmp));
+                strip.SetPixels(i * cell, 0, cell, cell * 2, view.GetPixels());
+                Object.DestroyImmediate(view);
+            }
+            strip.Apply();
+            Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(path)));
+            File.WriteAllBytes(Path.GetFullPath(path), strip.EncodeToPNG());
+            Object.DestroyImmediate(strip);
+        }
+
         // ---- the Mixamo reference ----
 
         public static GameObject InstantiateAtOrigin(GameObject asset)
         {
             var instance = (GameObject)Object.Instantiate(asset);
             instance.hideFlags = HideFlags.HideAndDontSave;
-            instance.transform.SetPositionAndRotation(Vector3.zero, Quaternion.identity);
+            // Keep the asset's own root rotation: generated prefabs carry their axis fix there.
+            instance.transform.SetPositionAndRotation(Vector3.zero, asset.transform.rotation);
             return instance;
         }
 
