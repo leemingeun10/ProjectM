@@ -219,3 +219,61 @@ Humanoid 매핑 22개(적과 같은 표): Hips, Spine, Chest, UpperChest, Neck, 
   - 새 색 = 장의 색 × (그 텍셀 밝기 / 옷 평균 밝기, 대비 60%로 줄임). 주름과 기운 자국의 명암이 남는다.
   - 2장 `Hero_Color_Ch2.png` 검푸른 #333345, 3장 `Hero_Color_Ch3.png` 미색 #E6DBD1. 재질과 프리팹 변형(`Hero_Player_Ch2/Ch3.prefab`) 하나씩. 메시·뼈대·동작은 같은 것.
 - 미리보기: `Docs/Art/HeroModel/chapter_looks_preview.png` (왼쪽부터 1·2·3장).
+
+## 7. 확인
+
+### EditMode 전체
+- **1,172 통과, 실패 0, 건너뜀 5** (어제 1,171 + 새 외형 테스트 1).
+- 첫 번째 전체 실행은 `SoundTests.Facade_OutsidePlay_LogsTheCallsAndPlaysNothing` 1개 실패: Play를 끝낸 직후라 정적 `Sound.Current`에 Play 중에 파괴된 오브젝트가 남아 있었다("Expected null, But was <null>"). 스크립트 도메인을 다시 불러온 뒤 전체를 다시 돌려 0 실패. 이번 변경과 관계없음.
+- 콘솔 오류 6개는 모두 온라인 테스트가 일부러 남기는 로그(인증 프로필, PvP 재생 불일치).
+
+### Play (확인용 세이브 `Temp/VerifySave`, 오프라인 강제)
+| 항목 | 결과 |
+|---|---|
+| 로비 (대기) | 새 모델이 `Hero_Idle`로 서 있음. 확인용 세이브가 3장 진행이라 3장 외형(미색)이 나옴 |
+| 스토리 전투 한 판 (1장 낭인, 슬롯 1 무공) | CharacterA가 `Hero_Idle` → `Combat_SlashLR` → `Battle_Ready` → `Hit_Light` → `Combat_Counter` 재생. 칼과 궤적이 오른손에 붙어 따라감 |
+| 비무 한 판 | 실제 비무는 서버 판정이라 오프라인 확인 모드에서는 할 수 없다. 서버 경로와 같은 화면 설정(비무 무대, CharacterB 기본 Mixamo 인형)에 `BattleMatchups.Sparring`으로 로컬 계산한 판(슬롯 1 대 슬롯 2)을 재생: 새 모델 동작 정상, CharacterB는 바뀌지 않음 |
+| 단련 한 번 | 실제 단련도 서버를 거쳐야 해서 오프라인에서는 시작되지 않는다. 단련 화면이 쓰는 `CharacterInfoStage`를 같은 클립·Foot IK 설정으로 따로 만들어 외공 3단(팔굽혀펴기, 목각인형 치기, 물구나무)과 내공(가부좌)을 재생: 모두 끝까지 재생. 물구나무는 Mixamo 인형과 같은 한 손 자세(오른손 바닥, 머리 0.34~0.35 m)이고 오른손이 바닥보다 4.1 cm 낮음(Mixamo 1.9 cm) |
+| 1·2·3장 맵 걷기 | 세 장 모두 지도에 들어가 걸음. 3장은 산문 앞에서 돌계단을 올라 2.65 m까지 오름. 디딘 발목이 그 아래 땅에서 평지 평균 10.3 cm(바인드 발목 높이 10.5 cm = 발바닥이 땅에 닿음), 계단 평균 14.6 cm, 최대 28.8 cm(계단 모서리) |
+
+### 걷기 미끄럼 (Play)
+- 이동 속도 3.6 m/s(게임 값): 디딘 발이 땅에서 1.97~2.21 m/s 움직임. 걷기 클립 재생 배율이 상한 1.89배(= `WalkClipPace` 1.8 / (0.943 × humanScale 1.007))라 3.6 m/s에서 미끄러지는 것은 `FieldTuning`에 적혀 있던 기존 상태와 같다(전에도 3.6 m/s에서 미끄러짐을 재고 고치지 않음).
+- 이동 속도 1.8 m/s(클립이 맞춰진 속도)로도 재 보니 0.82 m/s가 나왔다. 제자리 재생에서는 디딘 발 속도가 클립 1초당 0.943 단위로 맞는데, 지도 위의 수치에는 방향 전환·가감속·대기와의 섞임이 들어가 있다. 기기에서 눈으로 확인할 것(남은 문제).
+
+### 삼각형 수 (화면에 보이는 메시, 카메라 시야 안)
+| 화면 | 전 (Mixamo) | 후 (새 모델) |
+|---|---|---|
+| 전투 (1장 낭인) | 86,920 | **41,000** (주인공 9,400 + 낭인 9,842 + 무대) |
+| 로비 무대 (`CharacterInfoCamera`) | 55,334 | **9,414** |
+| 로비 뒤 전투 카메라 (로비 UI 아래에서 계속 그림) | 83,136 | 37,216 |
+- "전"은 같은 장면에서 새 모델 9,400을 Mixamo 인형 55,320(몸 34,480 + 관절 20,840)으로 바꿔 계산했다. 바뀐 것은 이 모델뿐이다.
+- Unity 프레임 통계(그림자 패스 포함)는 전투에서 84,362 (후).
+
+### 캡처 (`Docs/Art/HeroModel/`)
+| 내용 | 파일 |
+|---|---|
+| 로비 대기 | `capture_lobby_idle.png` |
+| 전투 (공격 중) | `capture_battle_attack.png` |
+| 피격 순간 | `capture_battle_hit.png` |
+| 비무 | `capture_sparring.png` |
+| 단련 (외공 3단 × 2프레임 + 내공) | `capture_training.png` |
+| 걷는 맵 (1장, 2장) | `capture_map_ch1_walk.png`, `capture_map_ch2_walk.png` |
+| 3장 계단 | `capture_map_ch3_stairs.png` |
+| 장별 외형 세 가지 (로비 무대에서) | `capture_chapter_looks_lobby.png` (+ `chapter_looks_preview.png`) |
+| Mixamo 캐릭터와 겹침 비교 | `hero_player_vs_mixamo_front.png`, `hero_player_vs_mixamo_side.png` (리깅 뒤 최종), `hero_fit_vs_mixamo_*.png` (리깅 전) |
+| 기타 | `hero_v1_raw_views.png`, `hero_player_tpose_views.png`, `motions_hero_1.png`, `motions_hero_2.png`, `reference/` |
+
+### 세이브 해시 비교
+- 백업: `D:\ProjectM_SaveBackup_HeroModel_20261202` (945개, Play 전).
+- 끝난 뒤: 944개 같음, 1개 다름(Unity Insights 자체 기록), 없어진 것 0, 새로 생긴 것 40개(Unity Editor Analytics `ArchivedEvents`). 게임 세이브(progress, storymap, cultivation, pvp_record, technique_*, cloud_sync, audio_settings) 모두 같음.
+- 테스트가 다시 쓴 `TestResults.xml`은 백업에서 되돌렸다. 새 Unity 분석 파일은 삭제 금지 규칙에 따라 그대로 둠.
+
+## 비용 합계
+| 단계 | 호출 | 실제 비용 | 잔액 |
+|---|---|---|---|
+| 2 컨셉 | gemini-3.0-pro 1회 | 23 | 347 → 324 |
+| 2 배경 제거 | photoroom 1회 | 3 | 324 → 321 |
+| 3 메시 | tripo3-1 1회 | 39 | 321 → 282 |
+| 5 리깅 | tripo-rigging-v1 1회 (+ 검증에서 멈춘 0포인트 1회) | 42 | 282 → 240 |
+| 합계 | 4회 | **107** (한도 300) | **347 → 240** |
+다시 생성 0회.
